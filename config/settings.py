@@ -21,11 +21,12 @@ class EpidemicConfig:
     """Epidemic-specific parameters"""
     enabled: bool = True
     initial_infected: int = 3
-    base_transmission_rate: float = 0.20
+    base_transmission_rate: float = 0.25
     mask_effectiveness: Dict[int, float] = None
-    incubation_period: int = 48  # hours
-    infectious_period: int = 168  # 7 days in hours
+    incubation_period: int = 120  # 5 days (COVID-like)
+    infectious_period: int = 240  # 10 days in hours
     mortality_rate: float = 0.02
+    immunity_duration: int = 1440  # 60 days immunity waning
     
     def __post_init__(self):
         if self.mask_effectiveness is None:
@@ -48,3 +49,55 @@ class VisualizationConfig:
 DEFAULT_SIMULATION = SimulationConfig()
 DEFAULT_EPIDEMIC = EpidemicConfig()
 DEFAULT_VISUALIZATION = VisualizationConfig()
+
+# Predefined epidemic scenarios
+COVID_REALISTIC = EpidemicConfig(
+    incubation_period=120,      # 5 days
+    infectious_period=240,      # 10 days  
+    immunity_duration=1440,     # 60 days
+    base_transmission_rate=0.15,
+    mortality_rate=0.02
+)
+
+FLU_SEASONAL = EpidemicConfig(
+    incubation_period=48,       # 2 days
+    infectious_period=120,      # 5 days
+    immunity_duration=8760,     # 1 year
+    base_transmission_rate=0.25,
+    mortality_rate=0.001
+)
+
+SEVERE_PANDEMIC = EpidemicConfig(
+    incubation_period=72,       # 3 days
+    infectious_period=336,      # 14 days
+    immunity_duration=720,      # 30 days
+    base_transmission_rate=0.30,
+    mortality_rate=0.05
+)
+
+# Configuration utility functions
+def create_custom_epidemic(
+    incubation_days: float = 5.0,
+    infectious_days: float = 10.0, 
+    immunity_days: float = 60.0,
+    transmission_rate: float = 0.20,
+    mortality_rate: float = 0.02
+) -> EpidemicConfig:
+    """Create custom epidemic configuration with day-based parameters"""
+    return EpidemicConfig(
+        incubation_period=int(incubation_days * 24),
+        infectious_period=int(infectious_days * 24),
+        immunity_duration=int(immunity_days * 24),
+        base_transmission_rate=transmission_rate,
+        mortality_rate=mortality_rate
+    )
+
+def get_config_by_name(name: str) -> EpidemicConfig:
+    """Get predefined configuration by name"""
+    configs = {
+        'default': DEFAULT_EPIDEMIC,
+        'covid': COVID_REALISTIC,
+        'flu': FLU_SEASONAL,
+        'severe': SEVERE_PANDEMIC
+    }
+    return configs.get(name.lower(), DEFAULT_EPIDEMIC)
