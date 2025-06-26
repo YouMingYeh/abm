@@ -38,8 +38,10 @@ def create_configs_from_args(args) -> tuple[SimulationConfig, EpidemicConfig, Vi
     # Visualization configuration
     viz_config = VisualizationConfig(
         use_colors=not args.no_colors,
+        clear_screen=not args.no_clear,
         legend_style=args.legend_style,
-        show_progress=not args.no_progress
+        show_progress=not args.no_progress,
+        show_home_interactions=args.show_home_interactions
     )
     
     return sim_config, epidemic_config, viz_config
@@ -89,6 +91,7 @@ Examples:
   python main.py --initial-infected 5 --transmission-rate 0.15
   python main.py --legend-style simple       # Use compact legend
   python main.py --no-colors --no-progress   # Plain text mode
+  python main.py --no-clear                  # Don't clear screen between updates
   python main.py --report                    # Generate report only
 
 Architecture:
@@ -102,16 +105,16 @@ Architecture:
     )
     
     # Core simulation parameters
-    parser.add_argument('--grid', type=int, default=50,
-                       help='Grid size (default: 50)')
+    parser.add_argument('--grid', type=int, default=25,
+                       help='Grid size (default: 25)')
     parser.add_argument('--agents', type=int, default=100,
                        help='Number of agents (default: 100)')
     parser.add_argument('--homes', type=int, default=20,
                        help='Number of homes (default: 20)')
-    parser.add_argument('--hours', type=int, default=72,
-                       help='Simulation duration in hours (default: 72)')
-    parser.add_argument('--delay', type=float, default=0.5,
-                       help='Delay between steps in seconds (default: 0.5)')
+    parser.add_argument('--hours', type=int, default=3600,
+                       help='Simulation duration in hours (default: 3600)')
+    parser.add_argument('--delay', type=float, default=0.05,
+                       help='Delay between steps in seconds (default: 0.05)')
     
     # Epidemic parameters
     parser.add_argument('--no-epidemic', action='store_true',
@@ -124,10 +127,14 @@ Architecture:
     # Visualization parameters
     parser.add_argument('--no-colors', action='store_true',
                        help='Disable color output')
+    parser.add_argument('--no-clear', action='store_true',
+                       help='Disable screen clearing between updates')
     parser.add_argument('--legend-style', choices=['simple', 'detailed', 'minimal'], default='detailed',
                        help='Legend style: simple (compact), detailed (comprehensive), or minimal (grid only)')
     parser.add_argument('--no-progress', action='store_true',
                        help='Hide progress indicators')
+    parser.add_argument('--show-home-interactions', action='store_true',
+                       help='Show home interactions in addition to outside interactions')
     
     # Execution modes
     parser.add_argument('--report', action='store_true',

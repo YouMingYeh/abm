@@ -12,8 +12,8 @@ class SimulationConfig:
     grid_size: int = 50
     num_agents: int = 100
     num_homes: int = 20
-    max_hours: int = 72
-    delay: float = 0.5
+    max_hours: int = 3600
+    delay: float = 0.05
 
 
 @dataclass
@@ -41,8 +41,10 @@ class EpidemicConfig:
 class VisualizationConfig:
     """Display and rendering parameters"""
     use_colors: bool = True
+    clear_screen: bool = True
     legend_style: str = "detailed"  # "simple" or "detailed"
     show_progress: bool = True
+    show_home_interactions: bool = False
     
 
 # Default configurations

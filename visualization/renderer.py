@@ -46,8 +46,16 @@ class ColorfulTerminalRenderer:
         
     @staticmethod
     def clear_screen() -> None:
-        """Clear the terminal screen"""
-        os.system('clear' if os.name == 'posix' else 'cls')
+        """Clear the terminal screen using multiple methods for compatibility"""
+        # Try ANSI escape codes first (works in most modern terminals)
+        print('\033[2J\033[H', end='')
+        
+        # Fallback to system command
+        try:
+            os.system('clear' if os.name == 'posix' else 'cls')
+        except:
+            # Final fallback - print newlines to push content up
+            print('\n' * 50)
     
     def colorize(self, text: str, color: str) -> str:
         """Apply color to text"""
@@ -217,7 +225,7 @@ class ColorfulTerminalRenderer:
         return lines
     
     def render_statistics(self, metrics: 'SimulationMetrics', use_colors: bool = True, 
-                         legend_style: str = "detailed") -> List[str]:
+                         legend_style: str = "detailed", show_home_interactions: bool = False) -> List[str]:
         """Render comprehensive statistics with improved layout"""
         from models.enums import TimeOfDay  # Avoid circular import
         
@@ -279,6 +287,62 @@ class ColorfulTerminalRenderer:
             activity_line = f"📊 Activity: [{'█' * int(metrics.activity_percentage / 5)}{'░' * (20 - int(metrics.activity_percentage / 5))}] {metrics.activity_percentage:.1f}%"
         lines.append(activity_line)
         
+        # Interaction statistics (always show)
+        if use_colors:
+            lines.append(f"🤝 Total Interactions: {self.colorize(str(metrics.total_interactions), 'bright_cyan')}")
+        else:
+            lines.append(f"🤝 Total Interactions: {metrics.total_interactions}")
+        
+        # Calculate and show outside interactions
+        outside_interactions = sum(1 for interaction in metrics.interaction_history 
+                                 if interaction.interaction_type != "home_gathering")
+        
+        if use_colors:
+            lines.append(f"🌍 Outside Interactions: {self.colorize(str(outside_interactions), 'bright_yellow')}")
+        else:
+            lines.append(f"🌍 Outside Interactions: {outside_interactions}")
+        
+        # Show recent interactions (always show 3 lines to prevent layout shift)
+        lines.append(f"📋 Recent {'Interactions' if show_home_interactions else 'Outside Interactions'}:")
+        
+        # Fixed number of interaction lines (always 3 to prevent layout shift)
+        interaction_lines = []
+        
+        if show_home_interactions:
+            # Show all interactions (both home and outside)
+            recent_interactions = metrics.interaction_history[-3:] if len(metrics.interaction_history) > 0 else []
+        else:
+            # Filter to only show outside interactions (default behavior)
+            outside_recent = [interaction for interaction in metrics.interaction_history[-10:] 
+                            if interaction.interaction_type != "home_gathering"][-3:] if len(metrics.interaction_history) > 0 else []
+            recent_interactions = outside_recent
+        
+        # Format interaction lines
+        for interaction in recent_interactions:
+            agent_count = len(interaction.agent_ids)
+            if show_home_interactions:
+                type_emoji = "🏠" if interaction.interaction_type == "home_gathering" else "🌍"
+                if use_colors:
+                    interaction_lines.append(f"   {type_emoji} {interaction.timestamp}: {agent_count} agents at ({interaction.position.x},{interaction.position.y})")
+                else:
+                    type_desc = "Home" if interaction.interaction_type == "home_gathering" else "Outside"
+                    interaction_lines.append(f"   {interaction.timestamp}: {agent_count} agents ({type_desc}) at ({interaction.position.x},{interaction.position.y})")
+            else:
+                if use_colors:
+                    interaction_lines.append(f"   🌍 {interaction.timestamp}: {agent_count} agents at ({interaction.position.x},{interaction.position.y})")
+                else:
+                    interaction_lines.append(f"   {interaction.timestamp}: {agent_count} agents (Outside) at ({interaction.position.x},{interaction.position.y})")
+        
+        # Pad with empty lines to always show exactly 3 lines
+        while len(interaction_lines) < 3:
+            if use_colors:
+                interaction_lines.append(f"   {self.colorize('(none)', 'dim')}")
+            else:
+                interaction_lines.append(f"   (none)")
+        
+        # Add all interaction lines
+        lines.extend(interaction_lines)
+        
         # Epidemic status (if available) - compact format
         if hasattr(metrics, 'epidemic_metrics') and metrics.epidemic_metrics:
             epidemic_lines = self.status_panel.format_epidemic_status(metrics.epidemic_metrics, use_colors)
@@ -287,9 +351,11 @@ class ColorfulTerminalRenderer:
         return lines
     
     def display_simulation(self, agents: List['Agent'], metrics: 'SimulationMetrics', 
-                          use_colors: bool = True, legend_style: str = "detailed") -> None:
+                          use_colors: bool = True, legend_style: str = "detailed", 
+                          show_home_interactions: bool = False, clear_screen: bool = True) -> None:
         """Display the complete simulation state with enhanced layout"""
-        self.clear_screen()
+        if clear_screen:
+            self.clear_screen()
         
         # Compact title
         if use_colors:
@@ -308,7 +374,7 @@ class ColorfulTerminalRenderer:
             print(line)
         
         # Display compact statistics
-        stats_lines = self.render_statistics(metrics, use_colors, legend_style)
+        stats_lines = self.render_statistics(metrics, use_colors, legend_style, show_home_interactions)
         for line in stats_lines:
             print(line)
         

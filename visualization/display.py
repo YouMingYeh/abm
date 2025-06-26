@@ -86,13 +86,13 @@ class StatusPanel:
         
         lines.append(status_line)
         
-        # Show recent transmissions if any
-        if len(epidemic_metrics.transmission_events) > 0:
-            recent_transmissions = [e for e in epidemic_metrics.transmission_events[-5:] if e.successful]
-            if recent_transmissions:
-                if use_colors:
-                    lines.append(f"🔗 {len(recent_transmissions)} recent transmissions")
-                else:
-                    lines.append(f"🔗 {len(recent_transmissions)} recent transmissions")
+        # Always show recent transmissions count, even if 0
+        recent_transmissions = [e for e in epidemic_metrics.transmission_events[-5:] if e.successful] if len(epidemic_metrics.transmission_events) > 0 else []
+        transmission_count = len(recent_transmissions)
+        
+        if use_colors:
+            lines.append(f"🔗 Recent Transmissions: {self.colorize(str(transmission_count), 'red' if transmission_count > 0 else 'dim')}")
+        else:
+            lines.append(f"🔗 Recent Transmissions: {transmission_count}")
         
         return lines

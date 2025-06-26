@@ -221,7 +221,9 @@ class ABMSimulation:
                     self.agents, 
                     self.metrics, 
                     self.viz_config.use_colors,
-                    self.viz_config.legend_style
+                    self.viz_config.legend_style,
+                    self.viz_config.show_home_interactions,
+                    self.viz_config.clear_screen
                 )
                 
                 # Show progress
