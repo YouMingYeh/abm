@@ -9,10 +9,13 @@ import random
 import time
 import os
 import sys
-from typing import List, Tuple, Dict, Optional
+from typing import List, Tuple, Dict, Optional, TYPE_CHECKING
 from dataclasses import dataclass, field
 from enum import Enum
 import argparse
+
+if TYPE_CHECKING:
+    from config.settings import EpidemicConfig
 
 
 class AgentState(Enum):
@@ -977,7 +980,10 @@ class ABMSimulation:
     """Main simulation controller with enhanced features and epidemic transmission"""
     
     def __init__(self, grid_size: int = 50, num_agents: int = 50, num_homes: int = 20, 
-                 enable_epidemic: bool = True, initial_infected: int = 3):
+                 enable_epidemic: bool = True, initial_infected: int = 3,
+                 epidemic_config: 'EpidemicConfig' = None):
+        from config.settings import DEFAULT_EPIDEMIC
+        
         self.grid_size = grid_size
         self.num_agents = num_agents
         self.num_homes = num_homes  # 新增：設定家的數量
@@ -988,7 +994,21 @@ class ABMSimulation:
         
         # Epidemic components
         self.enable_epidemic = enable_epidemic
-        self.transmission_engine = TransmissionEngine() if enable_epidemic else None
+        self.epidemic_config = epidemic_config or DEFAULT_EPIDEMIC
+        
+        # Create transmission engine with config parameters
+        if enable_epidemic:
+            self.transmission_engine = TransmissionEngine(
+                base_transmission_rate=self.epidemic_config.base_transmission_rate,
+                mask_effectiveness=self.epidemic_config.mask_effectiveness,
+                incubation_period=self.epidemic_config.incubation_period,
+                infectious_period=self.epidemic_config.infectious_period,
+                mortality_rate=self.epidemic_config.mortality_rate,
+                immunity_duration=self.epidemic_config.immunity_duration
+            )
+        else:
+            self.transmission_engine = None
+            
         self.initial_infected = initial_infected
         
         self.current_hour = 0

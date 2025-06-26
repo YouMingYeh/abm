@@ -23,6 +23,7 @@ class Agent:
         self.mask_behavior = MaskBehavior.NO_MASK
         self.incubation_timer = 0
         self.infectious_timer = 0
+        self.immunity_timer = 0  # New: tracks immunity duration
         
         # Behavioral parameters
         self.personality = personality or self._generate_personality()

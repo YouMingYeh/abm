@@ -20,7 +20,8 @@ class TransmissionEngine:
                  mask_effectiveness: Dict[int, float] = None,
                  incubation_period: int = 48,  # hours
                  infectious_period: int = 168,  # 7 days in hours
-                 mortality_rate: float = 0.02):
+                 mortality_rate: float = 0.02,
+                 immunity_duration: int = 1440):  # 60 days default
         
         self.base_transmission_rate = base_transmission_rate
         self.mask_effectiveness = mask_effectiveness or {
@@ -33,6 +34,7 @@ class TransmissionEngine:
         self.incubation_period = incubation_period
         self.infectious_period = infectious_period
         self.mortality_rate = mortality_rate
+        self.immunity_duration = immunity_duration
     
     def calculate_transmission_probability(self, 
                                          source_agent: 'Agent', 
@@ -92,7 +94,7 @@ class TransmissionEngine:
         return event
     
     def process_disease_progression(self, agents: List['Agent']) -> List[str]:
-        """Process SEIRD state transitions for all agents"""
+        """Process SEIRD state transitions for all agents with waning immunity"""
         events = []
         
         for agent in agents:
@@ -118,7 +120,15 @@ class TransmissionEngine:
                         events.append(f"Agent {agent.agent_id} died from infection")
                     else:
                         agent.health_state = HealthState.RECOVERED
+                        agent.immunity_timer = self.immunity_duration  # Start immunity countdown
                         events.append(f"Agent {agent.agent_id} recovered")
+            
+            # Recovered -> Susceptible (after immunity wanes)
+            elif agent.health_state == HealthState.RECOVERED:
+                agent.immunity_timer -= 1
+                if agent.immunity_timer <= 0:
+                    agent.health_state = HealthState.SUSCEPTIBLE
+                    events.append(f"Agent {agent.agent_id} lost immunity, became susceptible again")
         
         return events
     

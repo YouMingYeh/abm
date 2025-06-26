@@ -42,7 +42,8 @@ class ABMSimulation:
                 mask_effectiveness=self.epidemic_config.mask_effectiveness,
                 incubation_period=self.epidemic_config.incubation_period,
                 infectious_period=self.epidemic_config.infectious_period,
-                mortality_rate=self.epidemic_config.mortality_rate
+                mortality_rate=self.epidemic_config.mortality_rate,
+                immunity_duration=self.epidemic_config.immunity_duration
             )
         
         # Time tracking
