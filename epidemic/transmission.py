@@ -1,0 +1,133 @@
+"""
+Disease transmission engine for the epidemic simulation.
+"""
+
+import random
+from typing import List, Optional, Dict, TYPE_CHECKING
+
+from models.enums import HealthState, MaskBehavior
+from models.metrics import TransmissionEvent
+
+if TYPE_CHECKING:
+    from models.agent import Agent
+
+
+class TransmissionEngine:
+    """Handles all epidemic transmission logic separately from agent behavior"""
+    
+    def __init__(self, 
+                 base_transmission_rate: float = 0.20,
+                 mask_effectiveness: Dict[int, float] = None,
+                 incubation_period: int = 48,  # hours
+                 infectious_period: int = 168,  # 7 days in hours
+                 mortality_rate: float = 0.02):
+        
+        self.base_transmission_rate = base_transmission_rate
+        self.mask_effectiveness = mask_effectiveness or {
+            0: 1.0,    # No masks: full transmission rate
+            1: 0.5,    # One person wearing mask: 50% reduction
+            2: 0.25    # Both wearing masks: 75% reduction
+        }
+        
+        # Disease progression parameters
+        self.incubation_period = incubation_period
+        self.infectious_period = infectious_period
+        self.mortality_rate = mortality_rate
+    
+    def calculate_transmission_probability(self, 
+                                         source_agent: 'Agent', 
+                                         target_agent: 'Agent') -> float:
+        """Calculate transmission probability between two agents"""
+        # Only infected agents can transmit
+        if source_agent.health_state != HealthState.INFECTED:
+            return 0.0
+            
+        # Only susceptible agents can be infected
+        if target_agent.health_state != HealthState.SUSCEPTIBLE:
+            return 0.0
+        
+        # Count masks
+        masks_present = 0
+        if source_agent.mask_behavior == MaskBehavior.WEARING_MASK:
+            masks_present += 1
+        if target_agent.mask_behavior == MaskBehavior.WEARING_MASK:
+            masks_present += 1
+        
+        # Calculate effective transmission rate
+        effective_rate = self.base_transmission_rate * self.mask_effectiveness[masks_present]
+        
+        return effective_rate
+    
+    def attempt_transmission(self, 
+                           source_agent: 'Agent', 
+                           target_agent: 'Agent',
+                           current_hour: int,
+                           current_day: int) -> Optional[TransmissionEvent]:
+        """Attempt disease transmission between two agents"""
+        probability = self.calculate_transmission_probability(source_agent, target_agent)
+        
+        if probability <= 0:
+            return None
+        
+        # Attempt transmission
+        successful = random.random() < probability
+        
+        # Create transmission event record
+        event = TransmissionEvent(
+            timestamp=f"Day {current_day}, {current_hour:02d}:00",
+            hour=current_hour,
+            day=current_day,
+            position=source_agent.current_position,
+            source_agent_id=source_agent.agent_id,
+            target_agent_id=target_agent.agent_id,
+            transmission_probability=probability,
+            successful=successful
+        )
+        
+        # If successful, infect the target agent
+        if successful:
+            target_agent.health_state = HealthState.EXPOSED
+            target_agent.incubation_timer = self.incubation_period
+        
+        return event
+    
+    def process_disease_progression(self, agents: List['Agent']) -> List[str]:
+        """Process SEIRD state transitions for all agents"""
+        events = []
+        
+        for agent in agents:
+            # Skip if dead
+            if agent.health_state == HealthState.DEAD:
+                continue
+            
+            # Exposed -> Infected (after incubation period)
+            if agent.health_state == HealthState.EXPOSED:
+                agent.incubation_timer -= 1
+                if agent.incubation_timer <= 0:
+                    agent.health_state = HealthState.INFECTED
+                    agent.infectious_timer = self.infectious_period
+                    events.append(f"Agent {agent.agent_id} became infectious")
+            
+            # Infected -> Recovered or Dead (after infectious period)
+            elif agent.health_state == HealthState.INFECTED:
+                agent.infectious_timer -= 1
+                if agent.infectious_timer <= 0:
+                    # Determine outcome: death or recovery
+                    if random.random() < self.mortality_rate:
+                        agent.health_state = HealthState.DEAD
+                        events.append(f"Agent {agent.agent_id} died from infection")
+                    else:
+                        agent.health_state = HealthState.RECOVERED
+                        events.append(f"Agent {agent.agent_id} recovered")
+        
+        return events
+    
+    def seed_infection(self, agents: List['Agent'], num_initial_infected: int = 3) -> None:
+        """Seed initial infections in the population"""
+        if num_initial_infected > len(agents):
+            num_initial_infected = len(agents)
+        
+        initial_infected = random.sample(agents, num_initial_infected)
+        for agent in initial_infected:
+            agent.health_state = HealthState.INFECTED
+            agent.infectious_timer = self.infectious_period

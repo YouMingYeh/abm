@@ -191,9 +191,10 @@ class TransmissionEngine:
     def __init__(self, 
                  base_transmission_rate: float = 0.20,
                  mask_effectiveness: Dict[int, float] = None,
-                 incubation_period: int = 48,  # hours
-                 infectious_period: int = 168,  # 7 days in hours
-                 mortality_rate: float = 0.02):
+                 incubation_period: int = 120,  # 5 days (more like COVID)
+                 infectious_period: int = 240,  # 10 days infectious period
+                 mortality_rate: float = 0.02,
+                 immunity_duration: int = 1440):  # 60 days immunity (60 * 24 hours)
         
         self.base_transmission_rate = base_transmission_rate
         self.mask_effectiveness = mask_effectiveness or {
@@ -206,18 +207,29 @@ class TransmissionEngine:
         self.incubation_period = incubation_period
         self.infectious_period = infectious_period
         self.mortality_rate = mortality_rate
+        self.immunity_duration = immunity_duration  # New: immunity waning period
     
     def calculate_transmission_probability(self, 
                                          source_agent: 'Agent', 
                                          target_agent: 'Agent') -> float:
         """Calculate transmission probability between two agents"""
-        # Only infected agents can transmit
-        if source_agent.health_state != HealthState.INFECTED:
+        # Only infected and exposed agents can transmit (exposed at lower rate)
+        if source_agent.health_state == HealthState.INFECTED:
+            base_rate = self.base_transmission_rate
+        elif source_agent.health_state == HealthState.EXPOSED:
+            # Exposed agents can transmit but at 30% of the normal rate (pre-symptomatic)
+            base_rate = self.base_transmission_rate * 0.3
+        else:
             return 0.0
             
         # Only susceptible agents can be infected
         if target_agent.health_state != HealthState.SUSCEPTIBLE:
             return 0.0
+        
+        # Reduce transmission rate if both agents are at home (isolated)
+        if (source_agent.state == AgentState.AT_HOME and 
+            target_agent.state == AgentState.AT_HOME):
+            base_rate *= 0.5  # 50% reduction for home isolation
         
         # Count masks
         masks_present = 0
@@ -227,7 +239,7 @@ class TransmissionEngine:
             masks_present += 1
         
         # Calculate effective transmission rate
-        effective_rate = self.base_transmission_rate * self.mask_effectiveness[masks_present]
+        effective_rate = base_rate * self.mask_effectiveness[masks_present]
         
         return effective_rate
     
@@ -265,7 +277,7 @@ class TransmissionEngine:
         return event
     
     def process_disease_progression(self, agents: List['Agent']) -> List[str]:
-        """Process SEIRD state transitions for all agents"""
+        """Process SEIRD state transitions for all agents with waning immunity"""
         events = []
         
         for agent in agents:
@@ -291,7 +303,15 @@ class TransmissionEngine:
                         events.append(f"Agent {agent.agent_id} died from infection")
                     else:
                         agent.health_state = HealthState.RECOVERED
+                        agent.immunity_timer = self.immunity_duration  # Start immunity countdown
                         events.append(f"Agent {agent.agent_id} recovered")
+            
+            # Recovered -> Susceptible (after immunity wanes)
+            elif agent.health_state == HealthState.RECOVERED:
+                agent.immunity_timer -= 1
+                if agent.immunity_timer <= 0:
+                    agent.health_state = HealthState.SUSCEPTIBLE
+                    events.append(f"Agent {agent.agent_id} lost immunity, became susceptible again")
         
         return events
     
@@ -343,6 +363,7 @@ class Agent:
         self.mask_behavior = MaskBehavior.NO_MASK
         self.incubation_timer = 0
         self.infectious_timer = 0
+        self.immunity_timer = 0  # New: tracks immunity duration
         
         # Behavioral parameters
         self.personality = personality or self._generate_personality()
@@ -407,11 +428,9 @@ class Agent:
     
     def should_isolate(self) -> bool:
         """Determine if agent should self-isolate based on health state"""
-        # Mandatory isolation for infected agents (if they know)
+        # Mandatory isolation for infected agents (they know they're sick)
         if self.health_state == HealthState.INFECTED:
-            # Assume some agents don't know they're infected
-            symptoms_probability = 0.8  # 80% chance of having noticeable symptoms
-            return random.random() < symptoms_probability
+            return True  # 100% isolation for infected agents
         
         # Dead agents cannot move
         if self.health_state == HealthState.DEAD:
