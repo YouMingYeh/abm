@@ -3,7 +3,6 @@ Configuration and default settings for the ABM simulation.
 """
 
 from dataclasses import dataclass
-from typing import Dict
 
 
 @dataclass
@@ -22,19 +21,10 @@ class EpidemicConfig:
     enabled: bool = True
     initial_infected: int = 3
     base_transmission_rate: float = 0.25
-    mask_effectiveness: Dict[int, float] = None
     incubation_period: int = 120  # 5 days (COVID-like)
     infectious_period: int = 240  # 10 days in hours
     mortality_rate: float = 0.02
     immunity_duration: int = 1440  # 60 days immunity waning
-    
-    def __post_init__(self):
-        if self.mask_effectiveness is None:
-            self.mask_effectiveness = {
-                0: 1.0,    # No masks: full transmission rate
-                1: 0.5,    # One person wearing mask: 50% reduction
-                2: 0.25    # Both wearing masks: 75% reduction
-            }
 
 
 @dataclass

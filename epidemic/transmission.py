@@ -5,7 +5,7 @@ Disease transmission engine for the epidemic simulation.
 import random
 from typing import List, Optional, Dict, TYPE_CHECKING
 
-from models.enums import HealthState, MaskBehavior
+from models.enums import HealthState
 from models.metrics import TransmissionEvent
 
 if TYPE_CHECKING:
@@ -17,18 +17,12 @@ class TransmissionEngine:
     
     def __init__(self, 
                  base_transmission_rate: float = 0.20,
-                 mask_effectiveness: Dict[int, float] = None,
                  incubation_period: int = 48,  # hours
                  infectious_period: int = 168,  # 7 days in hours
                  mortality_rate: float = 0.02,
                  immunity_duration: int = 1440):  # 60 days default
         
         self.base_transmission_rate = base_transmission_rate
-        self.mask_effectiveness = mask_effectiveness or {
-            0: 1.0,    # No masks: full transmission rate
-            1: 0.5,    # One person wearing mask: 50% reduction
-            2: 0.25    # Both wearing masks: 75% reduction
-        }
         
         # Disease progression parameters
         self.incubation_period = incubation_period
@@ -48,17 +42,8 @@ class TransmissionEngine:
         if target_agent.health_state != HealthState.SUSCEPTIBLE:
             return 0.0
         
-        # Count masks
-        masks_present = 0
-        if source_agent.mask_behavior == MaskBehavior.WEARING_MASK:
-            masks_present += 1
-        if target_agent.mask_behavior == MaskBehavior.WEARING_MASK:
-            masks_present += 1
-        
-        # Calculate effective transmission rate
-        effective_rate = self.base_transmission_rate * self.mask_effectiveness[masks_present]
-        
-        return effective_rate
+        # Return base transmission rate (no mask behavior)
+        return self.base_transmission_rate
     
     def attempt_transmission(self, 
                            source_agent: 'Agent', 

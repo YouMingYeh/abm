@@ -3,7 +3,7 @@ Display utilities and legend management for the ABM visualization.
 """
 
 from typing import List, Dict
-from models.enums import HealthState, AgentState, MaskBehavior
+from models.enums import HealthState, AgentState
 
 
 class LegendManager:
@@ -73,15 +73,13 @@ class StatusPanel:
                           f"I:{self.colorize(str(epidemic_metrics.infected), 'red')} "
                           f"R:{self.colorize(str(epidemic_metrics.recovered), 'magenta')} "
                           f"D:{self.colorize(str(epidemic_metrics.dead), 'white')} | "
-                          f"😷{epidemic_metrics.mask_wearing_rate:.0f}% | "
-                          f"📈{epidemic_metrics.infection_rate:.1f}%")
+                          f"{epidemic_metrics.infection_rate:.1f}%")
         else:
             status_line = (f"🦠 S:{epidemic_metrics.susceptible} "
                           f"E:{epidemic_metrics.exposed} "
                           f"I:{epidemic_metrics.infected} "
                           f"R:{epidemic_metrics.recovered} "
                           f"D:{epidemic_metrics.dead} | "
-                          f"😷{epidemic_metrics.mask_wearing_rate:.0f}% | "
                           f"📈{epidemic_metrics.infection_rate:.1f}%")
         
         lines.append(status_line)

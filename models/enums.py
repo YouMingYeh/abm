@@ -23,12 +23,6 @@ class HealthState(Enum):
         return self.value
 
 
-class MaskBehavior(Enum):
-    """Mask wearing behavior"""
-    NO_MASK = "no_mask"
-    WEARING_MASK = "wearing_mask"
-
-
 class TimeOfDay(Enum):
     """Time periods with activity characteristics"""
     NIGHT = (0, 5, "Night", "🌌", 0.05)

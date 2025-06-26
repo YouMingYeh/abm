@@ -50,17 +50,13 @@ class EpidemicMetrics:
     total_recoveries: int = 0
     total_deaths: int = 0
     
-    # Behavioral metrics
-    mask_wearing_rate: float = 0.0
-    agents_with_masks: int = 0
-    
     # Transmission events
     transmission_events: List[TransmissionEvent] = field(default_factory=list)
     daily_new_cases: List[int] = field(default_factory=list)
     
     def update_from_agents(self, agents: List['Agent']) -> None:
         """Update epidemic metrics from current agent states"""
-        from models.enums import HealthState, MaskBehavior  # Avoid circular import
+        from models.enums import HealthState  # Avoid circular import
         
         # Reset counts
         self.susceptible = sum(1 for a in agents if a.health_state == HealthState.SUSCEPTIBLE)
@@ -68,10 +64,6 @@ class EpidemicMetrics:
         self.infected = sum(1 for a in agents if a.health_state == HealthState.INFECTED)
         self.recovered = sum(1 for a in agents if a.health_state == HealthState.RECOVERED)
         self.dead = sum(1 for a in agents if a.health_state == HealthState.DEAD)
-        
-        # Mask wearing
-        self.agents_with_masks = sum(1 for a in agents if a.mask_behavior == MaskBehavior.WEARING_MASK)
-        self.mask_wearing_rate = (self.agents_with_masks / len(agents) * 100) if agents else 0.0
     
     @property
     def total_active_population(self) -> int:

@@ -5,7 +5,7 @@ Enhanced terminal renderer with modular design and improved visualization.
 import os
 from typing import List, Dict, TYPE_CHECKING
 
-from models.enums import AgentState, HealthState, MaskBehavior
+from models.enums import AgentState, HealthState
 from visualization.display import LegendManager, StatusPanel
 
 if TYPE_CHECKING:

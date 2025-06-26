@@ -3,16 +3,16 @@ Agent class with behavior, movement, and health state management.
 """
 
 import random
-from typing import Dict, List, Optional
+from typing import List
 
-from models.enums import AgentState, HealthState, MaskBehavior, TimeOfDay
+from models.enums import AgentState, HealthState, TimeOfDay
 from models.position import Position
 
 
 class Agent:
     """Individual agent with realistic behavior patterns and health states"""
     
-    def __init__(self, agent_id: int, home_position: Position, personality: Optional[Dict] = None):
+    def __init__(self, agent_id: int, home_position: Position):
         self.agent_id = agent_id
         self.home_position = home_position
         self.current_position = home_position
@@ -20,67 +20,15 @@ class Agent:
         
         # Health and epidemic states
         self.health_state = HealthState.SUSCEPTIBLE
-        self.mask_behavior = MaskBehavior.NO_MASK
         self.incubation_timer = 0
         self.infectious_timer = 0
-        self.immunity_timer = 0  # New: tracks immunity duration
-        
-        # Behavioral parameters
-        self.personality = personality or self._generate_personality()
+        self.immunity_timer = 0  # tracks immunity duration
         
         # Activity tracking
         self.hours_at_home = 0
         self.hours_outside = 0
         self.trip_count = 0
         self.last_home_day = 0
-    
-    def _generate_personality(self) -> Dict[str, float]:
-        """Generate realistic personality traits"""
-        return {
-            'sociability': random.uniform(0.1, 1.0),          # How social the agent is
-            'routine_strength': random.uniform(0.3, 1.0),     # How much they stick to routines
-            'exploration_tendency': random.uniform(0.1, 0.8), # How much they explore
-            'home_preference': random.uniform(0.2, 0.9),      # How much they prefer staying home
-            'energy_level': random.uniform(0.5, 1.0),         # Overall activity level
-            'risk_aversion': random.uniform(0.1, 1.0),        # How risk-averse they are (affects mask wearing)
-            'health_consciousness': random.uniform(0.2, 1.0)  # How health-conscious they are
-        }
-    
-    def decide_mask_behavior(self, current_infections: int, total_population: int) -> None:
-        """Decide whether to wear a mask based on current epidemic situation and personality"""
-        # Dead agents don't make decisions
-        if self.health_state == HealthState.DEAD:
-            return
-        
-        # Calculate infection rate
-        infection_rate = current_infections / total_population if total_population > 0 else 0
-        
-        # Base probability of wearing mask increases with infection rate
-        base_mask_probability = min(infection_rate * 3, 0.8)  # Cap at 80%
-        
-        # Personality adjustments
-        personality_factor = (
-            self.personality['risk_aversion'] * 0.4 +
-            self.personality['health_consciousness'] * 0.4 +
-            (1 - self.personality['sociability']) * 0.2  # Less social = more likely to wear mask
-        )
-        
-        # Final probability
-        mask_probability = base_mask_probability * personality_factor
-        
-        # Special cases
-        if self.health_state == HealthState.INFECTED:
-            # Infected agents are more likely to wear masks (if they know they're infected)
-            mask_probability = max(mask_probability, 0.7)
-        elif self.health_state in [HealthState.RECOVERED, HealthState.DEAD]:
-            # Recovered agents might be less concerned
-            mask_probability *= 0.6
-        
-        # Make decision
-        if random.random() < mask_probability:
-            self.mask_behavior = MaskBehavior.WEARING_MASK
-        else:
-            self.mask_behavior = MaskBehavior.NO_MASK
     
     def should_isolate(self) -> bool:
         """Determine if agent should self-isolate based on health state"""
@@ -97,7 +45,7 @@ class Agent:
         return False
     
     def should_leave_home(self, time_period: TimeOfDay) -> bool:
-        """Determine if agent should leave home based on time, personality, and health"""
+        """Determine if agent should leave home based on time and health"""
         # Dead agents cannot leave home
         if self.health_state == HealthState.DEAD:
             return False
@@ -109,27 +57,19 @@ class Agent:
         if self.hours_at_home < 2:  # Minimum rest time
             return False
             
-        # Base probability from time period
+        # Base probability from time period with slight health state adjustments
         base_probability = time_period.activity_rate * 1.5  # 50% boost to base activity
         
-        # Personality modifiers
-        personality_modifier = (
-            self.personality['sociability'] * 0.4 +
-            self.personality['exploration_tendency'] * 0.4 +
-            self.personality['energy_level'] * 0.3 +
-            (1 - self.personality['home_preference']) * 0.3
-        )
-        
-        # Health state adjustments
+        # Simple health state adjustments
         if self.health_state == HealthState.EXPOSED:
             # Exposed agents might feel slightly unwell
-            personality_modifier *= 0.8
+            base_probability *= 0.8
         elif self.health_state == HealthState.RECOVERED:
             # Recovered agents might be more confident
-            personality_modifier *= 1.1
+            base_probability *= 1.1
         
         # Ensure minimum probability
-        final_probability = max(0.2, base_probability * personality_modifier)
+        final_probability = max(0.2, base_probability)
         return random.random() < final_probability
     
     def should_return_home(self, time_period: TimeOfDay, current_hour: int, current_day: int) -> bool:
@@ -162,12 +102,8 @@ class Agent:
         if time_period == TimeOfDay.LATE_NIGHT:
             return random.random() < 0.9  # 90% chance
             
-        # Normal return probability based on personality and tiredness
-        return_probability = (
-            self.personality['home_preference'] * 0.2 +
-            self.personality['routine_strength'] * 0.2 +
-            min(self.hours_outside / 30, 0.2)  # Fatigue factor
-        )
+        # Simple return probability based on tiredness
+        return_probability = min(self.hours_outside / 30, 0.3)  # Fatigue factor
         
         return random.random() < return_probability
     

@@ -39,7 +39,6 @@ class ABMSimulation:
         if self.epidemic_config.enabled:
             self.transmission_engine = TransmissionEngine(
                 base_transmission_rate=self.epidemic_config.base_transmission_rate,
-                mask_effectiveness=self.epidemic_config.mask_effectiveness,
                 incubation_period=self.epidemic_config.incubation_period,
                 infectious_period=self.epidemic_config.infectious_period,
                 mortality_rate=self.epidemic_config.mortality_rate,
@@ -90,12 +89,6 @@ class ABMSimulation:
     def simulate_hour(self) -> None:
         """Simulate one hour of agent behavior with epidemic transmission"""
         current_period = TimeOfDay.get_current_period(self.current_hour % 24)
-        
-        # Update mask behavior decisions (if epidemic is enabled)
-        if self.epidemic_config.enabled:
-            current_infected = sum(1 for a in self.agents if a.health_state.value == 'I')
-            for agent in self.agents:
-                agent.decide_mask_behavior(current_infected, len(self.agents))
         
         # Agent behavior simulation
         for agent in self.agents:
@@ -297,4 +290,3 @@ class ABMSimulation:
             epidemic = self.metrics.epidemic_metrics
             print(f"   Final Health State: S:{epidemic.susceptible} E:{epidemic.exposed} I:{epidemic.infected} R:{epidemic.recovered} D:{epidemic.dead}")
             print(f"   Total Transmissions: {len([e for e in epidemic.transmission_events if e.successful])}")
-            print(f"   Final Mask Rate: {epidemic.mask_wearing_rate:.1f}%")
