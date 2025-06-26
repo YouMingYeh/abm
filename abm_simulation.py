@@ -2,6 +2,7 @@
 """
 Agent-Based Model (ABM) Terminal Simulation
 A clean, colorful terminal-based visualization system for agent behavior modeling
+with integrated SEIRD epidemic transmission layer
 """
 
 import random
@@ -9,7 +10,7 @@ import time
 import os
 import sys
 from typing import List, Tuple, Dict, Optional
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 import argparse
 
@@ -18,6 +19,21 @@ class AgentState(Enum):
     """Agent activity states"""
     AT_HOME = "home"
     OUTSIDE = "outside"
+
+
+class HealthState(Enum):
+    """SEIRD epidemic health states"""
+    SUSCEPTIBLE = "S"
+    EXPOSED = "E" 
+    INFECTED = "I"
+    RECOVERED = "R"
+    DEAD = "D"
+
+
+class MaskBehavior(Enum):
+    """Mask wearing behavior"""
+    NO_MASK = "no_mask"
+    WEARING_MASK = "wearing_mask"
 
 
 class TimeOfDay(Enum):
@@ -70,8 +86,68 @@ class Position:
 
 
 @dataclass
+class TransmissionEvent:
+    """Record of disease transmission events"""
+    timestamp: str
+    hour: int
+    day: int
+    position: Position
+    source_agent_id: int
+    target_agent_id: int
+    transmission_probability: float
+    successful: bool
+
+
+@dataclass
+class EpidemicMetrics:
+    """Epidemic-specific statistics"""
+    susceptible: int = 0
+    exposed: int = 0
+    infected: int = 0
+    recovered: int = 0
+    dead: int = 0
+    
+    # Cumulative counts
+    total_infections: int = 0
+    total_recoveries: int = 0
+    total_deaths: int = 0
+    
+    # Behavioral metrics
+    mask_wearing_rate: float = 0.0
+    agents_with_masks: int = 0
+    
+    # Transmission events
+    transmission_events: List[TransmissionEvent] = field(default_factory=list)
+    daily_new_cases: List[int] = field(default_factory=list)
+    
+    def update_from_agents(self, agents: List['Agent']) -> None:
+        """Update epidemic metrics from current agent states"""
+        # Reset counts
+        self.susceptible = sum(1 for a in agents if a.health_state == HealthState.SUSCEPTIBLE)
+        self.exposed = sum(1 for a in agents if a.health_state == HealthState.EXPOSED)
+        self.infected = sum(1 for a in agents if a.health_state == HealthState.INFECTED)
+        self.recovered = sum(1 for a in agents if a.health_state == HealthState.RECOVERED)
+        self.dead = sum(1 for a in agents if a.health_state == HealthState.DEAD)
+        
+        # Mask wearing
+        self.agents_with_masks = sum(1 for a in agents if a.mask_behavior == MaskBehavior.WEARING_MASK)
+        self.mask_wearing_rate = (self.agents_with_masks / len(agents) * 100) if agents else 0.0
+    
+    @property
+    def total_active_population(self) -> int:
+        """Total population excluding dead agents"""
+        return self.susceptible + self.exposed + self.infected + self.recovered
+    
+    @property
+    def infection_rate(self) -> float:
+        """Current infection rate as percentage of active population"""
+        active_pop = self.total_active_population
+        return (self.infected / active_pop * 100) if active_pop > 0 else 0.0
+
+
+@dataclass
 class SimulationMetrics:
-    """Comprehensive simulation statistics"""
+    """Comprehensive simulation statistics including epidemic data"""
     total_agents: int = 0
     agents_at_home: int = 0
     agents_outside: int = 0
@@ -82,10 +158,15 @@ class SimulationMetrics:
     total_trips: int = 0
     total_interactions: int = 0  # 新增：總互動次數
     interaction_history: List['Interaction'] = None  # 新增：互動歷史
+    
+    # Epidemic metrics
+    epidemic_metrics: EpidemicMetrics = None
 
     def __post_init__(self):
         if self.interaction_history is None:
             self.interaction_history = []
+        if self.epidemic_metrics is None:
+            self.epidemic_metrics = EpidemicMetrics()
 
     @property
     def time_display(self) -> str:
@@ -104,6 +185,127 @@ class SimulationMetrics:
         self.total_trips = sum(agent.trip_count for agent in agents)
 
 
+class TransmissionEngine:
+    """Handles all epidemic transmission logic separately from agent behavior"""
+    
+    def __init__(self, 
+                 base_transmission_rate: float = 0.20,
+                 mask_effectiveness: Dict[int, float] = None,
+                 incubation_period: int = 48,  # hours
+                 infectious_period: int = 168,  # 7 days in hours
+                 mortality_rate: float = 0.02):
+        
+        self.base_transmission_rate = base_transmission_rate
+        self.mask_effectiveness = mask_effectiveness or {
+            0: 1.0,    # No masks: full transmission rate
+            1: 0.5,    # One person wearing mask: 50% reduction
+            2: 0.25    # Both wearing masks: 75% reduction
+        }
+        
+        # Disease progression parameters
+        self.incubation_period = incubation_period
+        self.infectious_period = infectious_period
+        self.mortality_rate = mortality_rate
+    
+    def calculate_transmission_probability(self, 
+                                         source_agent: 'Agent', 
+                                         target_agent: 'Agent') -> float:
+        """Calculate transmission probability between two agents"""
+        # Only infected agents can transmit
+        if source_agent.health_state != HealthState.INFECTED:
+            return 0.0
+            
+        # Only susceptible agents can be infected
+        if target_agent.health_state != HealthState.SUSCEPTIBLE:
+            return 0.0
+        
+        # Count masks
+        masks_present = 0
+        if source_agent.mask_behavior == MaskBehavior.WEARING_MASK:
+            masks_present += 1
+        if target_agent.mask_behavior == MaskBehavior.WEARING_MASK:
+            masks_present += 1
+        
+        # Calculate effective transmission rate
+        effective_rate = self.base_transmission_rate * self.mask_effectiveness[masks_present]
+        
+        return effective_rate
+    
+    def attempt_transmission(self, 
+                           source_agent: 'Agent', 
+                           target_agent: 'Agent',
+                           current_hour: int,
+                           current_day: int) -> Optional[TransmissionEvent]:
+        """Attempt disease transmission between two agents"""
+        probability = self.calculate_transmission_probability(source_agent, target_agent)
+        
+        if probability <= 0:
+            return None
+        
+        # Attempt transmission
+        successful = random.random() < probability
+        
+        # Create transmission event record
+        event = TransmissionEvent(
+            timestamp=f"Day {current_day}, {current_hour:02d}:00",
+            hour=current_hour,
+            day=current_day,
+            position=source_agent.current_position,
+            source_agent_id=source_agent.agent_id,
+            target_agent_id=target_agent.agent_id,
+            transmission_probability=probability,
+            successful=successful
+        )
+        
+        # If successful, infect the target agent
+        if successful:
+            target_agent.health_state = HealthState.EXPOSED
+            target_agent.incubation_timer = self.incubation_period
+        
+        return event
+    
+    def process_disease_progression(self, agents: List['Agent']) -> List[str]:
+        """Process SEIRD state transitions for all agents"""
+        events = []
+        
+        for agent in agents:
+            # Skip if dead
+            if agent.health_state == HealthState.DEAD:
+                continue
+            
+            # Exposed -> Infected (after incubation period)
+            if agent.health_state == HealthState.EXPOSED:
+                agent.incubation_timer -= 1
+                if agent.incubation_timer <= 0:
+                    agent.health_state = HealthState.INFECTED
+                    agent.infectious_timer = self.infectious_period
+                    events.append(f"Agent {agent.agent_id} became infectious")
+            
+            # Infected -> Recovered or Dead (after infectious period)
+            elif agent.health_state == HealthState.INFECTED:
+                agent.infectious_timer -= 1
+                if agent.infectious_timer <= 0:
+                    # Determine outcome: death or recovery
+                    if random.random() < self.mortality_rate:
+                        agent.health_state = HealthState.DEAD
+                        events.append(f"Agent {agent.agent_id} died from infection")
+                    else:
+                        agent.health_state = HealthState.RECOVERED
+                        events.append(f"Agent {agent.agent_id} recovered")
+        
+        return events
+    
+    def seed_infection(self, agents: List['Agent'], num_initial_infected: int = 3) -> None:
+        """Seed initial infections in the population"""
+        if num_initial_infected > len(agents):
+            num_initial_infected = len(agents)
+        
+        initial_infected = random.sample(agents, num_initial_infected)
+        for agent in initial_infected:
+            agent.health_state = HealthState.INFECTED
+            agent.infectious_timer = self.infectious_period
+
+
 @dataclass
 class Interaction:
     """Record of agent interactions"""
@@ -115,14 +317,32 @@ class Interaction:
     interaction_type: str  # "home_gathering", "outside_meeting"
 
 
+@dataclass
+class TransmissionEvent:
+    """Record of disease transmission events"""
+    timestamp: str
+    hour: int
+    day: int
+    position: Position
+    source_agent_id: int
+    target_agent_id: int
+    transmission_probability: float
+    successful: bool
+
 class Agent:
-    """Individual agent with realistic behavior patterns"""
+    """Individual agent with realistic behavior patterns and health states"""
     
     def __init__(self, agent_id: int, home_position: Position, personality: Optional[Dict] = None):
         self.agent_id = agent_id
         self.home_position = home_position
         self.current_position = home_position
         self.state = AgentState.AT_HOME
+        
+        # Health and epidemic states
+        self.health_state = HealthState.SUSCEPTIBLE
+        self.mask_behavior = MaskBehavior.NO_MASK
+        self.incubation_timer = 0
+        self.infectious_timer = 0
         
         # Behavioral parameters
         self.personality = personality or self._generate_personality()
@@ -133,6 +353,10 @@ class Agent:
         self.trip_count = 0
         self.last_home_day = 0  # 新增：記錄最後回家的日子
         
+        # Health parameters
+        self.health_state = HealthState.SUSCEPTIBLE  # 初始為易感狀態
+        self.mask_behavior = MaskBehavior.NO_MASK  # 初始不戴口罩
+    
     def _generate_personality(self) -> Dict[str, float]:
         """Generate realistic personality traits"""
         return {
@@ -140,11 +364,71 @@ class Agent:
             'routine_strength': random.uniform(0.3, 1.0),     # How much they stick to routines
             'exploration_tendency': random.uniform(0.1, 0.8), # How much they explore
             'home_preference': random.uniform(0.2, 0.9),      # How much they prefer staying home
-            'energy_level': random.uniform(0.5, 1.0)          # Overall activity level
+            'energy_level': random.uniform(0.5, 1.0),         # Overall activity level
+            'risk_aversion': random.uniform(0.1, 1.0),        # How risk-averse they are (affects mask wearing)
+            'health_consciousness': random.uniform(0.2, 1.0)  # How health-conscious they are
         }
     
+    def decide_mask_behavior(self, current_infections: int, total_population: int) -> None:
+        """Decide whether to wear a mask based on current epidemic situation and personality"""
+        # Dead agents don't make decisions
+        if self.health_state == HealthState.DEAD:
+            return
+        
+        # Calculate infection rate
+        infection_rate = current_infections / total_population if total_population > 0 else 0
+        
+        # Base probability of wearing mask increases with infection rate
+        base_mask_probability = min(infection_rate * 3, 0.8)  # Cap at 80%
+        
+        # Personality adjustments
+        personality_factor = (
+            self.personality['risk_aversion'] * 0.4 +
+            self.personality['health_consciousness'] * 0.4 +
+            (1 - self.personality['sociability']) * 0.2  # Less social = more likely to wear mask
+        )
+        
+        # Final probability
+        mask_probability = base_mask_probability * personality_factor
+        
+        # Special cases
+        if self.health_state == HealthState.INFECTED:
+            # Infected agents are more likely to wear masks (if they know they're infected)
+            mask_probability = max(mask_probability, 0.7)
+        elif self.health_state in [HealthState.RECOVERED, HealthState.DEAD]:
+            # Recovered agents might be less concerned
+            mask_probability *= 0.6
+        
+        # Make decision
+        if random.random() < mask_probability:
+            self.mask_behavior = MaskBehavior.WEARING_MASK
+        else:
+            self.mask_behavior = MaskBehavior.NO_MASK
+    
+    def should_isolate(self) -> bool:
+        """Determine if agent should self-isolate based on health state"""
+        # Mandatory isolation for infected agents (if they know)
+        if self.health_state == HealthState.INFECTED:
+            # Assume some agents don't know they're infected
+            symptoms_probability = 0.8  # 80% chance of having noticeable symptoms
+            return random.random() < symptoms_probability
+        
+        # Dead agents cannot move
+        if self.health_state == HealthState.DEAD:
+            return True
+        
+        return False
+    
     def should_leave_home(self, time_period: TimeOfDay) -> bool:
-        """Determine if agent should leave home based on time and personality"""
+        """Determine if agent should leave home based on time, personality, and health"""
+        # Dead agents cannot leave home
+        if self.health_state == HealthState.DEAD:
+            return False
+        
+        # Infected agents should isolate (with some probability of non-compliance)
+        if self.should_isolate():
+            return False
+        
         if self.hours_at_home < 2:  # 減少最少休息時間 (從4小時改為2小時)
             return False
             
@@ -158,6 +442,14 @@ class Agent:
             self.personality['energy_level'] * 0.3 +        # 增加活力影響力
             (1 - self.personality['home_preference']) * 0.3  # 增加反居家偏好影響力
         )
+        
+        # Health state adjustments
+        if self.health_state == HealthState.EXPOSED:
+            # Exposed agents might feel slightly unwell
+            personality_modifier *= 0.8
+        elif self.health_state == HealthState.RECOVERED:
+            # Recovered agents might be more confident
+            personality_modifier *= 1.1
         
         # 確保最低出門機率
         final_probability = max(0.2, base_probability * personality_modifier)  # 至少20%機率
@@ -316,7 +608,6 @@ class Agent:
             
         return True
 
-
 class ColorfulTerminalRenderer:
     """Advanced terminal renderer with color support"""
     
@@ -368,8 +659,50 @@ class ColorfulTerminalRenderer:
         
         return f"[{filled_bar}{empty_bar}] {percentage:.1f}%"
     
+    def _get_agent_symbol(self, agent: 'Agent') -> str:
+        """Get display symbol for a single agent based on health state and location"""
+        # Dead agents
+        if agent.health_state == HealthState.DEAD:
+            return '✗'
+        
+        # Health state symbols
+        if agent.health_state == HealthState.INFECTED:
+            symbol = 'I' if agent.state == AgentState.OUTSIDE else '⚠'
+        elif agent.health_state == HealthState.EXPOSED:
+            symbol = 'E' if agent.state == AgentState.OUTSIDE else '?'
+        elif agent.health_state == HealthState.RECOVERED:
+            symbol = 'R' if agent.state == AgentState.OUTSIDE else '◆'
+        else:  # Susceptible
+            if agent.state == AgentState.AT_HOME:
+                symbol = '█'
+            else:
+                symbol = 'M' if agent.mask_behavior == MaskBehavior.WEARING_MASK else 'A'
+        
+        return symbol
+    
+    def _get_group_symbol(self, agents_at_pos: List['Agent']) -> str:
+        """Get display symbol for multiple agents at same position"""
+        count = min(9, len(agents_at_pos))
+        
+        # Check for infections in the group
+        infected_count = sum(1 for a in agents_at_pos if a.health_state == HealthState.INFECTED)
+        exposed_count = sum(1 for a in agents_at_pos if a.health_state == HealthState.EXPOSED)
+        dead_count = sum(1 for a in agents_at_pos if a.health_state == HealthState.DEAD)
+        
+        # Determine group type
+        home_count = sum(1 for a in agents_at_pos if a.state == AgentState.AT_HOME)
+        
+        if dead_count > 0:
+            return f'✗{count}'
+        elif infected_count > 0:
+            return f'I{count}' if home_count == 0 else f'⚠{count}'
+        elif exposed_count > 0:
+            return f'E{count}' if home_count == 0 else f'?{count}'
+        else:
+            return f'G{count}' if home_count > 0 else f'O{count}'
+    
     def render_grid(self, agents: List[Agent], use_colors: bool = True) -> List[str]:
-        """Render the agent grid with colors"""
+        """Render the agent grid with colors and health states"""
         # Initialize grid
         grid = [['.' for _ in range(self.display_size)] for _ in range(self.display_size)]
         
@@ -389,23 +722,16 @@ class ColorfulTerminalRenderer:
                     agent_count[key] = []
                 agent_count[key].append(agent)
         
-        # Place agents on grid
+        # Place agents on grid with health state visualization
         for (x, y), agents_at_pos in agent_count.items():
             if len(agents_at_pos) == 1:
                 agent = agents_at_pos[0]
-                if agent.state == AgentState.AT_HOME:
-                    grid[y][x] = '█'  # Single agent at home
-                else:
-                    grid[y][x] = 'A'  # Single agent outside
+                symbol = self._get_agent_symbol(agent)
+                grid[y][x] = symbol
             else:
-                # Multiple agents at same position
-                home_count = sum(1 for a in agents_at_pos if a.state == AgentState.AT_HOME)
-                if home_count > 0:
-                    # 有人在家：顯示數字，用綠色表示在家聚會
-                    grid[y][x] = ('G' + str(min(9, len(agents_at_pos))))  # G + number for home gathering
-                else:
-                    # 全部都在外面：顯示數字，用黃色表示戶外聚會  
-                    grid[y][x] = ('O' + str(min(9, len(agents_at_pos))))  # O + number for outside meeting
+                # Multiple agents at same position - show count and predominant health state
+                symbol = self._get_group_symbol(agents_at_pos)
+                grid[y][x] = symbol
         
         # Convert to colored string representation
         lines = ["╔" + "═" * (self.display_size * 2 + 1) + "╗"]
@@ -414,23 +740,8 @@ class ColorfulTerminalRenderer:
             line = "║ "
             for cell in row:
                 if use_colors:
-                    if cell == '█':
-                        line += self.colorize(cell, 'bright_green') + " "
-                    elif cell == 'A':
-                        line += self.colorize(cell, 'bright_yellow') + " "
-                    elif cell == 'H':
-                        line += self.colorize(cell, 'bright_blue') + " "
-                    elif cell.startswith('G'):
-                        # G + number = 在家聚會 (綠色)
-                        line += self.colorize(cell[1], 'bright_green') + " "
-                    elif cell.startswith('O'):
-                        # O + number = 戶外聚會 (黃色)
-                        line += self.colorize(cell[1], 'bright_yellow') + " "
-                    elif cell.isdigit():
-                        # 單純數字 (備用，應該不會用到)
-                        line += self.colorize(cell, 'bright_magenta') + " "
-                    else:
-                        line += self.colorize(cell, 'dim') + " "
+                    colored_cell = self._colorize_cell(cell)
+                    line += colored_cell + " "
                 else:
                     line += f"{cell} "
             line += "║"
@@ -438,6 +749,49 @@ class ColorfulTerminalRenderer:
         
         lines.append("╚" + "═" * (self.display_size * 2 + 1) + "╝")
         return lines
+    
+    def _colorize_cell(self, cell: str) -> str:
+        """Apply appropriate colors to grid cells based on health states"""
+        if cell == '.':
+            return self.colorize(cell, 'dim')
+        elif cell == 'H':
+            return self.colorize(cell, 'bright_blue')  # Empty home
+        elif cell == '█':
+            return self.colorize(cell, 'bright_green')  # Healthy agent at home
+        elif cell == 'A':
+            return self.colorize(cell, 'bright_yellow')  # Healthy agent outside
+        elif cell == 'M':
+            return self.colorize(cell, 'bright_cyan')  # Masked agent outside
+        elif cell == 'I':
+            return self.colorize(cell, 'bright_red')  # Infected outside
+        elif cell == '⚠':
+            return self.colorize(cell, 'red')  # Infected at home
+        elif cell == 'E':
+            return self.colorize(cell, 'yellow')  # Exposed outside
+        elif cell == '?':
+            return self.colorize(cell, 'bright_yellow')  # Exposed at home
+        elif cell == 'R':
+            return self.colorize(cell, 'bright_magenta')  # Recovered outside
+        elif cell == '◆':
+            return self.colorize(cell, 'magenta')  # Recovered at home
+        elif cell == '✗':
+            return self.colorize(cell, 'white')  # Dead
+        elif cell.startswith('I'):
+            return self.colorize(cell, 'bright_red')  # Infected group
+        elif cell.startswith('⚠'):
+            return self.colorize(cell, 'red')  # Infected group at home
+        elif cell.startswith('E'):
+            return self.colorize(cell, 'yellow')  # Exposed group
+        elif cell.startswith('?'):
+            return self.colorize(cell, 'bright_yellow')  # Exposed group at home
+        elif cell.startswith('✗'):
+            return self.colorize(cell, 'white')  # Dead group
+        elif cell.startswith('G'):
+            return self.colorize(cell, 'bright_green')  # Healthy group at home
+        elif cell.startswith('O'):
+            return self.colorize(cell, 'bright_yellow')  # Healthy group outside
+        else:
+            return self.colorize(cell, 'dim')
     
     def render_statistics(self, metrics: SimulationMetrics, use_colors: bool = True) -> List[str]:
         """Render comprehensive statistics"""
@@ -448,13 +802,16 @@ class ColorfulTerminalRenderer:
         # Legend
         if use_colors:
             legend = (f"Legend: {self.colorize('.', 'dim')} = Empty  "
-                     f"{self.colorize('H', 'bright_blue')} = Home (empty)  "
-                     f"{self.colorize('█', 'bright_green')} = At home  "
-                     f"{self.colorize('A', 'bright_yellow')} = Outside  "
-                     f"{self.colorize('3', 'bright_green')} = Home gathering  "
-                     f"{self.colorize('3', 'bright_yellow')} = Outside meeting")
+                     f"{self.colorize('H', 'bright_blue')} = Home  "
+                     f"{self.colorize('█', 'bright_green')} = Healthy@home  "
+                     f"{self.colorize('A', 'bright_yellow')} = Healthy@outside  "
+                     f"{self.colorize('M', 'bright_cyan')} = Masked  "
+                     f"{self.colorize('I', 'bright_red')} = Infected  "
+                     f"{self.colorize('E', 'yellow')} = Exposed  "
+                     f"{self.colorize('R', 'bright_magenta')} = Recovered  "
+                     f"{self.colorize('✗', 'white')} = Dead")
         else:
-            legend = "Legend: . = Empty  H = Home (empty)  █ = At home  A = Outside  Number = Multiple agents"
+            legend = "Legend: . = Empty  H = Home  █ = Healthy@home  A = Healthy@outside  M = Masked  I = Infected  E = Exposed  R = Recovered  ✗ = Dead"
         
         lines.extend([legend, ""])
         
@@ -524,6 +881,45 @@ class ColorfulTerminalRenderer:
                         type_desc = "Home" if interaction.interaction_type == "home_gathering" else "Outside"
                         lines.append(f"   {interaction.timestamp}: {agent_count} agents ({type_desc}) at ({interaction.position.x},{interaction.position.y})")
         
+        # Epidemic statistics (if epidemic is enabled)
+        if hasattr(metrics, 'epidemic_metrics') and metrics.epidemic_metrics:
+            epidemic = metrics.epidemic_metrics
+            lines.append("")  # Empty line separator
+            
+            if use_colors:
+                lines.append(f"🦠 {self.colorize('EPIDEMIC STATUS', 'bright_red')}")
+                lines.append(f"   {self.colorize('S', 'green')}:{epidemic.susceptible} "
+                           f"{self.colorize('E', 'yellow')}:{epidemic.exposed} "
+                           f"{self.colorize('I', 'red')}:{epidemic.infected} "
+                           f"{self.colorize('R', 'magenta')}:{epidemic.recovered} "
+                           f"{self.colorize('D', 'white')}:{epidemic.dead}")
+                
+                if epidemic.mask_wearing_rate > 0:
+                    lines.append(f"😷 Mask Rate: {self.colorize(f'{epidemic.mask_wearing_rate:.1f}%', 'cyan')} "
+                               f"({epidemic.agents_with_masks}/{epidemic.total_active_population})")
+                
+                if epidemic.infected > 0:
+                    lines.append(f"📈 Infection Rate: {self.colorize(f'{epidemic.infection_rate:.1f}%', 'red')}")
+                
+                if len(epidemic.transmission_events) > 0:
+                    recent_transmissions = [e for e in epidemic.transmission_events[-5:] if e.successful]
+                    if recent_transmissions:
+                        lines.append(f"🔗 Recent Transmissions: {len(recent_transmissions)}")
+            else:
+                lines.append(f"🦠 EPIDEMIC STATUS")
+                lines.append(f"   S:{epidemic.susceptible} E:{epidemic.exposed} I:{epidemic.infected} R:{epidemic.recovered} D:{epidemic.dead}")
+                
+                if epidemic.mask_wearing_rate > 0:
+                    lines.append(f"😷 Mask Rate: {epidemic.mask_wearing_rate:.1f}% ({epidemic.agents_with_masks}/{epidemic.total_active_population})")
+                
+                if epidemic.infected > 0:
+                    lines.append(f"📈 Infection Rate: {epidemic.infection_rate:.1f}%")
+                
+                if len(epidemic.transmission_events) > 0:
+                    recent_transmissions = [e for e in epidemic.transmission_events[-5:] if e.successful]
+                    if recent_transmissions:
+                        lines.append(f"🔗 Recent Transmissions: {len(recent_transmissions)}")
+        
         return lines
     
     def display_simulation(self, agents: List[Agent], metrics: SimulationMetrics, use_colors: bool = True) -> None:
@@ -559,9 +955,10 @@ class ColorfulTerminalRenderer:
 
 
 class ABMSimulation:
-    """Main simulation controller with enhanced features"""
+    """Main simulation controller with enhanced features and epidemic transmission"""
     
-    def __init__(self, grid_size: int = 50, num_agents: int = 50, num_homes: int = 20):
+    def __init__(self, grid_size: int = 50, num_agents: int = 50, num_homes: int = 20, 
+                 enable_epidemic: bool = True, initial_infected: int = 3):
         self.grid_size = grid_size
         self.num_agents = num_agents
         self.num_homes = num_homes  # 新增：設定家的數量
@@ -570,11 +967,20 @@ class ABMSimulation:
         self.metrics = SimulationMetrics()
         self.renderer = ColorfulTerminalRenderer(grid_size)
         
+        # Epidemic components
+        self.enable_epidemic = enable_epidemic
+        self.transmission_engine = TransmissionEngine() if enable_epidemic else None
+        self.initial_infected = initial_infected
+        
         self.current_hour = 0
         self.current_day = 0
         
         self._initialize_homes()  # 先創建家
         self._initialize_agents()  # 再分配 agents
+        
+        # Seed initial infection if epidemic is enabled
+        if self.enable_epidemic and self.transmission_engine:
+            self.transmission_engine.seed_infection(self.agents, self.initial_infected)
     
     def _initialize_homes(self) -> None:
         """Create fixed number of home positions"""
@@ -606,8 +1012,14 @@ class ABMSimulation:
             self.agents.append(agent)
     
     def simulate_hour(self) -> None:
-        """Simulate one hour of agent behavior"""
+        """Simulate one hour of agent behavior with epidemic transmission"""
         current_period = TimeOfDay.get_current_period(self.current_hour % 24)
+        
+        # Update mask behavior decisions (if epidemic is enabled)
+        if self.enable_epidemic:
+            current_infected = sum(1 for a in self.agents if a.health_state == HealthState.INFECTED)
+            for agent in self.agents:
+                agent.decide_mask_behavior(current_infected, len(self.agents))
         
         for agent in self.agents:
             # Update time tracking
@@ -625,8 +1037,13 @@ class ABMSimulation:
                 if agent.should_return_home(current_period, self.current_hour % 24, self.current_day):
                     agent.go_home(self.current_day)
         
-        # 檢測互動 (同一位置的多個 agents)
-        self._detect_interactions()
+        # 檢測互動和傳染 (同一位置的多個 agents)
+        self._detect_interactions_and_transmission()
+        
+        # Process disease progression (if epidemic is enabled)
+        if self.enable_epidemic and self.transmission_engine:
+            progression_events = self.transmission_engine.process_disease_progression(self.agents)
+            # Could log these events if needed
         
         # Advance time
         self.current_hour += 1
@@ -638,8 +1055,10 @@ class ABMSimulation:
             for agent in self.agents:
                 agent.daily_reset()
         
-        # Update metrics
+        # Update metrics (including epidemic metrics if enabled)
         self.metrics.update(self.agents, self.current_hour, self.current_day)
+        if self.enable_epidemic:
+            self.metrics.epidemic_metrics.update_from_agents(self.agents)
     
     def run_simulation(self, max_hours: int = 72, delay: float = 0.5, use_colors: bool = True) -> None:
         """Run the simulation with real-time visualization"""
@@ -748,8 +1167,8 @@ class ABMSimulation:
                 type_desc = "🏠 Home" if interaction.interaction_type == "home_gathering" else "🌍 Outside"
                 print(f"   {interaction.timestamp}: {agent_count} agents {type_desc} at ({interaction.position.x},{interaction.position.y})")
     
-    def _detect_interactions(self) -> None:
-        """Detect and record agent interactions (multiple agents at same position)"""
+    def _detect_interactions_and_transmission(self) -> None:
+        """Detect agent interactions and handle disease transmission"""
         position_agents = {}
         
         # Group agents by position
@@ -759,7 +1178,7 @@ class ABMSimulation:
                 position_agents[pos_key] = []
             position_agents[pos_key].append(agent)
         
-        # Record interactions where 2+ agents are at same position
+        # Process interactions where 2+ agents are at same position
         for pos_key, agents_at_pos in position_agents.items():
             if len(agents_at_pos) >= 2:
                 position = Position(pos_key[0], pos_key[1])
@@ -781,17 +1200,45 @@ class ABMSimulation:
                 
                 self.metrics.interaction_history.append(interaction)
                 self.metrics.total_interactions += 1
+                
+                # Handle disease transmission if epidemic is enabled
+                if self.enable_epidemic and self.transmission_engine:
+                    self._process_transmission_at_location(agents_at_pos)
+    
+    def _process_transmission_at_location(self, agents_at_location: List[Agent]) -> None:
+        """Process potential disease transmission between agents at the same location"""
+        # Check all pairs of agents for potential transmission
+        for i in range(len(agents_at_location)):
+            for j in range(i + 1, len(agents_at_location)):
+                agent1, agent2 = agents_at_location[i], agents_at_location[j]
+                
+                # Try transmission in both directions
+                # Agent1 -> Agent2
+                event1 = self.transmission_engine.attempt_transmission(
+                    agent1, agent2, self.current_hour, self.current_day
+                )
+                if event1:
+                    self.metrics.epidemic_metrics.transmission_events.append(event1)
+                
+                # Agent2 -> Agent1
+                event2 = self.transmission_engine.attempt_transmission(
+                    agent2, agent1, self.current_hour, self.current_day
+                )
+                if event2:
+                    self.metrics.epidemic_metrics.transmission_events.append(event2)
 
 
 def main():
     """Main application entry point with argument parsing"""
     parser = argparse.ArgumentParser(
-        description='Agent-Based Model Terminal Simulation',
+        description='Agent-Based Model Terminal Simulation with Epidemic Layer',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  python abm_simulation.py                    # Default simulation
+  python abm_simulation.py                    # Default simulation with epidemic
   python abm_simulation.py --grid 40 --agents 30 --homes 10 --hours 48
+  python abm_simulation.py --no-epidemic     # Disable epidemic simulation
+  python abm_simulation.py --initial-infected 5 --transmission-rate 0.15
   python abm_simulation.py --no-colors --delay 1.0
   python abm_simulation.py --report           # Generate report only
         """
@@ -811,6 +1258,14 @@ Examples:
                        help='Disable color output')
     parser.add_argument('--report', action='store_true', 
                        help='Generate report instead of real-time simulation')
+    
+    # Epidemic parameters
+    parser.add_argument('--no-epidemic', action='store_true',
+                       help='Disable epidemic simulation')
+    parser.add_argument('--initial-infected', type=int, default=3,
+                       help='Number of initially infected agents (default: 3)')
+    parser.add_argument('--transmission-rate', type=float, default=0.20,
+                       help='Base transmission rate (default: 0.20)')
     
     args = parser.parse_args()
     
@@ -833,12 +1288,26 @@ Examples:
         print(f"   Each home needs at least one agent")
         return
     
-    # Create simulation
+    # Create simulation with epidemic parameters
     simulation = ABMSimulation(
         grid_size=args.grid,
         num_agents=args.agents,
-        num_homes=args.homes
+        num_homes=args.homes,
+        enable_epidemic=not args.no_epidemic,
+        initial_infected=args.initial_infected
     )
+    
+    # Set custom transmission rate if provided
+    if simulation.enable_epidemic and args.transmission_rate != 0.20:
+        simulation.transmission_engine.base_transmission_rate = args.transmission_rate
+    
+    # Display simulation info
+    epidemic_status = "✅ Enabled" if simulation.enable_epidemic else "❌ Disabled"
+    print(f"🦠 Epidemic Simulation: {epidemic_status}")
+    if simulation.enable_epidemic:
+        print(f"   Initial infected: {args.initial_infected}")
+        print(f"   Transmission rate: {args.transmission_rate}")
+    print("=" * 60)
     
     # Run simulation or generate report
     if args.report:
