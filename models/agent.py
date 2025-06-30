@@ -7,6 +7,7 @@ from typing import List
 
 from models.enums import AgentState, HealthState, TimeOfDay
 from models.position import Position
+from models.memory import AgentMemory
 
 
 class Agent:
@@ -29,22 +30,22 @@ class Agent:
         self.hours_outside = 0
         self.trip_count = 0
         self.last_home_day = 0
-    
+        
+        # Memory and scoring
+        self.memory = AgentMemory()
+        self.score = 0
+        self.is_isolating = False
+        self.daily_interactions = set()
+
     def should_isolate(self) -> bool:
         """Determine if agent should self-isolate based on health state"""
-        # Mandatory isolation for infected agents (if they know)
-        if self.health_state == HealthState.INFECTED:
-            # Assume some agents don't know they're infected
-            symptoms_probability = 0.8  # 80% chance of having noticeable symptoms
-            return random.random() < symptoms_probability
-        
         # Dead agents cannot move
         if self.health_state == HealthState.DEAD:
             return True
-        
-        return False
+
+        return self.is_isolating
     
-    def should_leave_home(self, time_period: TimeOfDay) -> bool:
+    def should_leave_home(self, time_period: TimeOfDay, day: int, hour: int) -> bool:
         """Determine if agent should leave home based on time and health"""
         # Dead agents cannot leave home
         if self.health_state == HealthState.DEAD:
@@ -70,17 +71,19 @@ class Agent:
         
         # Ensure minimum probability
         final_probability = max(0.2, base_probability)
-        return random.random() < final_probability
+        decision = random.random() < final_probability
+        
+        return decision
     
-    def should_return_home(self, time_period: TimeOfDay, current_hour: int, current_day: int) -> bool:
+    def should_return_home(self, time_period: TimeOfDay, day: int, hour: int) -> bool:
         """Determine if agent should return home"""
         # Must stay outside for at least 2 hours after leaving
         if self.hours_outside < 2:
             return False
         
         # Must return home at least once per day
-        if current_day > self.last_home_day and self.state == AgentState.OUTSIDE:
-            if current_hour >= 22:  # Force return after 10pm
+        if day > self.last_home_day and self.state == AgentState.OUTSIDE:
+            if hour >= 22:  # Force return after 10pm
                 return True
         
         # Mandatory return conditions
@@ -90,7 +93,7 @@ class Agent:
         if self.hours_outside > 20:  # Been outside too long
             return True
             
-        if current_hour == 23:  # Daily mandatory return at 11pm
+        if hour == 23:  # Daily mandatory return at 11pm
             return True
             
         # Distance-based return
@@ -188,10 +191,19 @@ class Agent:
         else:
             self.hours_outside += 1
     
-    def daily_reset(self) -> None:
-        """Reset daily statistics (called at midnight)"""
-        # Could reset some daily stats here if needed
-        pass
+    def daily_reset(self, day: int, hour: int) -> None:
+        """Reset daily statistics and reflect on memories (called at midnight)"""
+        self.memory.add_memory("observation", f"Interacted with {len(self.daily_interactions)} agents today.", day, hour)
+        self.memory.add_memory("outcome", f"Earned {self.score} points today.", day, hour)
+        self.reflect_on_memories(day, hour)
+        self.score = 0
+        self.daily_interactions.clear()
+
+    def reflect_on_memories(self, day: int, hour: int) -> None:
+        """Generate a thought based on recent memories (mocked)."""
+        recent_memory_types = [mem.memory_type for mem in self.memory.get_recent_memories(5)]
+        summary = f"I experienced: {', '.join(set(recent_memory_types))}."
+        self.memory.add_memory("thought", f"Reflecting on the day: {summary}", day, hour)
     
     def can_move_to_position(self, position: Position, all_home_positions: List[Position]) -> bool:
         """Check if agent can move to a position (not another agent's home)"""

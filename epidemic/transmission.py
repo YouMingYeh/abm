@@ -78,7 +78,7 @@ class TransmissionEngine:
         
         return event
     
-    def process_disease_progression(self, agents: List['Agent']) -> List[str]:
+    def process_disease_progression(self, agents: List['Agent'], day: int, hour: int) -> List[str]:
         """Process SEIRD state transitions for all agents with waning immunity"""
         events = []
         
@@ -93,6 +93,9 @@ class TransmissionEngine:
                 if agent.incubation_timer <= 0:
                     agent.health_state = HealthState.INFECTED
                     agent.infectious_timer = self.infectious_period
+                    agent.memory.add_memory("state_change", "I have become infectious.", day, hour)
+                    agent.is_isolating = True
+                    agent.memory.add_memory("behavior_change", "I am now self-isolating due to infection.", day, hour)
                     events.append(f"Agent {agent.agent_id} became infectious")
             
             # Infected -> Recovered or Dead (after infectious period)
@@ -102,10 +105,14 @@ class TransmissionEngine:
                     # Determine outcome: death or recovery
                     if random.random() < self.mortality_rate:
                         agent.health_state = HealthState.DEAD
+                        agent.memory.add_memory("state_change", "I have died from the infection.", day, hour)
                         events.append(f"Agent {agent.agent_id} died from infection")
                     else:
                         agent.health_state = HealthState.RECOVERED
                         agent.immunity_timer = self.immunity_duration  # Start immunity countdown
+                        agent.memory.add_memory("state_change", "I have recovered from the infection.", day, hour)
+                        agent.is_isolating = False
+                        agent.memory.add_memory("behavior_change", "I have recovered and can stop self-isolating.", day, hour)
                         events.append(f"Agent {agent.agent_id} recovered")
             
             # Recovered -> Susceptible (after immunity wanes)
@@ -113,16 +120,22 @@ class TransmissionEngine:
                 agent.immunity_timer -= 1
                 if agent.immunity_timer <= 0:
                     agent.health_state = HealthState.SUSCEPTIBLE
+                    agent.memory.add_memory("state_change", "I am no longer immune.", day, hour)
                     events.append(f"Agent {agent.agent_id} lost immunity, became susceptible again")
         
         return events
     
-    def seed_infection(self, agents: List['Agent'], num_initial_infected: int = 3) -> None:
+    def seed_infection(self, agents: List['Agent'], num_initial_infected: int = 3, day: int = 0, hour: int = 0) -> None:
         """Seed initial infections in the population"""
-        if num_initial_infected > len(agents):
-            num_initial_infected = len(agents)
+        eligible_agents = [agent for agent in agents if agent.agent_id != 0]
+        if num_initial_infected > len(eligible_agents):
+            num_initial_infected = len(eligible_agents)
         
-        initial_infected = random.sample(agents, num_initial_infected)
+        initial_infected = random.sample(eligible_agents, num_initial_infected)
         for agent in initial_infected:
-            agent.health_state = HealthState.INFECTED
-            agent.infectious_timer = self.infectious_period
+            if agent.health_state != HealthState.INFECTED: # Only infect if not already infected
+                agent.health_state = HealthState.INFECTED
+                agent.infectious_timer = self.infectious_period
+                if not agent.is_isolating: # Only log behavior change if not already isolating
+                    agent.is_isolating = True
+                    agent.memory.add_memory("behavior_change", "I am now self-isolating due to initial infection.", day, hour)

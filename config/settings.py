@@ -25,6 +25,10 @@ class EpidemicConfig:
     infectious_period: int = 240  # 10 days in hours
     mortality_rate: float = 0.02
     immunity_duration: int = 1440  # 60 days immunity waning
+    
+    # Scoring system
+    timescore_point: int = 1
+    timepenalty_infected: int = -2
 
 
 @dataclass

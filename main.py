@@ -111,8 +111,8 @@ Architecture:
                        help='Number of agents (default: 100)')
     parser.add_argument('--homes', type=int, default=20,
                        help='Number of homes (default: 20)')
-    parser.add_argument('--hours', type=int, default=3600,
-                       help='Simulation duration in hours (default: 3600)')
+    parser.add_argument('--hours', type=int, default=168,
+                       help='Simulation duration in hours (default: 48)')
     parser.add_argument('--delay', type=float, default=0.05,
                        help='Delay between steps in seconds (default: 0.05)')
     
