@@ -3,11 +3,12 @@ Agent class with behavior, movement, and health state management.
 """
 
 import random
-from typing import List
+from typing import List, Dict
 
 from models.enums import AgentState, HealthState, TimeOfDay
 from models.position import Position
 from models.memory import AgentMemory
+from llm.decision_maker import LLMDecisionMaker
 
 
 class Agent:
@@ -36,6 +37,7 @@ class Agent:
         self.score = 0
         self.is_isolating = False
         self.daily_interactions = set()
+        self.daily_plan: Dict[str, bool] = {}
 
     def should_isolate(self) -> bool:
         """Determine if agent should self-isolate based on health state"""
@@ -45,71 +47,66 @@ class Agent:
 
         return self.is_isolating
     
-    def should_leave_home(self, time_period: TimeOfDay, day: int, hour: int) -> bool:
-        """Determine if agent should leave home based on time and health"""
-        # Dead agents cannot leave home
+    def wake_up(self, news: str, day: int, hour: int):
+        """Process morning news and prepare for the day."""
+        self.memory.add_memory("news", news, day, hour)
+
+    def make_daily_plan(self, llm_decision_maker: LLMDecisionMaker, day: int, hour: int) -> Dict[str, bool]:
+        """
+        Decide on the day's plan using the LLM.
+        """
+        # Dead agents have no plan
         if self.health_state == HealthState.DEAD:
-            return False
-        
-        # Infected agents should isolate (with some probability of non-compliance)
+            self.daily_plan = {"go_out": False, "wear_mask": False}
+            return self.daily_plan
+
+        # Infected agents isolate
         if self.should_isolate():
-            return False
+            self.daily_plan = {"go_out": False, "wear_mask": False}
+            self.memory.add_memory("behavior", f"Plan: Stay home due to isolation.", day, hour)
+            return self.daily_plan
+
+        # Use the LLM to make the decision
+        recent_memories = self.memory.get_recent_memories(10)
+        self.daily_plan = llm_decision_maker.make_daily_plan(
+            self.agent_id, self.health_state.value, recent_memories
+        )
         
-        if self.hours_at_home < 2:  # Minimum rest time
-            return False
-            
-        # Base probability from time period with slight health state adjustments
-        base_probability = time_period.activity_rate * 1.5  # 50% boost to base activity
+        plan_str = f"Plan: Go out: {self.daily_plan.get('go_out')}, Wear mask: {self.daily_plan.get('wear_mask')}"
+        self.memory.add_memory("behavior", plan_str, day, hour)
         
-        # Simple health state adjustments
-        if self.health_state == HealthState.EXPOSED:
-            # Exposed agents might feel slightly unwell
-            base_probability *= 0.8
-        elif self.health_state == HealthState.RECOVERED:
-            # Recovered agents might be more confident
-            base_probability *= 1.1
-        
-        # Ensure minimum probability
-        final_probability = max(0.2, base_probability)
-        decision = random.random() < final_probability
-        
-        return decision
-    
-    def should_return_home(self, time_period: TimeOfDay, day: int, hour: int) -> bool:
-        """Determine if agent should return home"""
-        # Must stay outside for at least 2 hours after leaving
+        return self.daily_plan
+
+    def execute_plan(self, grid_size: int):
+        """Execute the daily plan."""
+        if self.daily_plan.get("go_out", False):
+            # Decide when to return home
+            if self.should_return_home_today():
+                self.go_home()
+            else:
+                if self.state == AgentState.AT_HOME:
+                    self.leave_home(grid_size)
+                self.move_randomly(grid_size)
+        else:
+            if self.state == AgentState.OUTSIDE:
+                self.go_home()
+
+    def should_return_home_today(self) -> bool:
+        """Simplified decision to return home for the day."""
+        # Must stay outside for at least 2 hours
         if self.hours_outside < 2:
             return False
         
-        # Must return home at least once per day
-        if day > self.last_home_day and self.state == AgentState.OUTSIDE:
-            if hour >= 22:  # Force return after 10pm
-                return True
-        
-        # Mandatory return conditions
-        if time_period == TimeOfDay.NIGHT:
+        # High chance to return late in the day
+        if self.hours_outside > 8 and random.random() < 0.5:
             return True
             
-        if self.hours_outside > 20:  # Been outside too long
+        # Mandatory return after 12 hours
+        if self.hours_outside > 12:
             return True
             
-        if hour == 23:  # Daily mandatory return at 11pm
-            return True
-            
-        # Distance-based return
-        distance_to_home = self.current_position.distance_to(self.home_position)
-        if distance_to_home > 40:  # Too far from home
-            return True
-            
-        # High chance to return during late night
-        if time_period == TimeOfDay.LATE_NIGHT:
-            return random.random() < 0.9  # 90% chance
-            
-        # Simple return probability based on tiredness
-        return_probability = min(self.hours_outside / 30, 0.3)  # Fatigue factor
-        
-        return random.random() < return_probability
-    
+        return False
+
     def move_randomly(self, grid_size: int, all_home_positions: List[Position] = None) -> None:
         """Move to a random neighboring position, with bias towards home if too far"""
         if self.state == AgentState.OUTSIDE:
@@ -191,13 +188,25 @@ class Agent:
         else:
             self.hours_outside += 1
     
-    def daily_reset(self, day: int, hour: int) -> None:
-        """Reset daily statistics and reflect on memories (called at midnight)"""
-        self.memory.add_memory("observation", f"Interacted with {len(self.daily_interactions)} agents today.", day, hour)
-        self.memory.add_memory("outcome", f"Earned {self.score} points today.", day, hour)
-        self.reflect_on_memories(day, hour)
+    def end_of_day_reflection(self, llm_decision_maker: LLMDecisionMaker, day: int, hour: int):
+        """Summarize the day, update state, and reflect using the LLM."""
+        # 1. Summarize observations
+        observation_summary = f"Interacted with {len(self.daily_interactions)} agents today."
+        self.memory.add_memory("observation", observation_summary, day, hour)
+        
+        # 2. Record outcome
+        outcome_summary = f"Earned {self.score} points today."
+        self.memory.add_memory("outcome", outcome_summary, day, hour)
+
+        # 3. Reflect on memories using the LLM
+        daily_summary_for_llm = f"{observation_summary} {outcome_summary}"
+        reflection = llm_decision_maker.reflect_on_day(self.agent_id, daily_summary_for_llm)
+        self.memory.add_memory("thought", reflection, day, hour)
+        
+        # 4. Reset daily counters
         self.score = 0
         self.daily_interactions.clear()
+        self.daily_plan = {}
 
     def reflect_on_memories(self, day: int, hour: int) -> None:
         """Generate a thought based on recent memories (mocked)."""

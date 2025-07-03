@@ -95,7 +95,7 @@ class TransmissionEngine:
                     agent.infectious_timer = self.infectious_period
                     agent.memory.add_memory("state_change", "I have become infectious.", day, hour)
                     agent.is_isolating = True
-                    agent.memory.add_memory("behavior_change", "I am now self-isolating due to infection.", day, hour)
+                    agent.memory.add_memory("behavior", "I am now self-isolating due to infection.", day, hour)
                     events.append(f"Agent {agent.agent_id} became infectious")
             
             # Infected -> Recovered or Dead (after infectious period)
@@ -112,7 +112,7 @@ class TransmissionEngine:
                         agent.immunity_timer = self.immunity_duration  # Start immunity countdown
                         agent.memory.add_memory("state_change", "I have recovered from the infection.", day, hour)
                         agent.is_isolating = False
-                        agent.memory.add_memory("behavior_change", "I have recovered and can stop self-isolating.", day, hour)
+                        agent.memory.add_memory("behavior", "I have recovered and can stop self-isolating.", day, hour)
                         events.append(f"Agent {agent.agent_id} recovered")
             
             # Recovered -> Susceptible (after immunity wanes)
@@ -138,4 +138,4 @@ class TransmissionEngine:
                 agent.infectious_timer = self.infectious_period
                 if not agent.is_isolating: # Only log behavior change if not already isolating
                     agent.is_isolating = True
-                    agent.memory.add_memory("behavior_change", "I am now self-isolating due to initial infection.", day, hour)
+                    agent.memory.add_memory("behavior", "I am now self-isolating due to initial infection.", day, hour)

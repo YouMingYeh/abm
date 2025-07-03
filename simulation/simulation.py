@@ -112,54 +112,51 @@ class ABMSimulation:
             self.agents.append(agent)
     
     def simulate_hour(self) -> None:
-        """Simulate one hour of agent behavior with epidemic transmission"""
-        current_period = TimeOfDay.get_current_period(self.current_hour % 24)
+        """Simulate one hour of agent behavior using the new memory-driven lifecycle."""
         
-        # Agent behavior simulation
+        hour_of_day = self.current_hour % 24
+
+        # --- Daily Planning (occurs once in the morning) ---
+        if hour_of_day == 7: # Agent wake-up time
+            news = self.government.generate_daily_news()
+            for agent in self.agents:
+                agent.wake_up(news, self.current_day, hour_of_day)
+                agent.make_daily_plan(self.current_day, hour_of_day)
+
+        # --- Hourly Actions ---
         for agent in self.agents:
+            # Execute plan only during "active" hours
+            if 8 <= hour_of_day < 22:
+                agent.execute_plan(self.sim_config.grid_size)
+
             # Update score based on state
             if agent.state == AgentState.OUTSIDE:
                 agent.score += self.epidemic_config.timescore_point
             if agent.health_state == HealthState.INFECTED:
                 agent.score += self.epidemic_config.timepenalty_infected
             
-            # Update time tracking
+            # Update time tracking every hour
             agent.update_time_tracking()
-            
-            # Make behavioral decisions
-            if agent.state == AgentState.AT_HOME:
-                if agent.should_leave_home(current_period, self.current_day, self.current_hour):
-                    agent.leave_home(self.sim_config.grid_size)
-            else:
-                # Move randomly
-                agent.move_randomly(self.sim_config.grid_size, self.home_positions)
-                
-                # Consider returning home
-                if agent.should_return_home(current_period, self.current_day, self.current_hour):
-                    agent.go_home(self.current_day)
-        
-        # Detect interactions and handle transmission
+
+        # --- Interactions and Epidemic Progression (every hour) ---
         self._detect_interactions_and_transmission()
         
-        # Process disease progression (if epidemic is enabled)
         if self.epidemic_config.enabled and self.transmission_engine:
-            progression_events = self.transmission_engine.process_disease_progression(self.agents, self.current_day, self.current_hour)
-            # Could log these events if needed
-        
-        # Advance time
-        self.current_hour += 1
-        if self.current_hour >= 24:
-            self.current_hour = 0
-            self.current_day += 1
-            
-            # Broadcast daily news
-            news = self.government.generate_daily_news()
-            for agent in self.agents:
-                agent.memory.add_memory("news", news, self.current_day, self.current_hour)
+            self.transmission_engine.process_disease_progression(self.agents, self.current_day, self.current_hour)
 
-            # Daily reset for all agents
+        # --- End of Day Reflection (occurs once at night) ---
+        if hour_of_day == 23:
             for agent in self.agents:
-                agent.daily_reset(self.current_day, self.current_hour)
+                agent.end_of_day_reflection(self.current_day, hour_of_day)
+
+        # --- Time Advancement and Metrics ---
+        self.metrics.update(self.agents, self.current_hour, self.current_day)
+        if self.epidemic_config.enabled:
+            self.metrics.epidemic_metrics.update_from_agents(self.agents)
+
+        self.current_hour += 1
+        if self.current_hour % 24 == 0:
+            self.current_day += 1
         
         # Log memories for Agent 0
         if self.agents:
@@ -169,11 +166,6 @@ class ABMSimulation:
                 if latest_memory.content != self._last_logged_memory_content:
                     logging.info(f"Agent 0 Memory: {latest_memory}")
                     self._last_logged_memory_content = latest_memory.content
-
-        # Update metrics
-        self.metrics.update(self.agents, self.current_hour, self.current_day)
-        if self.epidemic_config.enabled:
-            self.metrics.epidemic_metrics.update_from_agents(self.agents)
     
     def _detect_interactions_and_transmission(self) -> None:
         """Detect agent interactions and handle disease transmission"""
