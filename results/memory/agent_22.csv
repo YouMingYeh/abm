@@ -1,0 +1,6 @@
+memory_type,content,day,hour
+news,"Government News: Day 0 - 3 active cases, 0 total deaths. Stay vigilant!",0,7
+behavior,"Plan: Go out: True, Wear mask: False",0,7
+observation,"Interacted with 5 agents today. 0 wore masks, 41 didn't.",0,23
+outcome,Earned 15 points today.,0,23
+thought,"Despite the health risks, the allure of earning points led me to interact with numerous unmasked agents, highlighting the constant tension between personal well-being and external incentives.",0,23

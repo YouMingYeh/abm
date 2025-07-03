@@ -8,12 +8,17 @@ Demonstrates clean architecture and separation of concerns.
 import sys
 import os
 import argparse
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 # Add the current directory to Python path for imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from config.settings import SimulationConfig, EpidemicConfig, VisualizationConfig
 from simulation.simulation import ABMSimulation
+from llm.decision_maker import LLMDecisionMaker
 
 
 def create_configs_from_args(args) -> tuple[SimulationConfig, EpidemicConfig, VisualizationConfig]:
@@ -151,7 +156,22 @@ Architecture:
     
     # Create and run simulation
     try:
-        simulation = ABMSimulation(sim_config, epidemic_config, viz_config)
+        # Initialize LLM Decision Maker (optional)
+        llm_decision_maker = None
+        api_key = os.getenv('GOOGLE_API_KEY', 'YOUR_API_KEY_HERE')  # Replace with your actual API key
+        
+        if api_key and api_key != 'YOUR_API_KEY_HERE':
+            try:
+                llm_decision_maker = LLMDecisionMaker(api_key=api_key)
+                print("🤖 LLM Decision Making: ✅ Enabled")
+            except Exception as e:
+                print(f"⚠️  LLM Decision Making: ❌ Failed to initialize ({e})")
+                print("   Falling back to simple rule-based decisions")
+        else:
+            print("🤖 LLM Decision Making: ❌ Disabled (no API key)")
+            print("   Set GOOGLE_API_KEY environment variable to enable LLM decisions")
+        
+        simulation = ABMSimulation(sim_config, epidemic_config, viz_config, llm_decision_maker)
         
         if args.report:
             simulation.generate_report(hours=24)

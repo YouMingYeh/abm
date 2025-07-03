@@ -27,6 +27,10 @@ class MemoryItem(BaseModel):
     def __str__(self):
         return f"[Day {self.day}, {self.hour:02d}:00] ({self.memory_type}): {self.content}"
 
+    def to_dict(self):
+        """Convert the memory item to a dictionary."""
+        return self.model_dump()
+
 class AgentMemory:
     """Manages an agent's collection of memories"""
     

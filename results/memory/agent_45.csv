@@ -1,0 +1,6 @@
+memory_type,content,day,hour
+news,"Government News: Day 0 - 3 active cases, 0 total deaths. Stay vigilant!",0,7
+behavior,"Plan: Go out: True, Wear mask: False",0,7
+observation,"Interacted with 6 agents today. 0 wore masks, 36 didn't.",0,23
+outcome,Earned 15 points today.,0,23
+thought,"I learned that prioritizing health by staying home is a zero-point activity, making it challenging to balance with the point-earning incentive of going out, especially when the environment presents a significant infection risk.",0,23

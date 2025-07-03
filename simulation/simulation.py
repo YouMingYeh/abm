@@ -4,7 +4,10 @@ Main simulation controller with modular design.
 
 import time
 import random
+import os
+import pandas as pd
 from typing import List
+import logging
 
 from config.settings import SimulationConfig, EpidemicConfig, VisualizationConfig
 from models.agent import Agent
@@ -13,6 +16,11 @@ from models.metrics import SimulationMetrics, Interaction
 from models.enums import AgentState, TimeOfDay, HealthState
 from epidemic.transmission import TransmissionEngine
 from visualization.renderer import ColorfulTerminalRenderer
+from llm.decision_maker import LLMDecisionMaker
+
+# Set up logging
+logging.basicConfig(filename='simulation_log.txt', level=logging.INFO, 
+                    format='%(asctime)s - %(message)s', filemode='w')
 
 class Government:
     """Represents the government, which can issue news and policies."""
@@ -32,26 +40,20 @@ class Government:
             f"Stay vigilant!"
         )
 
-
-
-import logging
-
-# Set up logging
-logging.basicConfig(filename='simulation_log.txt', level=logging.INFO, 
-                    format='%(asctime)s - %(message)s', filemode='w')
-
 class ABMSimulation:
     """Main simulation controller with enhanced features and epidemic transmission"""
     
     def __init__(self, 
                  sim_config: SimulationConfig = None,
                  epidemic_config: EpidemicConfig = None,
-                 viz_config: VisualizationConfig = None):
+                 viz_config: VisualizationConfig = None,
+                 llm_decision_maker: LLMDecisionMaker = None):
         
         # Use provided configs or defaults
         self.sim_config = sim_config or SimulationConfig()
         self.epidemic_config = epidemic_config or EpidemicConfig()
         self.viz_config = viz_config or VisualizationConfig()
+        self.llm_decision_maker = llm_decision_maker
         
         # Core simulation components
         self.agents: List[Agent] = []
@@ -117,14 +119,33 @@ class ABMSimulation:
         hour_of_day = self.current_hour % 24
 
         # --- Daily Planning (occurs once in the morning) ---
-        if hour_of_day == 7: # Agent wake-up time
+        if hour_of_day == 7:  # Agent wake-up time
             news = self.government.generate_daily_news()
-            for agent in self.agents:
+            living_agents = [agent for agent in self.agents if agent.is_alive()]
+            
+            for agent in living_agents:
                 agent.wake_up(news, self.current_day, hour_of_day)
-                agent.make_daily_plan(self.current_day, hour_of_day)
+
+            if self.llm_decision_maker:
+                # Batch process daily plans
+                agent_data = [
+                    {"agent_id": agent.agent_id, "memories": agent.memory.get_recent_memories(20)}
+                    for agent in living_agents
+                ]
+                
+                if agent_data:
+                    batch_plans = self.llm_decision_maker.make_daily_plans_batch(agent_data)
+                    for agent, plan in zip(living_agents, batch_plans):
+                        agent.make_daily_plan(plan, self.current_day, hour_of_day)
+            else:
+                # Fallback to simple planning if LLM is not provided
+                for agent in living_agents:
+                    agent.make_daily_plan_simple(self.current_day, hour_of_day)
+
 
         # --- Hourly Actions ---
-        for agent in self.agents:
+        living_agents = [agent for agent in self.agents if agent.is_alive()]
+        for agent in living_agents:
             # Execute plan only during "active" hours
             if 8 <= hour_of_day < 22:
                 agent.execute_plan(self.sim_config.grid_size)
@@ -146,8 +167,24 @@ class ABMSimulation:
 
         # --- End of Day Reflection (occurs once at night) ---
         if hour_of_day == 23:
-            for agent in self.agents:
-                agent.end_of_day_reflection(self.current_day, hour_of_day)
+            living_agents = [agent for agent in self.agents if agent.is_alive()]
+            if self.llm_decision_maker:
+                # Batch process end-of-day reflections
+                agent_data = [
+                    {"agent_id": agent.agent_id, "summary": agent.get_daily_summary(self.current_day, hour_of_day)}
+                    for agent in living_agents
+                ]
+                if agent_data:
+                    batch_reflections = self.llm_decision_maker.reflect_on_day_batch(agent_data)
+                    for agent, reflection in zip(living_agents, batch_reflections):
+                        agent.memory.add_memory("reflection", reflection, self.current_day, hour_of_day)
+                for agent in living_agents:
+                    agent.end_of_day_cleanup()
+            else:
+                # Fallback to simple reflection if LLM is not provided
+                for agent in living_agents:
+                    agent.end_of_day_reflection_simple(self.current_day, hour_of_day)
+
 
         # --- Time Advancement and Metrics ---
         self.metrics.update(self.agents, self.current_hour, self.current_day)
@@ -171,8 +208,9 @@ class ABMSimulation:
         """Detect agent interactions and handle disease transmission"""
         position_agents = {}
         
-        # Group agents by position
-        for agent in self.agents:
+        # Group living agents by position
+        living_agents = [agent for agent in self.agents if agent.is_alive()]
+        for agent in living_agents:
             pos_key = (agent.current_position.x, agent.current_position.y)
             if pos_key not in position_agents:
                 position_agents[pos_key] = []
@@ -201,19 +239,64 @@ class ABMSimulation:
                 self.metrics.interaction_history.append(interaction)
                 self.metrics.total_interactions += 1
                 
-                # Record daily interactions
+                # Record daily interactions and mask observations
                 for agent in agents_at_pos:
                     for other_agent in agents_at_pos:
                         if agent.agent_id != other_agent.agent_id:
                             agent.daily_interactions.add(other_agent.agent_id)
+                            # Track mask observations
+                            if other_agent.daily_plan.get("wear_mask", False):
+                                agent.daily_mask_observations["masked"] += 1
+                            else:
+                                agent.daily_mask_observations["unmasked"] += 1
 
-                # Exchange messages with a certain probability
-                if random.random() < 0.1: # 10% chance to exchange messages
-                    self._exchange_messages(agents_at_pos)
+                # Exchange messages with LLM (10% chance)
+                outside_agents = [agent for agent in agents_at_pos if agent.state == AgentState.OUTSIDE]
+                if len(outside_agents) >= 2 and random.random() < 0.01:
+                    # Only exchange messages if both agents are outside
+                    self._exchange_messages_llm(outside_agents)
 
                 # Handle disease transmission if epidemic is enabled
                 if self.epidemic_config.enabled and self.transmission_engine:
                     self._process_transmission_at_location(agents_at_pos)
+
+    def _exchange_messages_llm(self, agents_at_location: List[Agent]) -> None:
+        """Simulate LLM-generated message exchange between agents at the same location."""
+        if not self.llm_decision_maker or len(agents_at_location) < 2:
+            self._exchange_messages(agents_at_location)
+            return
+
+        # Create a list of all message pairs
+        message_pairs = []
+        for i in range(len(agents_at_location)):
+            for j in range(i + 1, len(agents_at_location)):
+                message_pairs.append((agents_at_location[i], agents_at_location[j]))
+                message_pairs.append((agents_at_location[j], agents_at_location[i]))
+
+        # Prepare data for batch processing
+        messages_data = [
+            {
+                "sender_id": sender.agent_id,
+                "receiver_id": receiver.agent_id,
+                "memories": sender.memory.get_recent_memories(10)
+            }
+            for sender, receiver in message_pairs
+        ]
+
+        if not messages_data:
+            return
+
+        # Generate all messages in a single batch call
+        batch_messages = self.llm_decision_maker.generate_messages_batch(messages_data)
+
+        # Add generated messages to the receivers' memories
+        for (sender, receiver), message in zip(message_pairs, batch_messages):
+            receiver.memory.add_memory(
+                "message",
+                f"From Agent {sender.agent_id}: {message}",
+                self.current_day,
+                self.current_hour
+            )
 
     def _exchange_messages(self, agents_at_location: List[Agent]) -> None:
         """Simulate message exchange between agents at the same location."""
@@ -252,6 +335,23 @@ class ABMSimulation:
                 if event2:
                     self.metrics.epidemic_metrics.transmission_events.append(event2)
     
+    def save_agent_memories(self) -> None:
+        """Save each agent's memory to a CSV file."""
+        results_dir = "results"
+        memory_dir = os.path.join(results_dir, "memory")
+        if not os.path.exists(memory_dir):
+            os.makedirs(memory_dir)
+
+        for agent in self.agents:
+            if not agent.memory.history:
+                continue
+
+            memory_df = pd.DataFrame([mem.to_dict() for mem in agent.memory.history])
+            file_path = os.path.join(memory_dir, f"agent_{agent.agent_id}.csv")
+            memory_df.to_csv(file_path, index=False)
+        
+        print(f"Agent memories saved to {memory_dir}")
+
     def run_simulation(self, max_hours: int = None) -> None:
         """Run the simulation with real-time visualization"""
         max_hours = max_hours or self.sim_config.max_hours
@@ -294,14 +394,16 @@ class ABMSimulation:
                 
         except KeyboardInterrupt:
             print("\n\n✋ Simulation stopped by user!")
+        finally:
             self._display_final_summary()
+            self.save_agent_memories()
     
     def generate_report(self, hours: int = 24) -> None:
         """Generate a comprehensive activity report"""
         print("📊 Generating Activity Report...")
         print("=" * 60)
         
-        hourly_data = []
+        hourly_.data = []
         
         for _ in range(hours):
             self.simulate_hour()
@@ -316,7 +418,7 @@ class ABMSimulation:
         # Display report
         if self.epidemic_config.enabled:
             print("Hour  | Home | Out | Activity Level      | Infected")
-            print("------|------|-----|---------------------|----------")
+            print("------|------|-----|---------------------" + "|" + "-" * 10)
         else:
             print("Hour  | Home | Out | Activity Level")
             print("------|------|-----|" + "-" * 20)
