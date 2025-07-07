@@ -37,6 +37,29 @@ class TransmissionEvent:
 
 
 @dataclass
+class DailyBehaviorMetrics:
+    """Track daily behavior patterns across the population"""
+    day: int = 0
+    total_agents: int = 0
+    agents_went_out: int = 0
+    agents_stayed_home: int = 0
+    agents_wearing_masks: int = 0
+    agents_self_isolating: int = 0
+    agents_infected_went_out: int = 0
+    agents_healthy_went_out: int = 0
+    go_out_rate: float = 0.0
+    mask_wearing_rate: float = 0.0
+    self_isolation_rate: float = 0.0
+    
+    def calculate_rates(self):
+        """Calculate behavior rates as percentages"""
+        if self.total_agents > 0:
+            self.go_out_rate = (self.agents_went_out / self.total_agents) * 100
+            self.mask_wearing_rate = (self.agents_wearing_masks / max(1, self.agents_went_out)) * 100
+            self.self_isolation_rate = (self.agents_self_isolating / self.total_agents) * 100
+
+
+@dataclass
 class EpidemicMetrics:
     """Epidemic-specific statistics"""
     susceptible: int = 0
@@ -53,6 +76,9 @@ class EpidemicMetrics:
     # Transmission events
     transmission_events: List[TransmissionEvent] = field(default_factory=list)
     daily_new_cases: List[int] = field(default_factory=list)
+    
+    # Daily behavior tracking
+    daily_behavior_metrics: List[DailyBehaviorMetrics] = field(default_factory=list)
     
     def update_from_agents(self, agents: List['Agent']) -> None:
         """Update epidemic metrics from current agent states"""

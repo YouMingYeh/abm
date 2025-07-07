@@ -205,8 +205,16 @@ class ABMSimulation:
             news = self.government.generate_daily_news()
             living_agents = [agent for agent in self.agents if agent.is_alive()]
             
+            # Generate epidemic context for better situational awareness
+            epidemic_context = ""
+            if self.epidemic_config.enabled and self.metrics.epidemic_metrics:
+                em = self.metrics.epidemic_metrics
+                total_pop = len(living_agents)
+                infection_rate = (em.infected / total_pop * 100) if total_pop > 0 else 0
+                epidemic_context = f"{em.infected}/{total_pop} infected ({infection_rate:.0f}%)"
+            
             for agent in living_agents:
-                agent.wake_up(news, self.current_day, hour_of_day)
+                agent.wake_up(news, self.current_day, hour_of_day, epidemic_context)
 
             if self.llm_decision_maker:
                 # Batch process daily plans
@@ -219,6 +227,9 @@ class ABMSimulation:
                     batch_plans = self.llm_decision_maker.make_daily_plans_batch(agent_data, self.sim_config.llm_memory_size)
                     for agent, plan in zip(living_agents, batch_plans):
                         agent.make_daily_plan(plan, self.current_day, hour_of_day)
+            
+            # Track daily behaviors after planning is complete
+            self.track_daily_behaviors(self.current_day)
 
 
         # --- Hourly Actions ---
@@ -467,7 +478,29 @@ class ABMSimulation:
             transmission_path = os.path.join(results_dir, "transmission_events.csv")
             transmission_df.to_csv(transmission_path, index=False)
         
-        # 3. Save epidemic summary statistics
+        # 3. Save daily behavior data
+        if epidemic.daily_behavior_metrics:
+            behavior_data = []
+            for daily_behavior in epidemic.daily_behavior_metrics:
+                behavior_data.append({
+                    'day': daily_behavior.day,
+                    'total_agents': daily_behavior.total_agents,
+                    'agents_went_out': daily_behavior.agents_went_out,
+                    'agents_stayed_home': daily_behavior.agents_stayed_home,
+                    'agents_wearing_masks': daily_behavior.agents_wearing_masks,
+                    'agents_self_isolating': daily_behavior.agents_self_isolating,
+                    'agents_infected_went_out': daily_behavior.agents_infected_went_out,
+                    'agents_healthy_went_out': daily_behavior.agents_healthy_went_out,
+                    'go_out_rate': daily_behavior.go_out_rate,
+                    'mask_wearing_rate': daily_behavior.mask_wearing_rate,
+                    'self_isolation_rate': daily_behavior.self_isolation_rate
+                })
+            
+            behavior_df = pd.DataFrame(behavior_data)
+            behavior_path = os.path.join(results_dir, "daily_behavior_metrics.csv")
+            behavior_df.to_csv(behavior_path, index=False)
+        
+        # 4. Save epidemic summary statistics
         summary_data = {
             'simulation_duration_hours': self.current_hour,
             'simulation_duration_days': self.current_day,
@@ -498,6 +531,8 @@ class ABMSimulation:
         print(f"   • SEIRD time series: {seird_path}")
         if epidemic.transmission_events:
             print(f"   • Transmission events: {transmission_path}")
+        if epidemic.daily_behavior_metrics:
+            print(f"   • Daily behavior metrics: {behavior_path}")
         print(f"   • Summary statistics: {summary_path}")
         
         # Generate plot if possible
@@ -520,7 +555,7 @@ class ABMSimulation:
             dead = [d['dead'] for d in self.hourly_epidemic_data]
             
             # Create stacked area plot
-            fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 10))
+            fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(12, 15))
             
             # Plot 1: SEIRD dynamics
             ax1.stackplot(hours, susceptible, exposed, infected, recovered, dead,
@@ -541,6 +576,26 @@ class ABMSimulation:
             ax2.set_ylabel('Number of Agents')
             ax2.legend()
             ax2.grid(True, alpha=0.3)
+            
+            # Plot 3: Daily behavior patterns (if available)
+            if self.metrics.epidemic_metrics.daily_behavior_metrics:
+                behavior_data = self.metrics.epidemic_metrics.daily_behavior_metrics
+                days = [b.day for b in behavior_data]
+                go_out_rates = [b.go_out_rate for b in behavior_data]
+                mask_rates = [b.mask_wearing_rate for b in behavior_data]
+                isolation_rates = [b.self_isolation_rate for b in behavior_data]
+                
+                ax3.plot(days, go_out_rates, 'b-', linewidth=2, label='Go Out Rate (%)')
+                ax3.plot(days, mask_rates, 'g--', linewidth=2, label='Mask Wearing Rate (%)')
+                ax3.plot(days, isolation_rates, 'm:', linewidth=2, label='Self-Isolation Rate (%)')
+                ax3.set_title('Daily Behavior Patterns')
+                ax3.set_xlabel('Days')
+                ax3.set_ylabel('Percentage (%)')
+                ax3.legend()
+                ax3.grid(True, alpha=0.3)
+            else:
+                ax3.text(0.5, 0.5, 'No daily behavior data available', 
+                        ha='center', va='center', transform=ax3.transAxes)
             
             plt.tight_layout()
             
@@ -720,6 +775,27 @@ class ABMSimulation:
                 for i, ((x, y), count) in enumerate(hotspots, 1):
                     print(f"   {i}. Position ({x:>2d},{y:>2d}): {count} transmissions")
         
+        # Show daily behavior patterns
+        if epidemic.daily_behavior_metrics:
+            print(f"\n🚶 DAILY BEHAVIOR PATTERNS:")
+            print("Day | Go Out | Stay Home | Mask Rate | Isolation | Infected Out")
+            print("----|--------|-----------|-----------|-----------|-------------")
+            
+            for behavior in epidemic.daily_behavior_metrics[-10:]:  # Show last 10 days
+                print(f"{behavior.day:>3d} | {behavior.agents_went_out:>6d} | {behavior.agents_stayed_home:>9d} | "
+                      f"{behavior.mask_wearing_rate:>7.1f}% | {behavior.agents_self_isolating:>7d} | "
+                      f"{behavior.agents_infected_went_out:>11d}")
+            
+            # Behavior summary statistics
+            avg_go_out_rate = sum(b.go_out_rate for b in epidemic.daily_behavior_metrics) / len(epidemic.daily_behavior_metrics)
+            avg_mask_rate = sum(b.mask_wearing_rate for b in epidemic.daily_behavior_metrics) / len(epidemic.daily_behavior_metrics)
+            avg_isolation_rate = sum(b.self_isolation_rate for b in epidemic.daily_behavior_metrics) / len(epidemic.daily_behavior_metrics)
+            
+            print(f"\n📈 BEHAVIOR AVERAGES:")
+            print(f"   Average go-out rate: {avg_go_out_rate:.1f}%")
+            print(f"   Average mask-wearing rate: {avg_mask_rate:.1f}%")
+            print(f"   Average self-isolation rate: {avg_isolation_rate:.1f}%")
+        
         print("\n" + "="*80)
 
     def _display_final_summary(self) -> None:
@@ -734,3 +810,45 @@ class ABMSimulation:
             epidemic = self.metrics.epidemic_metrics
             print(f"   Final Health State: S:{epidemic.susceptible} E:{epidemic.exposed} I:{epidemic.infected} R:{epidemic.recovered} D:{epidemic.dead}")
             print(f"   Total Transmissions: {len([e for e in epidemic.transmission_events if e.successful])}")
+    
+    def track_daily_behaviors(self, day: int) -> None:
+        """Track daily behavior patterns across all agents"""
+        from models.metrics import DailyBehaviorMetrics
+        from models.enums import HealthState
+        
+        living_agents = [agent for agent in self.agents if agent.is_alive()]
+        
+        # Count different behaviors
+        agents_went_out = sum(1 for agent in living_agents if agent.daily_plan.get('go_out', False))
+        agents_stayed_home = len(living_agents) - agents_went_out
+        agents_wearing_masks = sum(1 for agent in living_agents 
+                                 if agent.daily_plan.get('go_out', False) and agent.daily_plan.get('wear_mask', False))
+        agents_self_isolating = sum(1 for agent in living_agents if agent.should_isolate())
+        
+        # Health-specific behaviors
+        agents_infected_went_out = sum(1 for agent in living_agents 
+                                     if agent.health_state == HealthState.INFECTED and agent.daily_plan.get('go_out', False))
+        agents_healthy_went_out = sum(1 for agent in living_agents 
+                                    if agent.health_state == HealthState.SUSCEPTIBLE and agent.daily_plan.get('go_out', False))
+        
+        # Create daily behavior metrics
+        daily_metrics = DailyBehaviorMetrics(
+            day=day,
+            total_agents=len(living_agents),
+            agents_went_out=agents_went_out,
+            agents_stayed_home=agents_stayed_home,
+            agents_wearing_masks=agents_wearing_masks,
+            agents_self_isolating=agents_self_isolating,
+            agents_infected_went_out=agents_infected_went_out,
+            agents_healthy_went_out=agents_healthy_went_out
+        )
+        daily_metrics.calculate_rates()
+        
+        # Store in epidemic metrics
+        if self.epidemic_config.enabled:
+            self.metrics.epidemic_metrics.daily_behavior_metrics.append(daily_metrics)
+        
+        # Log daily behavior summary
+        print(f"📊 Day {day} Behaviors: {agents_went_out}/{len(living_agents)} went out ({daily_metrics.go_out_rate:.1f}%), "
+              f"{agents_wearing_masks} wore masks ({daily_metrics.mask_wearing_rate:.1f}%), "
+              f"{agents_self_isolating} self-isolating ({daily_metrics.self_isolation_rate:.1f}%)")

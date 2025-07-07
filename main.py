@@ -222,6 +222,7 @@ Research Features:
         if epidemic_config.enabled:
             print("   • Epidemic dynamics (SEIRD time series)")
             print("   • Transmission events")
+            print("   • Daily behavior metrics (go out/mask/isolate rates)")
             print("   • Epidemic summary statistics")
             print("   • Epidemic curve visualization (if matplotlib available)")
         

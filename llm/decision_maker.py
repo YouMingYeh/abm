@@ -156,25 +156,17 @@ class LLMDecisionMaker:
         """
         memory_str = "\n".join([str(mem) for mem in recent_memories])
         
-        return f"""You are a person living in a city during an epidemic. You need to decide what to do today.
+        return f"""You are a person during an epidemic. Decide your day based on your recent experiences:
 
-Your recent experiences and thoughts:
 {memory_str}
 
-Think about your day ahead. Consider:
-- How you've been feeling lately
-- What you've observed about the situation around you
-- Your need to go out for work or errands
-- Your health and safety concerns
-- What feels right for you today
+Consider: health risks, work needs, government guidance, how you've been feeling.
 
-Based on your experiences and current situation, what do you decide to do today?
+Respond with just your two decisions:
+1. go_out: true/false (will you leave home today?)
+2. wear_mask: true/false (will you wear protection if going out?)
 
-Please respond with your decision about:
-1. Whether you'll go out today (true/false)
-2. Whether you'll take extra precautions if you go out, like wearing protection (true/false)
-
-Think like a real person making this decision - consider your needs, concerns, and what feels right based on your recent experiences."""
+Be decisive and brief."""
 
 
 
@@ -182,10 +174,8 @@ Think like a real person making this decision - consider your needs, concerns, a
         """
         Construct the prompt for the end-of-day reflection using natural language.
         """
-        return f"""You are reflecting on your day.
+        return f"""Today: {daily_summary}
 
-What happened today: {daily_summary}
+Reflect briefly (1-2 sentences): How do you feel about today's choices? What did you learn?
 
-Think about your day - what did you learn? How do you feel about the decisions you made? What are you thinking about as you look back on today?
-
-Share your thoughts in a natural, personal way - like you're writing in a diary or talking to yourself about your day."""
+Keep it personal but concise."""
