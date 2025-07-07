@@ -1,6 +1,0 @@
-memory_type,content,day,hour
-news,"Government News: Day 0 - 3 active cases, 0 total deaths. Stay vigilant!",0,7
-behavior,"Plan: Go out: True, Wear mask: False",0,7
-observation,"Interacted with 6 agents today. 0 wore masks, 51 didn't.",0,23
-outcome,Earned 15 points today.,0,23
-thought,"Agent 29, reflecting on today's interactions and point earnings, I learned that prioritizing immediate point acquisition through consistent ""Go out"" actions, while neglecting health protocols like masking, significantly increases the risk of penalties and undermines the long-term goal of a healthy score.",0,23

@@ -1,6 +1,0 @@
-memory_type,content,day,hour
-news,"Government News: Day 0 - 3 active cases, 0 total deaths. Stay vigilant!",0,7
-behavior,"Plan: Go out: True, Wear mask: False",0,7
-observation,"Interacted with 7 agents today. 0 wore masks, 34 didn't.",0,23
-outcome,Earned 13 points today.,0,23
-thought,"Despite interacting with many unmasked agents, I successfully navigated the day, earning points while maintaining my health.",0,23

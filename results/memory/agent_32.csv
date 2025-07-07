@@ -1,6 +1,0 @@
-memory_type,content,day,hour
-news,"Government News: Day 0 - 3 active cases, 0 total deaths. Stay vigilant!",0,7
-behavior,"Plan: Go out: True, Wear mask: False",0,7
-observation,"Interacted with 4 agents today. 0 wore masks, 35 didn't.",0,23
-outcome,Earned 15 points today.,0,23
-thought,"Today, I learned that while earning points is important, prioritizing my health and the health of others by adhering to safety protocols like mask-wearing is a crucial factor in maintaining a responsible and successful operational record.",0,23

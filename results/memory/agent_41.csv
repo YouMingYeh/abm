@@ -1,7 +1,0 @@
-memory_type,content,day,hour
-behavior,I am now self-isolating due to initial infection.,0,0
-news,"Government News: Day 0 - 3 active cases, 0 total deaths. Stay vigilant!",0,7
-behavior,Plan: Stay home due to isolation.,0,7
-observation,"Interacted with 5 agents today. 0 wore masks, 37 didn't.",0,23
-outcome,Earned -48 points today.,0,23
-thought,"Today, my pursuit of points led me to a higher risk of infection, highlighting that prioritizing health is crucial for long-term well-being and consistent earning.",0,23
