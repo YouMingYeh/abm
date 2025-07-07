@@ -23,16 +23,46 @@ logging.basicConfig(filename='simulation_log.txt', level=logging.INFO,
                     format='%(asctime)s - %(message)s', filemode='w')
 
 class Government:
-    """Represents the government, which can issue news and policies."""
-    def __init__(self, simulation_metrics: SimulationMetrics):
+    """Represents the government, which can issue news and policies (LLM-powered if available)."""
+
+    def __init__(self, simulation_metrics: SimulationMetrics, llm_decision_maker: LLMDecisionMaker | None = None):
         self.metrics = simulation_metrics
+        self.llm_decision_maker = llm_decision_maker
+
+    def _construct_news_prompt(self, day: int, infected: int, deaths: int) -> str:
+        """Create a prompt for the LLM to craft a news bulletin."""
+        return (
+            f"You are the official spokesperson for the city government. "
+            f"It is Day {day} of the epidemic simulation. "
+            f"Current statistics: {infected} active cases, {deaths} total deaths. "
+            f"Compose a concise public news bulletin (max 2 sentences) that informs citizens of the situation and gives actionable guidance."
+        )
 
     def generate_daily_news(self) -> str:
-        """Generate a daily news bulletin with epidemic statistics."""
+        """Generate a daily news bulletin, using the LLM if configured."""
         epidemic_metrics = self.metrics.epidemic_metrics
         if not epidemic_metrics:
             return "All is well. No health concerns to report."
 
+        # Prefer LLM-generated bulletin if an LLM is available.
+        if self.llm_decision_maker:
+            try:
+                prompt = self._construct_news_prompt(
+                    day=self.metrics.current_day,
+                    infected=epidemic_metrics.infected,
+                    deaths=epidemic_metrics.total_deaths,
+                )
+
+                response = self.llm_decision_maker.client.models.generate_content(
+                    model=self.llm_decision_maker.model_name,
+                    contents=prompt,
+                )
+                return response.text.strip()
+            except Exception as e:
+                # Log and fall back to default message.
+                print(f"Error generating LLM news bulletin: {e}")
+
+        # Fallback deterministic bulletin.
         return (
             f"Government News: Day {self.metrics.current_day} - "
             f"{epidemic_metrics.infected} active cases, "
@@ -60,7 +90,7 @@ class ABMSimulation:
         self.home_positions: List[Position] = []
         self.metrics = SimulationMetrics()
         self.renderer = ColorfulTerminalRenderer(self.sim_config.grid_size)
-        self.government = Government(self.metrics)
+        self.government = Government(self.metrics, self.llm_decision_maker)
         
         # Epidemic components
         self.transmission_engine = None
@@ -104,13 +134,13 @@ class ABMSimulation:
         # First, assign one agent to each home
         for i in range(min(self.sim_config.num_homes, self.sim_config.num_agents)):
             home_position = self.home_positions[i]
-            agent = Agent(i, home_position)
+            agent = Agent(i, home_position, self.sim_config, self.epidemic_config)
             self.agents.append(agent)
         
         # Then, randomly assign remaining agents to any home
         for i in range(self.sim_config.num_homes, self.sim_config.num_agents):
             home_position = random.choice(self.home_positions)
-            agent = Agent(i, home_position)
+            agent = Agent(i, home_position, self.sim_config, self.epidemic_config)
             self.agents.append(agent)
     
     def simulate_hour(self) -> None:
@@ -129,18 +159,14 @@ class ABMSimulation:
             if self.llm_decision_maker:
                 # Batch process daily plans
                 agent_data = [
-                    {"agent_id": agent.agent_id, "memories": agent.memory.get_recent_memories(20)}
+                    {"agent_id": agent.agent_id, "memories": agent.memory.get_recent_memories(self.sim_config.llm_memory_size)}
                     for agent in living_agents
                 ]
                 
                 if agent_data:
-                    batch_plans = self.llm_decision_maker.make_daily_plans_batch(agent_data)
+                    batch_plans = self.llm_decision_maker.make_daily_plans_batch(agent_data, self.sim_config.llm_memory_size)
                     for agent, plan in zip(living_agents, batch_plans):
                         agent.make_daily_plan(plan, self.current_day, hour_of_day)
-            else:
-                # Fallback to simple planning if LLM is not provided
-                for agent in living_agents:
-                    agent.make_daily_plan_simple(self.current_day, hour_of_day)
 
 
         # --- Hourly Actions ---
@@ -180,10 +206,6 @@ class ABMSimulation:
                         agent.memory.add_memory("reflection", reflection, self.current_day, hour_of_day)
                 for agent in living_agents:
                     agent.end_of_day_cleanup()
-            else:
-                # Fallback to simple reflection if LLM is not provided
-                for agent in living_agents:
-                    agent.end_of_day_reflection_simple(self.current_day, hour_of_day)
 
 
         # --- Time Advancement and Metrics ---
@@ -246,13 +268,13 @@ class ABMSimulation:
                             agent.daily_interactions.add(other_agent.agent_id)
                             # Track mask observations
                             if other_agent.daily_plan.get("wear_mask", False):
-                                agent.daily_mask_observations["masked"] += 1
+                                agent.daily_mask_observations["masked"].add(other_agent.agent_id)
                             else:
-                                agent.daily_mask_observations["unmasked"] += 1
+                                agent.daily_mask_observations["unmasked"].add(other_agent.agent_id)
 
                 # Exchange messages with LLM (10% chance)
                 outside_agents = [agent for agent in agents_at_pos if agent.state == AgentState.OUTSIDE]
-                if len(outside_agents) >= 2 and random.random() < 0.01:
+                if len(outside_agents) >= 2 and random.random() < 0.00:
                     # Only exchange messages if both agents are outside
                     self._exchange_messages_llm(outside_agents)
 
@@ -263,7 +285,6 @@ class ABMSimulation:
     def _exchange_messages_llm(self, agents_at_location: List[Agent]) -> None:
         """Simulate LLM-generated message exchange between agents at the same location."""
         if not self.llm_decision_maker or len(agents_at_location) < 2:
-            self._exchange_messages(agents_at_location)
             return
 
         # Create a list of all message pairs
@@ -278,7 +299,7 @@ class ABMSimulation:
             {
                 "sender_id": sender.agent_id,
                 "receiver_id": receiver.agent_id,
-                "memories": sender.memory.get_recent_memories(10)
+                "memories": sender.memory.get_recent_memories(self.sim_config.llm_memory_size)
             }
             for sender, receiver in message_pairs
         ]
@@ -287,7 +308,7 @@ class ABMSimulation:
             return
 
         # Generate all messages in a single batch call
-        batch_messages = self.llm_decision_maker.generate_messages_batch(messages_data)
+        batch_messages = self.llm_decision_maker.generate_messages_batch(messages_data, self.sim_config.llm_message_max_words)
 
         # Add generated messages to the receivers' memories
         for (sender, receiver), message in zip(message_pairs, batch_messages):
@@ -297,21 +318,6 @@ class ABMSimulation:
                 self.current_day,
                 self.current_hour
             )
-
-    def _exchange_messages(self, agents_at_location: List[Agent]) -> None:
-        """Simulate message exchange between agents at the same location."""
-        for i in range(len(agents_at_location)):
-            for j in range(i + 1, len(agents_at_location)):
-                agent1 = agents_at_location[i]
-                agent2 = agents_at_location[j]
-
-                # Agent 1 sends a message to Agent 2
-                message = f"Hello from Agent {agent1.agent_id}!"
-                agent2.memory.add_memory("message", message, self.current_day, self.current_hour)
-
-                # Agent 2 sends a message to Agent 1
-                message = f"Hello from Agent {agent2.agent_id}!"
-                agent1.memory.add_memory("message", message, self.current_day, self.current_hour)
     
     def _process_transmission_at_location(self, agents_at_location: List[Agent]) -> None:
         """Process potential disease transmission between agents at the same location"""

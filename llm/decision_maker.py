@@ -10,8 +10,12 @@ import json
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from models.memory import MemoryItem
+
+# Pydantic is used to define response schemas for structured outputs
+from pydantic import BaseModel, ValidationError
 
 class LoadingIndicator:
     """Simple loading indicator for LLM operations"""
@@ -45,6 +49,13 @@ class LoadingIndicator:
             time.sleep(0.1)
             i += 1
 
+# Pydantic schema for structured LLM outputs
+class DailyPlanSchema(BaseModel):
+    """Schema returned by the LLM for an agent's daily plan."""
+
+    go_out: bool
+    wear_mask: bool
+
 class LLMDecisionMaker:
     """Uses a Large Language Model to make decisions for agents."""
 
@@ -72,41 +83,35 @@ class LLMDecisionMaker:
         indicator = LoadingIndicator(f"🤖 Planning day for {len(agents_data)} agents...")
         indicator.start()
         
-        try:
-            # Construct a batch of prompts
-            prompts = [self._construct_plan_prompt(d["agent_id"], d["memories"], num_memories) for d in agents_data]
-            
-            # Send prompts to the model
-            response = self.client.models.generate_content(
-                model=self.model_name,
-                contents=prompts
-            )
-            
-            # Process the batch response
-            plans = []
-            for i, part in enumerate(response.parts):
-                try:
-                    # Clean the response to extract the JSON part
-                    cleaned_response = part.text.strip().replace('\n', '').replace('```json', '').replace('```', '')
-                    plan = json.loads(cleaned_response)
-                    plans.append({
-                        "go_out": bool(plan.get("go_out")),
-                        "wear_mask": bool(plan.get("wear_mask")),
-                    })
-                except (json.JSONDecodeError, AttributeError, KeyError) as e:
-                    agent_id = agents_data[i]["agent_id"]
-                    print(f"Error processing LLM response for agent {agent_id}: {e}")
-                    # Fallback to a default plan for the specific agent
-                    plans.append({"go_out": True, "wear_mask": False})
-            
-            return plans
+        def _process_plan(data):
+            try:
+                prompt_local = self._construct_plan_prompt(data["agent_id"], data["memories"], num_memories)
+                response_local = self.client.models.generate_content(
+                    model=self.model_name,
+                    contents=prompt_local,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        response_schema=DailyPlanSchema,
+                    ),
+                )
+                plan_model_local = DailyPlanSchema.model_validate_json(response_local.text)
+                return {
+                    "go_out": plan_model_local.go_out,
+                    "wear_mask": plan_model_local.wear_mask,
+                }
+            except Exception as e:
+                print(f"Error processing LLM response for agent {data['agent_id']}: {e}")
+                return {"go_out": True, "wear_mask": False}
 
-        except Exception as e:
-            print(f"Error in batch processing LLM request: {e}")
-            # Fallback to a default plan for all agents in the batch
-            return [{"go_out": True, "wear_mask": False} for _ in agents_data]
-        finally:
-            indicator.stop()
+        plans = [None] * len(agents_data)
+        with ThreadPoolExecutor(max_workers=min(8, len(agents_data))) as executor:
+            future_to_idx = {executor.submit(_process_plan, data): idx for idx, data in enumerate(agents_data)}
+            for future in as_completed(future_to_idx):
+                idx = future_to_idx[future]
+                plans[idx] = future.result()
+        
+        indicator.stop()
+        return plans
 
     def reflect_on_day(self, agent_id: int, daily_summary: str) -> str:
         """Generate a reflective thought for an agent using the LLM."""
@@ -121,22 +126,27 @@ class LLMDecisionMaker:
         indicator = LoadingIndicator(f"🤔 Reflecting on the day for {len(agents_data)} agents...")
         indicator.start()
         
-        try:
-            prompts = [self._construct_reflection_prompt(d["agent_id"], d["summary"]) for d in agents_data]
-            
-            response = self.client.models.generate_content(
-                model=self.model_name,
-                contents=prompts
-            )
-            
-            reflections = [part.text.strip() for part in response.parts]
-            return reflections
+        def _process_reflection(data):
+            try:
+                prompt_local = self._construct_reflection_prompt(data["agent_id"], data["summary"])
+                response_local = self.client.models.generate_content(
+                    model=self.model_name,
+                    contents=prompt_local
+                )
+                return response_local.text.strip()
+            except Exception as e:
+                print(f"Error generating reflection for agent {data['agent_id']}: {e}")
+                return "It was a day."
 
-        except Exception as e:
-            print(f"Error in batch processing reflections: {e}")
-            return ["It was a day." for _ in agents_data]
-        finally:
-            indicator.stop()
+        reflections = [None] * len(agents_data)
+        with ThreadPoolExecutor(max_workers=min(8, len(agents_data))) as executor:
+            future_to_idx = {executor.submit(_process_reflection, data): idx for idx, data in enumerate(agents_data)}
+            for future in as_completed(future_to_idx):
+                idx = future_to_idx[future]
+                reflections[idx] = future.result()
+        
+        indicator.stop()
+        return reflections
 
     def generate_message(self, sender_id: int, receiver_id: int, recent_memories: List[MemoryItem]) -> str:
         """Generate a message from one agent to another using the LLM."""
@@ -157,22 +167,22 @@ class LLMDecisionMaker:
         indicator = LoadingIndicator(f"💬 Composing {len(messages_data)} messages...")
         indicator.start()
         
-        try:
-            prompts = [self._construct_message_prompt(d["sender_id"], d["receiver_id"], d["memories"], max_words) for d in messages_data]
-            
-            response = self.client.models.generate_content(
-                model=self.model_name,
-                contents=prompts
-            )
-            
-            messages = [part.text.strip() for part in response.parts]
-            return messages
-
-        except Exception as e:
-            print(f"Error in batch processing messages: {e}")
-            return [f"Hello from the agent!" for _ in messages_data]
-        finally:
-            indicator.stop()
+        messages = []
+        for message_data in messages_data:
+            try:
+                prompt = self._construct_message_prompt(message_data["sender_id"], message_data["receiver_id"], message_data["memories"], max_words)
+                response = self.client.models.generate_content(
+                    model=self.model_name,
+                    contents=prompt
+                )
+                messages.append(response.text.strip())
+            except Exception as e:
+                sender_id = message_data["sender_id"]
+                print(f"Error generating message for agent {sender_id}: {e}")
+                messages.append(f"Hello from Agent {sender_id}!")
+        
+        indicator.stop()
+        return messages
 
     def _construct_plan_prompt(self, agent_id: int, recent_memories: List[MemoryItem], num_memories: int = 20) -> str:
         """
@@ -189,8 +199,7 @@ RULES:
 Your recent memories (last {num_memories}):
 {memory_str}
 
-Decide today's plan. Consider: epidemic news, past experiences, points vs health risks.
-Respond ONLY with JSON: {{"go_out": boolean, "wear_mask": boolean}}"""
+Decide today's plan by balancing point gains with health risks."""
 
     def _construct_message_prompt(self, sender_id: int, receiver_id: int, recent_memories: List[MemoryItem], max_words: int = 10) -> str:
         """

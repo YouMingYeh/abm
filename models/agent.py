@@ -14,11 +14,13 @@ from llm.decision_maker import LLMDecisionMaker
 class Agent:
     """Individual agent with realistic behavior patterns and health states"""
     
-    def __init__(self, agent_id: int, home_position: Position):
+    def __init__(self, agent_id: int, home_position: Position, sim_config: 'SimulationConfig', epidemic_config: 'EpidemicConfig'):
         self.agent_id = agent_id
         self.home_position = home_position
         self.current_position = home_position
         self.state = AgentState.AT_HOME
+        self.sim_config = sim_config
+        self.epidemic_config = epidemic_config
         
         # Health and epidemic states
         self.health_state = HealthState.SUSCEPTIBLE
@@ -37,7 +39,8 @@ class Agent:
         self.score = 0
         self.is_isolating = False
         self.daily_interactions = set()
-        self.daily_mask_observations = {"masked": 0, "unmasked": 0}  # Track mask wearing of others
+        # Track unique agents observed with/without masks each day
+        self.daily_mask_observations = {"masked": set(), "unmasked": set()}
         self.daily_plan: Dict[str, bool] = {}
 
     def is_alive(self) -> bool:
@@ -90,16 +93,16 @@ class Agent:
 
     def should_return_home_today(self) -> bool:
         """Simplified decision to return home for the day."""
-        # Must stay outside for at least 2 hours
-        if self.hours_outside < 2:
+        # Must stay outside for at least min_hours_outside hours
+        if self.hours_outside < self.sim_config.min_hours_outside:
             return False
         
         # High chance to return late in the day
-        if self.hours_outside > 8 and random.random() < 0.5:
+        if self.hours_outside > self.sim_config.max_hours_outside / 2 and random.random() < self.sim_config.return_home_chance:
             return True
             
-        # Mandatory return after 12 hours
-        if self.hours_outside > 12:
+        # Mandatory return after max_hours_outside hours
+        if self.hours_outside > self.sim_config.max_hours_outside:
             return True
             
         return False
@@ -108,7 +111,7 @@ class Agent:
         """Move to a random neighboring position, with bias towards home if too far"""
         if self.state == AgentState.OUTSIDE:
             # Multiple moves per hour to make agents more mobile
-            moves_per_hour = random.randint(1, 3)
+            moves_per_hour = random.randint(self.sim_config.moves_per_hour_min, self.sim_config.moves_per_hour_max)
             
             for _ in range(moves_per_hour):
                 neighbors = self.current_position.get_neighbors(grid_size)
@@ -122,7 +125,7 @@ class Agent:
                     if valid_neighbors:
                         # Bias towards home if far away
                         distance_to_home = self.current_position.distance_to(self.home_position)
-                        if distance_to_home > 30:
+                        if distance_to_home > self.sim_config.home_bias_distance:
                             # Calculate moves that get closer to home
                             closer_to_home = [
                                 pos for pos in valid_neighbors
@@ -151,11 +154,11 @@ class Agent:
         
         # Move to a position at least 2-3 steps away from home initially
         attempts = 0
-        max_attempts = 20
+        max_attempts = self.sim_config.max_leave_home_attempts
         
         while attempts < max_attempts:
-            target_x = self.home_position.x + random.randint(-3, 3)
-            target_y = self.home_position.y + random.randint(-3, 3)
+            target_x = self.home_position.x + random.randint(self.sim_config.initial_home_distance_min, self.sim_config.initial_home_distance_max)
+            target_y = self.home_position.y + random.randint(self.sim_config.initial_home_distance_min, self.sim_config.initial_home_distance_max)
             
             # Ensure position is within grid
             target_x = max(0, min(grid_size - 1, target_x))
@@ -163,8 +166,8 @@ class Agent:
             
             target_position = Position(target_x, target_y)
             
-            # Check if it's at least 2 steps away from home
-            if target_position.distance_to(self.home_position) >= 2.0:
+            # Check if it's at least min_steps away from home
+            if target_position.distance_to(self.home_position) >= self.sim_config.initial_home_distance_min_steps:
                 self.current_position = target_position
                 break
                 
@@ -188,8 +191,8 @@ class Agent:
     def get_daily_summary(self, day: int, hour: int) -> str:
         """Generate a summary of the day's events."""
         total_interactions = len(self.daily_interactions)
-        masked_count = self.daily_mask_observations["masked"]
-        unmasked_count = self.daily_mask_observations["unmasked"]
+        masked_count = len(self.daily_mask_observations["masked"])
+        unmasked_count = len(self.daily_mask_observations["unmasked"])
         
         observation_summary = f"Interacted with {total_interactions} agents today. {masked_count} wore masks, {unmasked_count} didn't."
         self.memory.add_memory("observation", observation_summary, day, hour)
@@ -203,64 +206,10 @@ class Agent:
         """Reset daily counters."""
         self.score = 0
         self.daily_interactions.clear()
-        self.daily_mask_observations = {"masked": 0, "unmasked": 0}
+        self.daily_mask_observations = {"masked": set(), "unmasked": set()}
         self.daily_plan = {}
 
-    def reflect_on_memories(self, day: int, hour: int) -> None:
-        """Generate a thought based on recent memories (mocked)."""
-        recent_memory_types = [mem.memory_type for mem in self.memory.get_recent_memories(5)]
-        summary = f"I experienced: {', '.join(set(recent_memory_types))}."
-        self.memory.add_memory("thought", f"Reflecting on the day: {summary}", day, hour)
     
-    def make_daily_plan_simple(self, day: int, hour: int) -> Dict[str, bool]:
-        """Fallback simple planning without LLM."""
-        if not self.is_alive():
-            self.daily_plan = {"go_out": False, "wear_mask": False}
-            return self.daily_plan
-
-        # Infected agents isolate
-        if self.should_isolate():
-            self.daily_plan = {"go_out": False, "wear_mask": False}
-            self.memory.add_memory("behavior", f"Plan: Stay home due to isolation.", day, hour)
-            return self.daily_plan
-
-        # Simple probabilistic planning
-        go_out_probability = 0.5
-        if self.health_state == HealthState.EXPOSED:
-            go_out_probability *= 0.8
-        elif self.health_state == HealthState.RECOVERED:
-            go_out_probability *= 1.2
-
-        go_out = random.random() < go_out_probability
-        self.daily_plan = {"go_out": go_out, "wear_mask": go_out and random.random() < 0.5}
-        
-        plan_str = f"Plan: Go out: {self.daily_plan['go_out']}, Wear mask: {self.daily_plan['wear_mask']}"
-        self.memory.add_memory("behavior", plan_str, day, hour)
-        
-        return self.daily_plan
-
-    def end_of_day_reflection_simple(self, day: int, hour: int):
-        """Fallback simple reflection without LLM."""
-        # 1. Summarize observations
-        total_interactions = len(self.daily_interactions)
-        masked_count = self.daily_mask_observations["masked"]
-        unmasked_count = self.daily_mask_observations["unmasked"]
-        
-        observation_summary = f"Interacted with {total_interactions} agents today. {masked_count} wore masks, {unmasked_count} didn't."
-        self.memory.add_memory("observation", observation_summary, day, hour)
-        
-        # 2. Record outcome
-        outcome_summary = f"Earned {self.score} points today."
-        self.memory.add_memory("outcome", outcome_summary, day, hour)
-
-        # 3. Simple reflection
-        self.reflect_on_memories(day, hour)
-        
-        # 4. Reset daily counters
-        self.score = 0
-        self.daily_interactions.clear()
-        self.daily_mask_observations = {"masked": 0, "unmasked": 0}
-        self.daily_plan = {}
 
     def can_move_to_position(self, position: Position, all_home_positions: List[Position]) -> bool:
         """Check if agent can move to a position (not another agent's home)"""

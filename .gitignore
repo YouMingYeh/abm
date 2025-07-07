@@ -236,3 +236,5 @@ simulation_*.csv
 config/local_settings.py
 config/secrets.py
 .secrets
+
+results/

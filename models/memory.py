@@ -14,7 +14,8 @@ MemoryType = Literal[
     "state_change", 
     "observation", 
     "outcome",
-    "behavior"  # Changed from behavior_change
+    "behavior",
+    "reflection"
 ]
 
 class MemoryItem(BaseModel):

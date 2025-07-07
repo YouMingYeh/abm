@@ -13,8 +13,21 @@ class SimulationConfig:
     num_homes: int = 20
     max_hours: int = 3600
     delay: float = 0.05
+    llm_memory_size: int = 20
+    llm_message_max_words: int = 10
 
-
+    # Agent behavior parameters
+    min_hours_outside: int = 2
+    max_hours_outside: int = 12
+    return_home_chance: float = 0.5
+    moves_per_hour_min: int = 1
+    moves_per_hour_max: int = 3
+    home_bias_distance: int = 30
+    initial_home_distance_min: int = -3
+    initial_home_distance_max: int = 3
+    initial_home_distance_min_steps: float = 2.0
+    max_leave_home_attempts: int = 20
+    
 @dataclass
 class EpidemicConfig:
     """Epidemic-specific parameters"""

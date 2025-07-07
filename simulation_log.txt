@@ -1,159 +1,74 @@
-2025-07-03 21:54:51,451 - Both GOOGLE_API_KEY and GEMINI_API_KEY are set. Using GOOGLE_API_KEY.
-2025-07-03 21:54:51,882 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:54:53,139 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:54:53,154 - AFC remote call 1 is done.
-2025-07-03 21:54:53,227 - Agent 0 Memory: [Day 0, 07:00] (behavior): Plan: Go out: True, Wear mask: False
-2025-07-03 21:54:54,261 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:54:55,113 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:54:55,115 - AFC remote call 1 is done.
-2025-07-03 21:54:55,190 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:54:55,987 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:54:55,989 - AFC remote call 1 is done.
-2025-07-03 21:54:56,017 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:54:56,563 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:54:56,564 - AFC remote call 1 is done.
-2025-07-03 21:54:56,639 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:54:57,620 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:54:57,622 - AFC remote call 1 is done.
-2025-07-03 21:54:57,677 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:54:58,317 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:54:58,320 - AFC remote call 1 is done.
-2025-07-03 21:54:58,400 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:54:59,155 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:54:59,156 - AFC remote call 1 is done.
-2025-07-03 21:54:59,223 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:00,095 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:00,097 - AFC remote call 1 is done.
-2025-07-03 21:55:00,159 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:00,785 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:00,788 - AFC remote call 1 is done.
-2025-07-03 21:55:00,886 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:01,670 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:01,676 - AFC remote call 1 is done.
-2025-07-03 21:55:01,714 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:02,535 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:02,538 - AFC remote call 1 is done.
-2025-07-03 21:55:02,548 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:03,699 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:03,701 - AFC remote call 1 is done.
-2025-07-03 21:55:03,795 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:04,612 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:04,612 - AFC remote call 1 is done.
-2025-07-03 21:55:04,617 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:05,689 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:05,689 - AFC remote call 1 is done.
-2025-07-03 21:55:05,763 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:06,675 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:06,676 - AFC remote call 1 is done.
-2025-07-03 21:55:06,693 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:07,331 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:07,725 - AFC remote call 1 is done.
-2025-07-03 21:55:07,730 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:09,281 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:09,283 - AFC remote call 1 is done.
-2025-07-03 21:55:09,304 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:09,961 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:09,966 - AFC remote call 1 is done.
-2025-07-03 21:55:10,033 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:10,830 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:10,831 - AFC remote call 1 is done.
-2025-07-03 21:55:10,856 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:11,929 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:11,930 - AFC remote call 1 is done.
-2025-07-03 21:55:12,002 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:12,601 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:12,601 - AFC remote call 1 is done.
-2025-07-03 21:55:12,623 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:13,594 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:13,636 - AFC remote call 1 is done.
-2025-07-03 21:55:13,665 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:14,515 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:14,517 - AFC remote call 1 is done.
-2025-07-03 21:55:14,598 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:15,434 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:15,436 - AFC remote call 1 is done.
-2025-07-03 21:55:15,535 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:16,651 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:16,652 - AFC remote call 1 is done.
-2025-07-03 21:55:16,675 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:17,540 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:17,541 - AFC remote call 1 is done.
-2025-07-03 21:55:17,610 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:18,444 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:18,446 - AFC remote call 1 is done.
-2025-07-03 21:55:18,545 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:19,919 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:19,921 - AFC remote call 1 is done.
-2025-07-03 21:55:19,998 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:20,660 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:20,662 - AFC remote call 1 is done.
-2025-07-03 21:55:20,726 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:21,420 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:21,422 - AFC remote call 1 is done.
-2025-07-03 21:55:21,451 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:22,266 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:22,267 - AFC remote call 1 is done.
-2025-07-03 21:55:22,283 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:22,884 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:22,885 - AFC remote call 1 is done.
-2025-07-03 21:55:22,901 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:24,087 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:24,089 - AFC remote call 1 is done.
-2025-07-03 21:55:24,157 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:25,041 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:25,049 - AFC remote call 1 is done.
-2025-07-03 21:55:25,087 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:25,882 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:25,883 - AFC remote call 1 is done.
-2025-07-03 21:55:25,916 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:26,803 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:26,803 - AFC remote call 1 is done.
-2025-07-03 21:55:26,850 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:27,387 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:27,388 - AFC remote call 1 is done.
-2025-07-03 21:55:27,475 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:28,940 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:28,941 - AFC remote call 1 is done.
-2025-07-03 21:55:29,032 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:29,877 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:29,877 - AFC remote call 1 is done.
-2025-07-03 21:55:29,968 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:30,960 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:30,961 - AFC remote call 1 is done.
-2025-07-03 21:55:31,009 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:31,720 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:31,721 - AFC remote call 1 is done.
-2025-07-03 21:55:31,736 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:32,948 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:32,951 - AFC remote call 1 is done.
-2025-07-03 21:55:32,985 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:33,871 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:34,791 - AFC remote call 1 is done.
-2025-07-03 21:55:34,859 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:35,712 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:35,713 - AFC remote call 1 is done.
-2025-07-03 21:55:35,798 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:36,370 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:36,371 - AFC remote call 1 is done.
-2025-07-03 21:55:36,422 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:37,208 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:37,209 - AFC remote call 1 is done.
-2025-07-03 21:55:37,257 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:37,863 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:38,785 - AFC remote call 1 is done.
-2025-07-03 21:55:38,822 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:39,706 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:39,707 - AFC remote call 1 is done.
-2025-07-03 21:55:39,764 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:41,243 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:41,243 - AFC remote call 1 is done.
-2025-07-03 21:55:41,318 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:42,073 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:42,074 - AFC remote call 1 is done.
-2025-07-03 21:55:42,151 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:43,084 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:43,086 - AFC remote call 1 is done.
-2025-07-03 21:55:43,190 - AFC is enabled with max remote calls: 10.
-2025-07-03 21:55:44,008 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
-2025-07-03 21:55:44,011 - AFC remote call 1 is done.
-2025-07-03 21:55:44,028 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:18,714 - Both GOOGLE_API_KEY and GEMINI_API_KEY are set. Using GOOGLE_API_KEY.
+2025-07-07 19:57:19,167 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:19,827 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:19,829 - AFC remote call 1 is done.
+2025-07-07 19:57:19,831 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:19,832 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:19,833 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:19,835 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:19,836 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:19,836 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:19,840 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:19,841 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:20,571 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:20,574 - AFC remote call 1 is done.
+2025-07-07 19:57:20,574 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:20,612 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:20,615 - AFC remote call 1 is done.
+2025-07-07 19:57:20,615 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:20,619 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:20,619 - AFC remote call 1 is done.
+2025-07-07 19:57:20,620 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:20,646 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:20,647 - AFC remote call 1 is done.
+2025-07-07 19:57:20,647 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:20,682 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:20,683 - AFC remote call 1 is done.
+2025-07-07 19:57:20,683 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:20,708 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:20,709 - AFC remote call 1 is done.
+2025-07-07 19:57:20,710 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:21,037 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:21,041 - AFC remote call 1 is done.
+2025-07-07 19:57:21,041 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:21,091 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:21,092 - AFC remote call 1 is done.
+2025-07-07 19:57:21,092 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:21,312 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:21,313 - AFC remote call 1 is done.
+2025-07-07 19:57:21,313 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:21,456 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:21,458 - AFC remote call 1 is done.
+2025-07-07 19:57:21,458 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:21,532 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:21,533 - AFC remote call 1 is done.
+2025-07-07 19:57:21,533 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:21,550 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:21,551 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:21,553 - AFC remote call 1 is done.
+2025-07-07 19:57:21,553 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:21,556 - AFC remote call 1 is done.
+2025-07-07 19:57:21,556 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:21,644 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:21,645 - AFC remote call 1 is done.
+2025-07-07 19:57:21,645 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:21,825 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:21,828 - AFC remote call 1 is done.
+2025-07-07 19:57:21,828 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:21,861 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:21,861 - AFC remote call 1 is done.
+2025-07-07 19:57:21,861 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:22,018 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:22,019 - AFC remote call 1 is done.
+2025-07-07 19:57:22,019 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:22,073 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:22,074 - AFC remote call 1 is done.
+2025-07-07 19:57:22,074 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:22,132 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:22,132 - AFC remote call 1 is done.
+2025-07-07 19:57:22,133 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:22,151 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 200 OK"
+2025-07-07 19:57:22,152 - AFC remote call 1 is done.
+2025-07-07 19:57:22,152 - AFC is enabled with max remote calls: 10.
+2025-07-07 19:57:22,240 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-06-17:generateContent "HTTP/1.1 500 Internal Server Error"
+2025-07-07 19:57:22,241 - AFC is enabled with max remote calls: 10.
