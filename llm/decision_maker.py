@@ -148,84 +148,44 @@ class LLMDecisionMaker:
         indicator.stop()
         return reflections
 
-    def generate_message(self, sender_id: int, receiver_id: int, recent_memories: List[MemoryItem]) -> str:
-        """Generate a message from one agent to another using the LLM."""
-        # Wrapper for batch processing
-        return self.generate_messages_batch([
-            {
-                "sender_id": sender_id,
-                "receiver_id": receiver_id,
-                "memories": recent_memories
-            }
-        ])[0]
 
-    def generate_messages_batch(self, messages_data: List[Dict], max_words: int = 10) -> List[str]:
-        """Generate messages for a batch of agents."""
-        if not messages_data:
-            return []
-
-        indicator = LoadingIndicator(f"💬 Composing {len(messages_data)} messages...")
-        indicator.start()
-        
-        messages = []
-        for message_data in messages_data:
-            try:
-                prompt = self._construct_message_prompt(message_data["sender_id"], message_data["receiver_id"], message_data["memories"], max_words)
-                response = self.client.models.generate_content(
-                    model=self.model_name,
-                    contents=prompt
-                )
-                messages.append(response.text.strip())
-            except Exception as e:
-                sender_id = message_data["sender_id"]
-                print(f"Error generating message for agent {sender_id}: {e}")
-                messages.append(f"Hello from Agent {sender_id}!")
-        
-        indicator.stop()
-        return messages
 
     def _construct_plan_prompt(self, agent_id: int, recent_memories: List[MemoryItem], num_memories: int = 20) -> str:
         """
-        Construct the prompt for the daily planning decision.
+        Construct the prompt for the daily planning decision using natural language.
         """
         memory_str = "\n".join([str(mem) for mem in recent_memories])
-        return f"""You are Agent {agent_id} in a life simulation.
+        
+        return f"""You are a person living in a city during an epidemic. You need to decide what to do today.
 
-RULES:
-- Going out: +1 point per hour outside
-- Staying home: 0 points
-- Getting infected: -5 points penalty
-
-Your recent memories (last {num_memories}):
+Your recent experiences and thoughts:
 {memory_str}
 
-Decide today's plan by balancing point gains with health risks."""
+Think about your day ahead. Consider:
+- How you've been feeling lately
+- What you've observed about the situation around you
+- Your need to go out for work or errands
+- Your health and safety concerns
+- What feels right for you today
 
-    def _construct_message_prompt(self, sender_id: int, receiver_id: int, recent_memories: List[MemoryItem], max_words: int = 10) -> str:
-        """
-        Construct the prompt for generating a message to another agent.
-        """
-        memory_str = "\n".join([str(mem) for mem in recent_memories])
-        return f"""You are Agent {sender_id}. Generate a short message to Agent {receiver_id}.
+Based on your experiences and current situation, what do you decide to do today?
 
-Your recent memories:
-{memory_str}
+Please respond with your decision about:
+1. Whether you'll go out today (true/false)
+2. Whether you'll take extra precautions if you go out, like wearing protection (true/false)
 
-Write a brief, natural message (max {max_words} words) about your experience, health concerns, or advice.
-Examples: "Stay safe out there!", "Lots of people not wearing masks", "Feeling under the weather"
+Think like a real person making this decision - consider your needs, concerns, and what feels right based on your recent experiences."""
 
-Message:"""
+
 
     def _construct_reflection_prompt(self, agent_id: int, daily_summary: str) -> str:
         """
-        Construct the prompt for the end-of-day reflection.
+        Construct the prompt for the end-of-day reflection using natural language.
         """
-        return f"""You are Agent {agent_id}.
+        return f"""You are reflecting on your day.
 
-Today's summary: {daily_summary}
+What happened today: {daily_summary}
 
-SCORING:
-- Go out: +1 point/hour, Stay home: 0 points
-- Getting infected: -5 points penalty
+Think about your day - what did you learn? How do you feel about the decisions you made? What are you thinking about as you look back on today?
 
-Reflect on your day in one sentence. What did you learn about balancing health risks vs earning points?"""
+Share your thoughts in a natural, personal way - like you're writing in a diary or talking to yourself about your day."""

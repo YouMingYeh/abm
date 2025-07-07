@@ -54,10 +54,37 @@ class VisualizationConfig:
     show_home_interactions: bool = False
     
 
+@dataclass
+class GovernmentConfig:
+    """Government communication style and policy language configuration"""
+    policy_style: str = "informational"  # "authoritative", "advisory", "fear_based", "informational"
+    language: str = "english"  # "english", "chinese"
+    update_frequency: int = 24  # hours between policy updates
+    use_semantic_outcomes: bool = True  # Use human-like outcome descriptions
+
+
+@dataclass
+class ExperimentalConfig:
+    """Configuration for experimental conditions and research settings"""
+    condition_name: str = "baseline"  # Experimental condition identifier
+    government_config: GovernmentConfig = None
+    hide_scoring_from_agents: bool = True  # Hide numerical scores from LLM prompts
+    use_natural_language_prompts: bool = True  # Use conversational prompts
+    enable_semantic_feedback: bool = True  # Use qualitative outcome descriptions
+    
+    def __post_init__(self):
+        if self.government_config is None:
+            self.government_config = GovernmentConfig()
+
+
 # Default configurations
 DEFAULT_SIMULATION = SimulationConfig()
 DEFAULT_EPIDEMIC = EpidemicConfig()
 DEFAULT_VISUALIZATION = VisualizationConfig()
+DEFAULT_GOVERNMENT = GovernmentConfig()
+DEFAULT_EXPERIMENTAL = ExperimentalConfig()
+DEFAULT_GOVERNMENT = GovernmentConfig()
+DEFAULT_EXPERIMENTAL = ExperimentalConfig()
 
 # Predefined epidemic scenarios
 COVID_REALISTIC = EpidemicConfig(

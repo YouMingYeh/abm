@@ -58,12 +58,26 @@ class EpidemicMetrics:
         """Update epidemic metrics from current agent states"""
         from models.enums import HealthState  # Avoid circular import
         
-        # Reset counts
+        # Store previous counts for detecting changes
+        prev_infected = self.infected
+        prev_recovered = self.recovered
+        prev_dead = self.dead
+        
+        # Reset current counts
         self.susceptible = sum(1 for a in agents if a.health_state == HealthState.SUSCEPTIBLE)
         self.exposed = sum(1 for a in agents if a.health_state == HealthState.EXPOSED)
         self.infected = sum(1 for a in agents if a.health_state == HealthState.INFECTED)
         self.recovered = sum(1 for a in agents if a.health_state == HealthState.RECOVERED)
         self.dead = sum(1 for a in agents if a.health_state == HealthState.DEAD)
+        
+        # Update cumulative totals based on changes
+        new_infections = max(0, self.infected - prev_infected)
+        new_recoveries = max(0, self.recovered - prev_recovered)
+        new_deaths = max(0, self.dead - prev_dead)
+        
+        self.total_infections += new_infections
+        self.total_recoveries += new_recoveries
+        self.total_deaths += new_deaths
     
     @property
     def total_active_population(self) -> int:

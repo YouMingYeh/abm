@@ -52,13 +52,28 @@ class Agent:
         return self.is_isolating
     
     def wake_up(self, news: str, day: int, hour: int):
-        """Process morning news and prepare for the day."""
-        self.memory.add_memory("news", news, day, hour)
+        """Process morning news and prepare for the day with natural language processing."""
+        # Store news in memory with more natural language
+        news_memory = f"Morning news: {news}"
+        self.memory.add_memory("news", news_memory, day, hour)
+        
+        # Add a natural thought about the news
+        if "cases" in news.lower() or "infected" in news.lower():
+            thought = "The situation seems concerning based on the news today."
+        elif "safe" in news.lower() or "stable" in news.lower():
+            thought = "The news sounds reassuring today."
+        elif "must" in news.lower() or "mandatory" in news.lower():
+            thought = "The authorities sound quite serious about the rules."
+        elif "suggest" in news.lower() or "consider" in news.lower():
+            thought = "The guidance today seems more advisory than demanding."
+        else:
+            thought = "I need to think about what this news means for my day."
+        
+        self.memory.add_memory("thought", thought, day, hour)
 
     def make_daily_plan(self, plan: Dict[str, bool], day: int, hour: int):
         """
-        Set the daily plan for the agent.
-        The plan is now pre-computed in a batch.
+        Set the daily plan for the agent using natural language descriptions.
         """
         if not self.is_alive():
             self.daily_plan = {"go_out": False, "wear_mask": False}
@@ -67,12 +82,21 @@ class Agent:
         # Infected agents isolate
         if self.should_isolate():
             self.daily_plan = {"go_out": False, "wear_mask": False}
-            self.memory.add_memory("behavior", f"Plan: Stay home due to isolation.", day, hour)
+            self.memory.add_memory("behavior", "I'm not feeling well, so I'll stay home today.", day, hour)
             return
 
         self.daily_plan = plan
-        plan_str = f"Plan: Go out: {self.daily_plan.get('go_out')}, Wear mask: {self.daily_plan.get('wear_mask')}"
-        self.memory.add_memory("behavior", plan_str, day, hour)
+        
+        # Generate natural language description of plan
+        if self.daily_plan.get('go_out', False):
+            if self.daily_plan.get('wear_mask', False):
+                plan_description = "I've decided to go out today, and I'll take extra precautions to stay safe."
+            else:
+                plan_description = "I'm planning to go out today for work and errands."
+        else:
+            plan_description = "I think I'll stay home today - it feels like the right choice."
+        
+        self.memory.add_memory("behavior", plan_description, day, hour)
 
     def execute_plan(self, grid_size: int):
         """Execute the daily plan."""
@@ -188,19 +212,73 @@ class Agent:
         else:
             self.hours_outside += 1
     
+    def generate_semantic_outcome(self, day: int, went_out: bool, got_infected_today: bool, hours_outside: int) -> str:
+        """Generate human-like outcome descriptions instead of numerical scores."""
+        if went_out:
+            if got_infected_today:
+                outcomes = [
+                    "Today I went out for work, but I'm starting to feel unwell. I wonder if I caught something.",
+                    "I went out today to earn some money, but now I'm feeling sick. Maybe it wasn't worth the risk.",
+                    "Had to go out today, but I'm not feeling great now. I'm worried I might have picked up something.",
+                    "Went out for work today, but I'm feeling under the weather. I hope I didn't catch anything serious."
+                ]
+            else:
+                if hours_outside > 6:
+                    outcomes = [
+                        "Had a productive day out working. Everything went smoothly and I feel good about it.",
+                        "Spent most of the day out and about. It was busy but I managed to get things done.",
+                        "Long day out, but it was worth it. I feel accomplished and healthy.",
+                        "Busy day outside, but I felt safe and got a lot done. Good day overall."
+                    ]
+                else:
+                    outcomes = [
+                        "Went out for a while today. It felt good to get some fresh air and take care of business.",
+                        "Had a short trip out today. Nothing eventful, just took care of what I needed to do.",
+                        "Went out briefly today. It was nice to get out of the house for a bit.",
+                        "Quick outing today. Felt normal and safe, just handled some errands."
+                    ]
+        else:
+            # Stayed home
+            if day > 2 and self.hours_at_home > 48:  # Been home for more than 2 days
+                outcomes = [
+                    "Another day at home. I'm starting to feel a bit restless and worried about missing opportunities.",
+                    "Stayed home again today. I'm feeling safe but also a bit isolated and bored.",
+                    "Home all day. I'm getting cabin fever and wondering if I'm being too cautious.",
+                    "Stayed in today. I feel secure but also anxious about not being productive."
+                ]
+            else:
+                outcomes = [
+                    "Decided to stay home today. I feel peaceful and safe, even though I didn't earn anything.",
+                    "Stayed home and relaxed. No income today, but I feel rested and secure.",
+                    "Kept to myself at home today. It was quiet and I felt protected from any risks outside.",
+                    "Home day today. I feel calm and safe, even if I didn't accomplish much financially."
+                ]
+        
+        return random.choice(outcomes)
+    
     def get_daily_summary(self, day: int, hour: int) -> str:
-        """Generate a summary of the day's events."""
+        """Generate a semantic summary of the day's events."""
         total_interactions = len(self.daily_interactions)
-        masked_count = len(self.daily_mask_observations["masked"])
-        unmasked_count = len(self.daily_mask_observations["unmasked"])
         
-        observation_summary = f"Interacted with {total_interactions} agents today. {masked_count} wore masks, {unmasked_count} didn't."
-        self.memory.add_memory("observation", observation_summary, day, hour)
+        # Determine if agent went out and got infected today
+        went_out = self.state == AgentState.OUTSIDE or self.hours_outside > 0
+        got_infected_today = (self.health_state == HealthState.INFECTED and 
+                             self.incubation_timer < 12)  # Recently infected
         
-        outcome_summary = f"Earned {self.score} points today."
-        self.memory.add_memory("outcome", outcome_summary, day, hour)
+        # Generate semantic outcome
+        outcome_description = self.generate_semantic_outcome(day, went_out, got_infected_today, self.hours_outside)
         
-        return f"{observation_summary} {outcome_summary}"
+        # Add social observations
+        if total_interactions > 0:
+            social_summary = f"I interacted with {total_interactions} people today. Some seemed cautious, others less so."
+        else:
+            social_summary = "I didn't interact with many people today."
+        
+        # Store in memory
+        self.memory.add_memory("observation", social_summary, day, hour)
+        self.memory.add_memory("outcome", outcome_description, day, hour)
+        
+        return f"{social_summary} {outcome_description}"
 
     def end_of_day_cleanup(self):
         """Reset daily counters."""

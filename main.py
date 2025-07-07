@@ -16,12 +16,12 @@ load_dotenv()
 # Add the current directory to Python path for imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from config.settings import SimulationConfig, EpidemicConfig, VisualizationConfig
+from config.settings import SimulationConfig, EpidemicConfig, VisualizationConfig, GovernmentConfig, ExperimentalConfig
 from simulation.simulation import ABMSimulation
 from llm.decision_maker import LLMDecisionMaker
 
 
-def create_configs_from_args(args) -> tuple[SimulationConfig, EpidemicConfig, VisualizationConfig]:
+def create_configs_from_args(args) -> tuple[SimulationConfig, EpidemicConfig, VisualizationConfig, GovernmentConfig]:
     """Create configuration objects from command line arguments"""
     
     # Simulation configuration
@@ -49,7 +49,21 @@ def create_configs_from_args(args) -> tuple[SimulationConfig, EpidemicConfig, Vi
         show_home_interactions=args.show_home_interactions
     )
     
-    return sim_config, epidemic_config, viz_config
+    # Government configuration with experimental condition support
+    experiment = getattr(args, 'experiment', 'baseline')
+    
+    # Override policy style if experiment is specified
+    if experiment != 'baseline':
+        policy_style = experiment  # Use experiment name as policy style
+    else:
+        policy_style = getattr(args, 'policy_style', 'informational')
+    
+    government_config = GovernmentConfig(
+        policy_style=policy_style,
+        use_semantic_outcomes=not getattr(args, 'no_semantic_outcomes', False)
+    )
+    
+    return sim_config, epidemic_config, viz_config, government_config
 
 
 def validate_arguments(args) -> bool:
@@ -91,12 +105,14 @@ def main():
         epilog="""
 Examples:
   python main.py                              # Default simulation with epidemic
+  python main.py --experiment authoritative  # Run authoritative government experiment
+  python main.py --experiment advisory       # Run advisory government experiment
+  python main.py --experiment fear_based     # Run fear-based government experiment
   python main.py --grid 40 --agents 50 --homes 15 --hours 48
   python main.py --no-epidemic               # Disable epidemic simulation
-  python main.py --initial-infected 5 --transmission-rate 0.15
+  python main.py --policy-style informational # Use specific policy style
   python main.py --legend-style simple       # Use compact legend
   python main.py --no-colors --no-progress   # Plain text mode
-  python main.py --no-clear                  # Don't clear screen between updates
   python main.py --report                    # Generate report only
 
 Architecture:
@@ -106,6 +122,14 @@ Architecture:
   - visualization/: Terminal rendering and display
   - simulation/: Main simulation controller
   - config/: Configuration management
+  - llm/: AI-powered decision making with natural language processing
+
+Research Features:
+  - Semantic outcome feedback (human-like experience descriptions)
+  - Multiple government communication styles for experimental conditions
+  - Natural language agent decision-making (no exposed scoring systems)
+  - Memory-driven agent behavior with qualitative reflections
+  - Predefined experimental conditions for research studies
         """
     )
     
@@ -145,6 +169,16 @@ Architecture:
     parser.add_argument('--report', action='store_true',
                        help='Generate report instead of real-time simulation')
     
+    # Experimental parameters
+    parser.add_argument('--experiment', choices=['baseline', 'authoritative', 'advisory', 'fear_based'], 
+                       default='baseline',
+                       help='Run predefined experimental condition (default: baseline)')
+    parser.add_argument('--policy-style', choices=['authoritative', 'advisory', 'fear_based', 'informational'], 
+                       default='informational',
+                       help='Government communication style (default: informational)')
+    parser.add_argument('--no-semantic-outcomes', action='store_true',
+                       help='Disable semantic outcome descriptions (use numerical scores)')
+    
     args = parser.parse_args()
     
     # Validate arguments
@@ -152,7 +186,7 @@ Architecture:
         return 1
     
     # Create configurations
-    sim_config, epidemic_config, viz_config = create_configs_from_args(args)
+    sim_config, epidemic_config, viz_config, government_config = create_configs_from_args(args)
     
     # Create and run simulation
     try:
@@ -171,7 +205,25 @@ Architecture:
             print("🤖 LLM Decision Making: ❌ Disabled (no API key)")
             print("   Set GOOGLE_API_KEY environment variable to enable LLM decisions")
         
-        simulation = ABMSimulation(sim_config, epidemic_config, viz_config, llm_decision_maker)
+        simulation = ABMSimulation(sim_config, epidemic_config, viz_config, llm_decision_maker, government_config)
+        
+        # Display experimental condition information
+        if government_config.policy_style != 'informational':
+            print(f"🧪 Experimental Condition: {government_config.policy_style.upper()}")
+            print(f"   Government will use {government_config.policy_style} communication style")
+        
+        if government_config.use_semantic_outcomes:
+            print("📝 Semantic Outcomes: ✅ Enabled (human-like descriptions)")
+        else:
+            print("📝 Semantic Outcomes: ❌ Disabled (numerical scores)")
+            
+        print("💾 Data Recording: ✅ Enabled")
+        print("   • Agent memories (CSV)")
+        if epidemic_config.enabled:
+            print("   • Epidemic dynamics (SEIRD time series)")
+            print("   • Transmission events")
+            print("   • Epidemic summary statistics")
+            print("   • Epidemic curve visualization (if matplotlib available)")
         
         if args.report:
             simulation.generate_report(hours=24)

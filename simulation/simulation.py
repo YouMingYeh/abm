@@ -6,10 +6,10 @@ import time
 import random
 import os
 import pandas as pd
-from typing import List
+from typing import List, Dict
 import logging
 
-from config.settings import SimulationConfig, EpidemicConfig, VisualizationConfig
+from config.settings import SimulationConfig, EpidemicConfig, VisualizationConfig, GovernmentConfig
 from models.agent import Agent
 from models.position import Position
 from models.metrics import SimulationMetrics, Interaction
@@ -23,28 +23,56 @@ logging.basicConfig(filename='simulation_log.txt', level=logging.INFO,
                     format='%(asctime)s - %(message)s', filemode='w')
 
 class Government:
-    """Represents the government, which can issue news and policies (LLM-powered if available)."""
+    """Represents the government, which can issue news and policies with different communication styles."""
 
-    def __init__(self, simulation_metrics: SimulationMetrics, llm_decision_maker: LLMDecisionMaker | None = None):
+    def __init__(self, simulation_metrics: SimulationMetrics, llm_decision_maker: LLMDecisionMaker | None = None, 
+                 government_config: GovernmentConfig = None):
         self.metrics = simulation_metrics
         self.llm_decision_maker = llm_decision_maker
+        self.government_config = government_config or GovernmentConfig()
 
     def _construct_news_prompt(self, day: int, infected: int, deaths: int) -> str:
-        """Create a prompt for the LLM to craft a news bulletin."""
-        return (
-            f"You are the official spokesperson for the city government. "
-            f"It is Day {day} of the epidemic simulation. "
+        """Create a prompt for the LLM to craft a news bulletin based on policy style."""
+        base_context = (
+            f"You are communicating on behalf of the city government. "
+            f"It is Day {day} of an epidemic situation. "
             f"Current statistics: {infected} active cases, {deaths} total deaths. "
-            f"Compose a concise public news bulletin (max 2 sentences) that informs citizens of the situation and gives actionable guidance."
         )
+        
+        if self.government_config.policy_style == "authoritative":
+            style_instruction = (
+                "Compose a firm, official announcement that clearly states what citizens MUST do. "
+                "Use strong, commanding language that emphasizes compliance and rules. "
+                "Max 2 sentences."
+            )
+        elif self.government_config.policy_style == "advisory":
+            style_instruction = (
+                "Compose a helpful, advisory message that SUGGESTS what citizens might consider doing. "
+                "Use gentle, supportive language that respects personal choice. "
+                "Max 2 sentences."
+            )
+        elif self.government_config.policy_style == "fear_based":
+            style_instruction = (
+                "Compose a warning message that emphasizes the RISKS and DANGERS of the situation. "
+                "Use urgent, cautionary language that highlights potential consequences. "
+                "Max 2 sentences."
+            )
+        else:  # informational
+            style_instruction = (
+                "Compose a neutral, factual update that simply INFORMS citizens about the current situation. "
+                "Use clear, objective language that presents information without strong directives. "
+                "Max 2 sentences."
+            )
+        
+        return base_context + style_instruction
 
     def generate_daily_news(self) -> str:
-        """Generate a daily news bulletin, using the LLM if configured."""
+        """Generate a daily news bulletin using the configured policy style."""
         epidemic_metrics = self.metrics.epidemic_metrics
         if not epidemic_metrics:
-            return "All is well. No health concerns to report."
+            return self._get_no_epidemic_message()
 
-        # Prefer LLM-generated bulletin if an LLM is available.
+        # Use LLM if available
         if self.llm_decision_maker:
             try:
                 prompt = self._construct_news_prompt(
@@ -59,16 +87,35 @@ class Government:
                 )
                 return response.text.strip()
             except Exception as e:
-                # Log and fall back to default message.
                 print(f"Error generating LLM news bulletin: {e}")
 
-        # Fallback deterministic bulletin.
-        return (
-            f"Government News: Day {self.metrics.current_day} - "
-            f"{epidemic_metrics.infected} active cases, "
-            f"{epidemic_metrics.total_deaths} total deaths. "
-            f"Stay vigilant!"
-        )
+        # Fallback to style-based templates
+        return self._get_fallback_message(epidemic_metrics)
+    
+    def _get_no_epidemic_message(self) -> str:
+        """Get message when no epidemic is active."""
+        style_messages = {
+            "authoritative": "Citizens must continue following all health protocols. Compliance is mandatory.",
+            "advisory": "We suggest citizens continue taking basic health precautions. Stay well.",
+            "fear_based": "Remain vigilant - new health threats could emerge at any time. Stay alert.",
+            "informational": "No significant health concerns to report. Situation remains stable."
+        }
+        return style_messages.get(self.government_config.policy_style, "All is well. No health concerns to report.")
+    
+    def _get_fallback_message(self, epidemic_metrics) -> str:
+        """Get fallback message based on policy style."""
+        day = self.metrics.current_day
+        infected = epidemic_metrics.infected
+        deaths = epidemic_metrics.total_deaths
+        
+        if self.government_config.policy_style == "authoritative":
+            return f"Day {day} Update: {infected} active cases, {deaths} deaths. Citizens MUST follow all health directives immediately."
+        elif self.government_config.policy_style == "advisory":
+            return f"Day {day} Update: {infected} active cases, {deaths} deaths. We encourage citizens to consider extra precautions."
+        elif self.government_config.policy_style == "fear_based":
+            return f"Day {day} ALERT: {infected} active cases, {deaths} deaths. The situation is dangerous - protect yourself now!"
+        else:  # informational
+            return f"Day {day} Report: {infected} active cases, {deaths} total deaths. Current situation status."
 
 class ABMSimulation:
     """Main simulation controller with enhanced features and epidemic transmission"""
@@ -77,12 +124,14 @@ class ABMSimulation:
                  sim_config: SimulationConfig = None,
                  epidemic_config: EpidemicConfig = None,
                  viz_config: VisualizationConfig = None,
-                 llm_decision_maker: LLMDecisionMaker = None):
+                 llm_decision_maker: LLMDecisionMaker = None,
+                 government_config: GovernmentConfig = None):
         
         # Use provided configs or defaults
         self.sim_config = sim_config or SimulationConfig()
         self.epidemic_config = epidemic_config or EpidemicConfig()
         self.viz_config = viz_config or VisualizationConfig()
+        self.government_config = government_config or GovernmentConfig()
         self.llm_decision_maker = llm_decision_maker
         
         # Core simulation components
@@ -90,7 +139,10 @@ class ABMSimulation:
         self.home_positions: List[Position] = []
         self.metrics = SimulationMetrics()
         self.renderer = ColorfulTerminalRenderer(self.sim_config.grid_size)
-        self.government = Government(self.metrics, self.llm_decision_maker)
+        self.government = Government(self.metrics, self.llm_decision_maker, self.government_config)
+        
+        # Epidemic dynamics tracking
+        self.hourly_epidemic_data: List[Dict] = []  # Track epidemic data each hour
         
         # Epidemic components
         self.transmission_engine = None
@@ -212,6 +264,22 @@ class ABMSimulation:
         self.metrics.update(self.agents, self.current_hour, self.current_day)
         if self.epidemic_config.enabled:
             self.metrics.epidemic_metrics.update_from_agents(self.agents)
+            
+            # Track hourly epidemic data
+            epidemic_snapshot = {
+                'hour': self.current_hour,
+                'day': self.current_day,
+                'susceptible': self.metrics.epidemic_metrics.susceptible,
+                'exposed': self.metrics.epidemic_metrics.exposed,
+                'infected': self.metrics.epidemic_metrics.infected,
+                'recovered': self.metrics.epidemic_metrics.recovered,
+                'dead': self.metrics.epidemic_metrics.dead,
+                'infection_rate': self.metrics.epidemic_metrics.infection_rate,
+                'total_infections': self.metrics.epidemic_metrics.total_infections,
+                'new_transmissions_this_hour': len([e for e in self.metrics.epidemic_metrics.transmission_events 
+                                                   if e.hour == self.current_hour and e.successful])
+            }
+            self.hourly_epidemic_data.append(epidemic_snapshot)
 
         self.current_hour += 1
         if self.current_hour % 24 == 0:
@@ -358,6 +426,137 @@ class ABMSimulation:
         
         print(f"Agent memories saved to {memory_dir}")
 
+    def save_epidemic_dynamics(self) -> None:
+        """Save comprehensive epidemic dynamics data to CSV files."""
+        if not self.epidemic_config.enabled:
+            print("No epidemic data to save (epidemic disabled)")
+            return
+            
+        results_dir = "results"
+        if not os.path.exists(results_dir):
+            os.makedirs(results_dir)
+        
+        epidemic = self.metrics.epidemic_metrics
+        
+        # 1. Save hourly SEIRD data using tracked data
+        if self.hourly_epidemic_data:
+            seird_df = pd.DataFrame(self.hourly_epidemic_data)
+            seird_path = os.path.join(results_dir, "epidemic_seird_dynamics.csv")
+            seird_df.to_csv(seird_path, index=False)
+        else:
+            print("No hourly epidemic data available")
+            return
+        
+        # 2. Save transmission events
+        if epidemic.transmission_events:
+            transmission_data = []
+            for event in epidemic.transmission_events:
+                transmission_data.append({
+                    'timestamp': event.timestamp,
+                    'hour': event.hour,
+                    'day': event.day,
+                    'source_agent': event.source_agent_id,
+                    'target_agent': event.target_agent_id,
+                    'position_x': event.position.x,
+                    'position_y': event.position.y,
+                    'transmission_probability': event.transmission_probability,
+                    'successful': event.successful
+                })
+            
+            transmission_df = pd.DataFrame(transmission_data)
+            transmission_path = os.path.join(results_dir, "transmission_events.csv")
+            transmission_df.to_csv(transmission_path, index=False)
+        
+        # 3. Save epidemic summary statistics
+        summary_data = {
+            'simulation_duration_hours': self.current_hour,
+            'simulation_duration_days': self.current_day,
+            'total_agents': self.sim_config.num_agents,
+            'initial_infected': self.epidemic_config.initial_infected,
+            'transmission_rate': self.epidemic_config.base_transmission_rate,
+            'final_susceptible': epidemic.susceptible,
+            'final_exposed': epidemic.exposed,
+            'final_infected': epidemic.infected,
+            'final_recovered': epidemic.recovered,
+            'final_dead': epidemic.dead,
+            'total_infections': epidemic.total_infections,
+            'total_recoveries': epidemic.total_recoveries,
+            'total_deaths': epidemic.total_deaths,
+            'total_transmission_events': len(epidemic.transmission_events),
+            'successful_transmissions': len([e for e in epidemic.transmission_events if e.successful]),
+            'attack_rate': ((epidemic.infected + epidemic.recovered + epidemic.dead) / self.sim_config.num_agents) * 100,
+            'mortality_rate': (epidemic.dead / max(1, epidemic.total_infections)) * 100,
+            'government_policy_style': self.government_config.policy_style,
+            'semantic_outcomes_enabled': self.government_config.use_semantic_outcomes
+        }
+        
+        summary_df = pd.DataFrame([summary_data])
+        summary_path = os.path.join(results_dir, "epidemic_summary.csv")
+        summary_df.to_csv(summary_path, index=False)
+        
+        print(f"📊 Epidemic dynamics saved:")
+        print(f"   • SEIRD time series: {seird_path}")
+        if epidemic.transmission_events:
+            print(f"   • Transmission events: {transmission_path}")
+        print(f"   • Summary statistics: {summary_path}")
+        
+        # Generate plot if possible
+        self.save_epidemic_plot()
+
+    def save_epidemic_plot(self) -> None:
+        """Create and save epidemic curve plot if matplotlib is available."""
+        if not self.epidemic_config.enabled or not self.hourly_epidemic_data:
+            return
+            
+        try:
+            import matplotlib.pyplot as plt
+            
+            # Prepare data
+            hours = [d['hour'] for d in self.hourly_epidemic_data]
+            susceptible = [d['susceptible'] for d in self.hourly_epidemic_data]
+            exposed = [d['exposed'] for d in self.hourly_epidemic_data]
+            infected = [d['infected'] for d in self.hourly_epidemic_data]
+            recovered = [d['recovered'] for d in self.hourly_epidemic_data]
+            dead = [d['dead'] for d in self.hourly_epidemic_data]
+            
+            # Create stacked area plot
+            fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 10))
+            
+            # Plot 1: SEIRD dynamics
+            ax1.stackplot(hours, susceptible, exposed, infected, recovered, dead,
+                         labels=['Susceptible', 'Exposed', 'Infected', 'Recovered', 'Dead'],
+                         colors=['lightblue', 'yellow', 'red', 'green', 'black'],
+                         alpha=0.7)
+            ax1.set_title(f'Epidemic Dynamics - {self.government_config.policy_style.title()} Policy')
+            ax1.set_xlabel('Hours')
+            ax1.set_ylabel('Number of Agents')
+            ax1.legend(loc='upper right')
+            ax1.grid(True, alpha=0.3)
+            
+            # Plot 2: Active cases only
+            ax2.plot(hours, infected, 'r-', linewidth=2, label='Infected')
+            ax2.plot(hours, exposed, 'y--', linewidth=2, label='Exposed')
+            ax2.set_title('Active Cases Over Time')
+            ax2.set_xlabel('Hours')
+            ax2.set_ylabel('Number of Agents')
+            ax2.legend()
+            ax2.grid(True, alpha=0.3)
+            
+            plt.tight_layout()
+            
+            # Save plot
+            results_dir = "results"
+            plot_path = os.path.join(results_dir, f"epidemic_curve_{self.government_config.policy_style}.png")
+            plt.savefig(plot_path, dpi=300, bbox_inches='tight')
+            plt.close()
+            
+            print(f"   • Epidemic curve plot: {plot_path}")
+            
+        except ImportError:
+            print("   • Matplotlib not available - skipping epidemic plot generation")
+        except Exception as e:
+            print(f"   • Error creating epidemic plot: {e}")
+
     def run_simulation(self, max_hours: int = None) -> None:
         """Run the simulation with real-time visualization"""
         max_hours = max_hours or self.sim_config.max_hours
@@ -403,13 +602,17 @@ class ABMSimulation:
         finally:
             self._display_final_summary()
             self.save_agent_memories()
+            if self.epidemic_config.enabled:
+                self.save_epidemic_dynamics()
+                self.generate_epidemic_report()
+            self.save_epidemic_dynamics()
     
     def generate_report(self, hours: int = 24) -> None:
         """Generate a comprehensive activity report"""
         print("📊 Generating Activity Report...")
         print("=" * 60)
         
-        hourly_.data = []
+        hourly_data = []
         
         for _ in range(hours):
             self.simulate_hour()
@@ -452,6 +655,73 @@ class ABMSimulation:
             final_dead = self.metrics.epidemic_metrics.dead
             print(f"Final Epidemic State: {final_infected} infected, {final_recovered} recovered, {final_dead} dead")
     
+    def generate_epidemic_report(self) -> None:
+        """Generate a comprehensive epidemic report with basic ASCII visualization."""
+        if not self.epidemic_config.enabled or not self.hourly_epidemic_data:
+            return
+            
+        print("\n" + "="*80)
+        print("📊 EPIDEMIC DYNAMICS REPORT")
+        print("="*80)
+        
+        epidemic = self.metrics.epidemic_metrics
+        data = self.hourly_epidemic_data
+        
+        # Basic statistics
+        print(f"\n📈 FINAL STATISTICS:")
+        print(f"   Duration: {self.current_day} days ({self.current_hour} hours)")
+        print(f"   Population: {self.sim_config.num_agents} agents")
+        print(f"   Initial infected: {self.epidemic_config.initial_infected}")
+        print(f"   Transmission rate: {self.epidemic_config.base_transmission_rate:.2%}")
+        print(f"   Government policy: {self.government_config.policy_style}")
+        
+        print(f"\n🦠 FINAL HEALTH STATE:")
+        print(f"   Susceptible: {epidemic.susceptible:>4d} ({epidemic.susceptible/self.sim_config.num_agents:.1%})")
+        print(f"   Exposed:     {epidemic.exposed:>4d} ({epidemic.exposed/self.sim_config.num_agents:.1%})")
+        print(f"   Infected:    {epidemic.infected:>4d} ({epidemic.infected/self.sim_config.num_agents:.1%})")
+        print(f"   Recovered:   {epidemic.recovered:>4d} ({epidemic.recovered/self.sim_config.num_agents:.1%})")
+        print(f"   Dead:        {epidemic.dead:>4d} ({epidemic.dead/self.sim_config.num_agents:.1%})")
+        
+        # Calculate key epidemiological metrics
+        total_affected = epidemic.infected + epidemic.recovered + epidemic.dead
+        attack_rate = (total_affected / self.sim_config.num_agents) * 100
+        case_fatality_rate = (epidemic.dead / max(1, total_affected)) * 100
+        
+        print(f"\n📊 EPIDEMIOLOGICAL METRICS:")
+        print(f"   Attack Rate: {attack_rate:.1f}% (proportion of population infected)")
+        print(f"   Case Fatality Rate: {case_fatality_rate:.1f}% (deaths among cases)")
+        print(f"   Total Transmissions: {len([e for e in epidemic.transmission_events if e.successful])}")
+        print(f"   Peak Infected: {max((d['infected'] for d in data), default=0)}")
+        
+        # Simple ASCII epidemic curve (last 48 hours or all data if less)
+        print(f"\n📈 EPIDEMIC CURVE (Infected Count Over Time):")
+        recent_data = data[-48:] if len(data) > 48 else data
+        max_infected = max((d['infected'] for d in recent_data), default=1)
+        
+        print("Hour | Infected | " + " " * 40 + "Chart")
+        print("-" * 60)
+        
+        for d in recent_data[-24:]:  # Show last 24 hours
+            bar_length = int((d['infected'] / max(max_infected, 1)) * 30)
+            bar = "█" * bar_length + "░" * (30 - bar_length)
+            print(f"{d['hour']:>4d} | {d['infected']:>8d} | {bar} {d['infected']}")
+        
+        # Show transmission hotspots if available
+        if epidemic.transmission_events:
+            transmission_positions = {}
+            for event in epidemic.transmission_events:
+                if event.successful:
+                    pos_key = (event.position.x, event.position.y)
+                    transmission_positions[pos_key] = transmission_positions.get(pos_key, 0) + 1
+            
+            if transmission_positions:
+                hotspots = sorted(transmission_positions.items(), key=lambda x: x[1], reverse=True)[:5]
+                print(f"\n🔥 TRANSMISSION HOTSPOTS (Top 5):")
+                for i, ((x, y), count) in enumerate(hotspots, 1):
+                    print(f"   {i}. Position ({x:>2d},{y:>2d}): {count} transmissions")
+        
+        print("\n" + "="*80)
+
     def _display_final_summary(self) -> None:
         """Display final simulation summary"""
         print(f"\n📊 Final Summary:")
