@@ -93,14 +93,14 @@ class Agent:
 
         self.daily_plan = plan
         
-        # Generate natural language description of plan
+        # Generate natural language description of plan with economic context
         if self.daily_plan.get('go_out', False):
             if self.daily_plan.get('wear_mask', False):
-                plan_description = "I've decided to go out today, and I'll take extra precautions to stay safe."
+                plan_description = "Going to work today with protection - need the income despite the risks."
             else:
-                plan_description = "I'm planning to go out today for work and errands."
+                plan_description = "Heading out to work today - bills need to be paid."
         else:
-            plan_description = "I think I'll stay home today - it feels like the right choice."
+            plan_description = "Staying home today - prioritizing health over income for now."
         
         self.memory.add_memory("behavior", plan_description, day, hour)
 
@@ -223,36 +223,36 @@ class Agent:
         if went_out:
             if got_infected_today:
                 outcomes = [
-                    "Went out but now feeling unwell - might have caught something.",
-                    "Worked today but feeling sick now. Risky choice.",
-                    "Out for errands, now worried I picked up an infection."
+                    "Worked today but now feeling sick - tough choice between money and health.",
+                    "Earned income but caught something - economic necessity vs health risk.",
+                    "Had to work for survival, now worried about infection."
                 ]
             else:
                 if hours_outside > 6:
                     outcomes = [
-                        "Long productive day out - felt safe and accomplished.",
-                        "Busy day outside, got things done safely.",
-                        "Full work day, everything went smoothly."
+                        "Full work day - earned good money and stayed healthy.",
+                        "Long productive day, bills covered and feeling safe.",
+                        "Successful work day - income earned, no health issues."
                     ]
                 else:
                     outcomes = [
-                        "Quick trip out - handled essentials safely.",
-                        "Short outing, felt normal and secure.",
-                        "Brief errands, no issues."
+                        "Quick work session - some income earned safely.",
+                        "Brief work outing - money made, minimal risk taken.",
+                        "Short work day - covered basics, stayed cautious."
                     ]
         else:
             # Stayed home
             if day > 2 and self.hours_at_home > 48:
                 outcomes = [
-                    "Another home day - feeling restless, missing opportunities.",
-                    "Stayed in again - safe but getting cabin fever.",
-                    "Home bound - secure but increasingly isolated."
+                    "Another day without income - getting financially worried but staying safe.",
+                    "No work again - bills piling up but avoided health risks.",
+                    "Staying safe but bank account suffering - tough economic situation."
                 ]
             else:
                 outcomes = [
-                    "Stayed home - peaceful and safe, no income though.",
-                    "Home day - rested and secure.",
-                    "Kept inside - calm but unproductive financially."
+                    "No income today but prioritized health - financial stress building.",
+                    "Chose safety over money - bills waiting but feeling secure.",
+                    "Protected health but lost work day - economic vs health trade-off."
                 ]
         
         return random.choice(outcomes)

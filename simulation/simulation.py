@@ -41,26 +41,26 @@ class Government:
         
         if self.government_config.policy_style == "authoritative":
             style_instruction = (
-                "Compose a firm, official announcement that clearly states what citizens MUST do. "
-                "Use strong, commanding language that emphasizes compliance and rules. "
+                "Compose a firm, official announcement about balancing work and health safety. "
+                "Acknowledge economic necessity while giving clear safety rules. "
                 "Max 2 sentences."
             )
         elif self.government_config.policy_style == "advisory":
             style_instruction = (
-                "Compose a helpful, advisory message that SUGGESTS what citizens might consider doing. "
-                "Use gentle, supportive language that respects personal choice. "
+                "Compose an advisory message that understands people need to work for income. "
+                "Suggest practical ways to work safely during the epidemic. "
                 "Max 2 sentences."
             )
         elif self.government_config.policy_style == "fear_based":
             style_instruction = (
-                "Compose a warning message that emphasizes the RISKS and DANGERS of the situation. "
-                "Use urgent, cautionary language that highlights potential consequences. "
+                "Compose a warning about epidemic risks but acknowledge work necessity. "
+                "Emphasize dangers while recognizing economic pressures. "
                 "Max 2 sentences."
             )
         else:  # informational
             style_instruction = (
-                "Compose a neutral, factual update that simply INFORMS citizens about the current situation. "
-                "Use clear, objective language that presents information without strong directives. "
+                "Compose a factual update that includes both health status and economic guidance. "
+                "Present information about safe work practices during the epidemic. "
                 "Max 2 sentences."
             )
         
@@ -109,13 +109,13 @@ class Government:
         deaths = epidemic_metrics.total_deaths
         
         if self.government_config.policy_style == "authoritative":
-            return f"Day {day} Update: {infected} active cases, {deaths} deaths. Citizens MUST follow all health directives immediately."
+            return f"Day {day}: {infected} cases, {deaths} deaths. Citizens MUST work with protective measures - economy and health both critical."
         elif self.government_config.policy_style == "advisory":
-            return f"Day {day} Update: {infected} active cases, {deaths} deaths. We encourage citizens to consider extra precautions."
+            return f"Day {day}: {infected} cases, {deaths} deaths. We understand work is necessary - please consider safety precautions when earning income."
         elif self.government_config.policy_style == "fear_based":
-            return f"Day {day} ALERT: {infected} active cases, {deaths} deaths. The situation is dangerous - protect yourself now!"
+            return f"Day {day} ALERT: {infected} cases, {deaths} deaths. Work if you must but the risks are severe - protect yourself!"
         else:  # informational
-            return f"Day {day} Report: {infected} active cases, {deaths} total deaths. Current situation status."
+            return f"Day {day}: {infected} cases, {deaths} deaths. Current guidance: work safely with appropriate health measures."
 
 class ABMSimulation:
     """Main simulation controller with enhanced features and epidemic transmission"""

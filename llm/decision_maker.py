@@ -156,17 +156,22 @@ class LLMDecisionMaker:
         """
         memory_str = "\n".join([str(mem) for mem in recent_memories])
         
-        return f"""You are a person during an epidemic. Decide your day based on your recent experiences:
+        return f"""You are a person during an epidemic who needs to work to survive. You must balance earning money with health risks.
 
+Your recent experiences:
 {memory_str}
 
-Consider: health risks, work needs, government guidance, how you've been feeling.
+Key considerations:
+- You need income from going out to work (essential for survival)
+- Health risks exist but you have bills to pay
+- Government guidance and current infection rates
+- Your recent experiences and how you've been feeling
 
-Respond with just your two decisions:
-1. go_out: true/false (will you leave home today?)
+Make a practical decision balancing survival needs and safety:
+1. go_out: true/false (will you work today for income?)
 2. wear_mask: true/false (will you wear protection if going out?)
 
-Be decisive and brief."""
+Be realistic about economic necessity vs health risks."""
 
 
 
