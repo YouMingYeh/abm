@@ -237,4 +237,16 @@ config/local_settings.py
 config/secrets.py
 .secrets
 
+# Experiment and analysis output directories
+test_analysis/
+full_analysis/
+batch_experiment_*/
+
+# Large simulation output files
+simulation_log.txt
+*.log
+
+# Results directories (keep selective results)
 results/
+!results/summary_report.md
+!results/*/simulation_report.txt

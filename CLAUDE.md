@@ -32,6 +32,13 @@ This is an Agent-Based Model (ABM) epidemic simulation with Language Model (LLM)
 - **visualization/**: Terminal rendering
   - `display.py` and `renderer.py`: Real-time terminal visualization
 
+- **analysis/**: Comprehensive analysis system (NEW)
+  - `semantic_analyzer.py`: Language-driven semantic analysis
+  - `batch_experiment.py`: Multi-run experimental framework
+  - `statistical_analyzer.py`: Statistical testing and effect size calculations
+  - `metrics_definitions.py`: Core metrics definitions and calculations
+  - `visualization.py`: Research-grade visualization system
+
 ## Development Commands
 
 ### Running Simulations
@@ -63,6 +70,29 @@ python3 run_experiments.py
 ```
 
 This generates reports in `results/[policy_style]/simulation_report.txt` and creates a summary in `results/summary_report.md`.
+
+### Comprehensive Analysis System (NEW)
+
+```bash
+# Run complete analysis pipeline with semantic analysis, statistics, and visualization
+python3 run_comprehensive_analysis.py
+
+# Custom analysis settings
+python3 run_comprehensive_analysis.py --runs 20 --workers 8
+
+# Analyze existing results without re-running simulations
+python3 run_comprehensive_analysis.py --skip-simulation
+
+# Install additional analysis dependencies
+pip3 install -r analysis_requirements.txt
+```
+
+The comprehensive analysis system implements the professor's research framework:
+- **Semantic Analysis**: Extracts linguistic indicators from agent reflections
+- **Batch Experiments**: Runs multiple simulations per policy for statistical significance
+- **Core Metrics**: Focuses on go-out rate, infected peak day, and total cases
+- **Statistical Testing**: ANOVA, t-tests, and effect size calculations
+- **Visualization**: Research-grade charts and comprehensive dashboards
 
 ### Environment Setup
 
@@ -132,3 +162,30 @@ The system supports both English and Chinese language modes, with research docum
 ## Research Context
 
 This is a research tool for studying the relationship between government communication styles and epidemic outcomes. The simulation quantifies how different policy narratives affect individual behavior and collective health outcomes through natural language processing.
+
+## Research Methodology (NEW)
+
+### Theoretical Framework
+The simulation implements a three-layer architecture:
+1. **Language Layer**: Government communication and agent reflections using LLM
+2. **Behavior Layer**: Agent decisions (go out, wear mask, stay home) driven by language
+3. **Transmission Layer**: SEIRD epidemiological model with explicit transmission formulas
+
+### Core Research Questions
+- How do different policy communication styles affect agent behavior?
+- What linguistic indicators predict behavioral changes?
+- How do language-driven decisions impact epidemic dynamics?
+
+### Analysis Pipeline
+1. **Semantic Analysis**: Extract worry, risk assessment, and avoidance language patterns
+2. **Batch Experiments**: Run 10+ simulations per policy for statistical power
+3. **Statistical Testing**: Compare three core metrics across policy styles
+4. **Effect Size Calculation**: Measure practical significance using Cohen's d
+5. **Visualization**: Generate publication-ready charts and dashboards
+
+### Key Metrics
+- **go_out_rate**: Economic activity vs. health risk trade-off
+- **infected_peak_day**: Epidemic timing and healthcare resource planning
+- **total_cases**: Overall policy effectiveness in disease control
+- **semantic_anxiety_level**: Psychological impact of policy language
+- **behavioral_change_rate**: Policy sensitivity and adaptation speed

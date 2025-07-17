@@ -63,6 +63,11 @@ class LLMDecisionMaker:
         # Use the new Google Gen AI SDK
         self.client = genai.Client(api_key=api_key)
         self.model_name = model_name
+        
+        # Cost optimization settings
+        self.max_memories = 5  # Reduced from 20 to save tokens
+        self.reflection_frequency = 0.4  # Only reflect 40% of the time
+        print(f"💰 Cost optimization: max_memories={self.max_memories}, reflection_rate={self.reflection_frequency*100:.0f}%")
 
     def make_daily_plan(self, agent_id: int, recent_memories: List[MemoryItem]) -> Dict[str, bool]:
         """Generate a daily plan for an agent using the LLM (health state hidden)."""
@@ -75,7 +80,7 @@ class LLMDecisionMaker:
             }
         ])[0]
 
-    def make_daily_plans_batch(self, agents_data: List[Dict], num_memories: int = 20) -> List[Dict[str, bool]]:
+    def make_daily_plans_batch(self, agents_data: List[Dict], num_memories: int = None) -> List[Dict[str, bool]]:
         """Generate daily plans for a batch of agents using the LLM."""
         if not agents_data:
             return []
@@ -85,7 +90,9 @@ class LLMDecisionMaker:
         
         def _process_plan(data):
             try:
-                prompt_local = self._construct_plan_prompt(data["agent_id"], data["memories"], num_memories)
+                # Use optimized memory limit
+                memory_limit = num_memories if num_memories is not None else self.max_memories
+                prompt_local = self._construct_plan_prompt(data["agent_id"], data["memories"], memory_limit)
                 response_local = self.client.models.generate_content(
                     model=self.model_name,
                     contents=prompt_local,
@@ -119,11 +126,17 @@ class LLMDecisionMaker:
         return self.reflect_on_day_batch([{"agent_id": agent_id, "summary": daily_summary}])[0]
 
     def reflect_on_day_batch(self, agents_data: List[Dict]) -> List[str]:
-        """Generate reflective thoughts for a batch of agents."""
+        """Generate reflective thoughts for a subset of agents to save tokens."""
         if not agents_data:
             return []
 
-        indicator = LoadingIndicator(f"🤔 Reflecting on the day for {len(agents_data)} agents...")
+        import random
+        
+        # Only process a subset of agents for reflection to save costs
+        num_to_reflect = max(1, int(len(agents_data) * self.reflection_frequency))
+        agents_to_reflect = random.sample(agents_data, num_to_reflect)
+        
+        indicator = LoadingIndicator(f"🤔 Reflecting for {num_to_reflect}/{len(agents_data)} agents...")
         indicator.start()
         
         def _process_reflection(data):
@@ -136,51 +149,78 @@ class LLMDecisionMaker:
                 return response_local.text.strip()
             except Exception as e:
                 print(f"Error generating reflection for agent {data['agent_id']}: {e}")
-                return "It was a day."
+                return "Today was routine."
 
-        reflections = [None] * len(agents_data)
-        with ThreadPoolExecutor(max_workers=min(8, len(agents_data))) as executor:
-            future_to_idx = {executor.submit(_process_reflection, data): idx for idx, data in enumerate(agents_data)}
-            for future in as_completed(future_to_idx):
-                idx = future_to_idx[future]
-                reflections[idx] = future.result()
+        # Generate reflections for selected agents
+        reflections_map = {}
+        with ThreadPoolExecutor(max_workers=min(8, len(agents_to_reflect))) as executor:
+            future_to_data = {executor.submit(_process_reflection, data): data for data in agents_to_reflect}
+            for future in as_completed(future_to_data):
+                data = future_to_data[future]
+                reflections_map[data["agent_id"]] = future.result()
+        
+        # Fill in default reflections for non-reflected agents
+        reflections = []
+        for data in agents_data:
+            agent_id = data["agent_id"]
+            if agent_id in reflections_map:
+                reflections.append(reflections_map[agent_id])
+            else:
+                # Use simple default reflections
+                defaults = ["Today was routine.", "Feeling okay.", "Another day passed."]
+                reflections.append(random.choice(defaults))
         
         indicator.stop()
         return reflections
 
 
 
-    def _construct_plan_prompt(self, agent_id: int, recent_memories: List[MemoryItem], num_memories: int = 20) -> str:
+    def _construct_plan_prompt(self, agent_id: int, recent_memories: List[MemoryItem], num_memories: int = 5) -> str:
         """
-        Construct the prompt for the daily planning decision using natural language.
+        Construct a minimal prompt for daily planning to reduce token usage.
         """
-        memory_str = "\n".join([str(mem) for mem in recent_memories])
+        # Limit memories and compress content
+        limited_memories = recent_memories[-num_memories:] if recent_memories else []
         
-        return f"""You are a person during an epidemic who needs to work to survive. You must balance earning money with health risks.
+        # Compress memory content - extract only essential information
+        compressed_memories = []
+        for mem in limited_memories:
+            content = mem.content
+            # Compress common phrases to save tokens
+            content = content.replace("Health situation seems concerning today.", "Health concerning.")
+            content = content.replace("Going to work today with protection - need the income despite the risks.", "Work+mask for income.")
+            content = content.replace("No income today but prioritized health - financial stress building.", "No work, stressed.")
+            
+            # Truncate if too long
+            if len(content) > 60:
+                content = content[:60] + "..."
+            
+            compressed_memories.append(f"D{mem.day}: {content}")
+        
+        memory_str = "\n".join(compressed_memories)
+        
+        # Minimal prompt to reduce tokens
+        return f"""Person during epidemic. Balance work/health.
 
-Your recent experiences:
+Recent:
 {memory_str}
 
-Key considerations:
-- You need income from going out to work (essential for survival)
-- Health risks exist but you have bills to pay. Even staying home might not be completely safe if family members are infected.
-- Government guidance and current infection rates
-- Your recent experiences and how you've been feeling
+Decide:
+go_out: true/false (work for income?)
+wear_mask: true/false (if going out?)
 
-Make a practical decision balancing survival needs and safety:
-1. go_out: true/false (will you work today for income?)
-2. wear_mask: true/false (will you wear protection if going out?)
-
-Be realistic about economic necessity vs health risks."""
+Consider: need money vs health risk."""
 
 
 
     def _construct_reflection_prompt(self, agent_id: int, daily_summary: str) -> str:
         """
-        Construct the prompt for the end-of-day reflection using natural language.
+        Construct a minimal reflection prompt to reduce token usage.
         """
+        # Truncate summary if too long to save tokens
+        if len(daily_summary) > 80:
+            daily_summary = daily_summary[:80] + "..."
+            
         return f"""Today: {daily_summary}
 
-Reflect briefly (1-2 sentences): How do you feel about today's choices? What did you learn?
-
-Keep it personal but concise."""
+Brief feeling (1 sentence):"""

@@ -3,7 +3,7 @@ import shutil
 import subprocess
 
 POLICY_STYLES = ["informational", "authoritative", "advisory", "fear_based"]
-SIM_HOURS = 21 * 24  # 21 days
+SIM_HOURS = 28 * 24  # 28 days (4 weeks)
 REPORT_FILENAME = "simulation_report.txt"
 RESULTS_DIR = "results"
 SUMMARY_REPORT = os.path.join(RESULTS_DIR, "summary_report.md")
