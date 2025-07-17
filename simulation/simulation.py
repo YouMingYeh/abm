@@ -149,6 +149,7 @@ class ABMSimulation:
         if self.epidemic_config.enabled:
             self.transmission_engine = TransmissionEngine(
                 base_transmission_rate=self.epidemic_config.base_transmission_rate,
+                household_transmission_rate=self.epidemic_config.household_transmission_rate,
                 incubation_period=self.epidemic_config.incubation_period,
                 infectious_period=self.epidemic_config.infectious_period,
                 mortality_rate=self.epidemic_config.mortality_rate,
@@ -182,17 +183,30 @@ class ABMSimulation:
                     break
     
     def _initialize_agents(self) -> None:
-        """Create agents and assign them to homes"""
-        # First, assign one agent to each home
+        """Create agents and assign them to homes with household IDs"""
+        # First, assign one agent to each home, using the home index as the household_id
         for i in range(min(self.sim_config.num_homes, self.sim_config.num_agents)):
             home_position = self.home_positions[i]
-            agent = Agent(i, home_position, self.sim_config, self.epidemic_config)
+            agent = Agent(
+                agent_id=i, 
+                household_id=i,  # Assign household_id
+                home_position=home_position, 
+                sim_config=self.sim_config, 
+                epidemic_config=self.epidemic_config
+            )
             self.agents.append(agent)
         
         # Then, randomly assign remaining agents to any home
         for i in range(self.sim_config.num_homes, self.sim_config.num_agents):
-            home_position = random.choice(self.home_positions)
-            agent = Agent(i, home_position, self.sim_config, self.epidemic_config)
+            home_index = random.randrange(len(self.home_positions))
+            home_position = self.home_positions[home_index]
+            agent = Agent(
+                agent_id=i, 
+                household_id=home_index,  # Assign household_id
+                home_position=home_position, 
+                sim_config=self.sim_config, 
+                epidemic_config=self.epidemic_config
+            )
             self.agents.append(agent)
     
     def simulate_hour(self) -> None:
@@ -245,6 +259,11 @@ class ABMSimulation:
             if agent.health_state == HealthState.INFECTED:
                 agent.score += self.epidemic_config.timepenalty_infected
             
+            # Force agents to return home during night hours (22:00 - 06:00)
+            if hour_of_day >= 22 or hour_of_day < 6:
+                if agent.state == AgentState.OUTSIDE:
+                    agent.go_home(current_day=self.current_day)
+
             # Update time tracking every hour
             agent.update_time_tracking()
 
@@ -360,6 +379,14 @@ class ABMSimulation:
                 # Handle disease transmission if epidemic is enabled
                 if self.epidemic_config.enabled and self.transmission_engine:
                     self._process_transmission_at_location(agents_at_pos)
+
+        # Process household transmission for agents at home
+        if self.epidemic_config.enabled and self.transmission_engine:
+            for agent in living_agents:
+                if agent.state == AgentState.AT_HOME:
+                    event = self.transmission_engine.attempt_household_transmission(agent, self.agents, self.current_hour, self.current_day)
+                    if event:
+                        self.metrics.epidemic_metrics.transmission_events.append(event)
 
     def _exchange_messages_llm(self, agents_at_location: List[Agent]) -> None:
         """Simulate LLM-generated message exchange between agents at the same location."""
@@ -667,6 +694,15 @@ class ABMSimulation:
         print("📊 Generating Activity Report...")
         print("=" * 60)
         
+        # Seed initial infection if epidemic is enabled and not yet seeded
+        if self.epidemic_config.enabled and self.transmission_engine and not self.current_hour:
+            self.transmission_engine.seed_infection(
+                self.agents,
+                self.epidemic_config.initial_infected,
+                self.current_day,
+                self.current_hour,
+            )
+
         hourly_data = []
         
         for _ in range(hours):

@@ -5,7 +5,7 @@ Disease transmission engine for the epidemic simulation.
 import random
 from typing import List, Optional, Dict, TYPE_CHECKING
 
-from models.enums import HealthState
+from models.enums import HealthState, AgentState
 from models.metrics import TransmissionEvent
 
 if TYPE_CHECKING:
@@ -17,12 +17,14 @@ class TransmissionEngine:
     
     def __init__(self, 
                  base_transmission_rate: float = 0.20,
+                 household_transmission_rate: float = 0.1,
                  incubation_period: int = 48,  # hours
                  infectious_period: int = 168,  # 7 days in hours
                  mortality_rate: float = 0.02,
                  immunity_duration: int = 1440):  # 60 days default
         
         self.base_transmission_rate = base_transmission_rate
+        self.household_transmission_rate = household_transmission_rate
         
         # Disease progression parameters
         self.incubation_period = incubation_period
@@ -78,6 +80,45 @@ class TransmissionEngine:
         
         return event
     
+    def attempt_household_transmission(self, agent: 'Agent', all_agents: List['Agent'], current_hour: int, current_day: int) -> Optional[TransmissionEvent]:
+        """Attempt disease transmission within a household."""
+        if agent.health_state != HealthState.SUSCEPTIBLE or agent.state != AgentState.AT_HOME:
+            return None
+
+        household_members = [a for a in all_agents if a.household_id == agent.household_id and a.agent_id != agent.agent_id]
+        infected_household_members = [m for m in household_members if m.health_state == HealthState.INFECTED]
+
+        if not infected_household_members:
+            return None
+
+        # Calculate transmission probability based on the number of infected household members
+        transmission_probability = 1 - (1 - self.household_transmission_rate) ** len(infected_household_members)
+        
+        successful = random.random() < transmission_probability
+        
+        if successful:
+            source_agent = random.choice(infected_household_members)
+            agent.health_state = HealthState.EXPOSED
+            agent.incubation_timer = self.incubation_period
+            agent.memory.add_memory(
+                "state_change", 
+                "I got infected at home, probably from a family member.",
+                current_day,
+                current_hour
+            )
+            
+            return TransmissionEvent(
+                timestamp=f"Day {current_day}, {current_hour:02d}:00",
+                hour=current_hour,
+                day=current_day,
+                position=agent.home_position,
+                source_agent_id=source_agent.agent_id,
+                target_agent_id=agent.agent_id,
+                transmission_probability=transmission_probability,
+                successful=True
+            )
+        return None
+
     def process_disease_progression(self, agents: List['Agent'], day: int, hour: int) -> List[str]:
         """Process SEIRD state transitions for all agents with waning immunity"""
         events = []

@@ -163,7 +163,7 @@ Your recent experiences:
 
 Key considerations:
 - You need income from going out to work (essential for survival)
-- Health risks exist but you have bills to pay
+- Health risks exist but you have bills to pay. Even staying home might not be completely safe if family members are infected.
 - Government guidance and current infection rates
 - Your recent experiences and how you've been feeling
 

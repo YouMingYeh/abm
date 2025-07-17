@@ -14,8 +14,9 @@ from llm.decision_maker import LLMDecisionMaker
 class Agent:
     """Individual agent with realistic behavior patterns and health states"""
     
-    def __init__(self, agent_id: int, home_position: Position, sim_config: 'SimulationConfig', epidemic_config: 'EpidemicConfig'):
+    def __init__(self, agent_id: int, household_id: int, home_position: Position, sim_config: 'SimulationConfig', epidemic_config: 'EpidemicConfig'):
         self.agent_id = agent_id
+        self.household_id = household_id
         self.home_position = home_position
         self.current_position = home_position
         self.state = AgentState.AT_HOME

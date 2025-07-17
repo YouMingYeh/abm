@@ -33,7 +33,8 @@ class EpidemicConfig:
     """Epidemic-specific parameters"""
     enabled: bool = True
     initial_infected: int = 3
-    base_transmission_rate: float = 0.25
+    base_transmission_rate: float = 0.1
+    household_transmission_rate: float = 0.05
     incubation_period: int = 120  # 5 days (COVID-like)
     infectious_period: int = 240  # 10 days in hours
     mortality_rate: float = 0.02
@@ -91,23 +92,26 @@ COVID_REALISTIC = EpidemicConfig(
     incubation_period=120,      # 5 days
     infectious_period=240,      # 10 days  
     immunity_duration=1440,     # 60 days
-    base_transmission_rate=0.15,
+    base_transmission_rate=0.1,
+    household_transmission_rate=0.05,
     mortality_rate=0.02
 )
 
 FLU_SEASONAL = EpidemicConfig(
     incubation_period=48,       # 2 days
     infectious_period=120,      # 5 days
-    immunity_duration=8760,     # 1 year
-    base_transmission_rate=0.25,
+    immunity_duration=8760,    # 1 year
+    base_transmission_rate=0.1,
+    household_transmission_rate=0.05,
     mortality_rate=0.001
 )
 
 SEVERE_PANDEMIC = EpidemicConfig(
     incubation_period=72,       # 3 days
     infectious_period=336,      # 14 days
-    immunity_duration=720,      # 30 days
-    base_transmission_rate=0.30,
+    immunity_duration=720,     # 30 days
+    base_transmission_rate=0.1,
+    household_transmission_rate=0.05,
     mortality_rate=0.05
 )
 
@@ -116,7 +120,8 @@ def create_custom_epidemic(
     incubation_days: float = 5.0,
     infectious_days: float = 10.0, 
     immunity_days: float = 60.0,
-    transmission_rate: float = 0.20,
+    transmission_rate: float = 0.1,
+    household_transmission_rate: float = 0.05,
     mortality_rate: float = 0.02
 ) -> EpidemicConfig:
     """Create custom epidemic configuration with day-based parameters"""
@@ -125,6 +130,7 @@ def create_custom_epidemic(
         infectious_period=int(infectious_days * 24),
         immunity_duration=int(immunity_days * 24),
         base_transmission_rate=transmission_rate,
+        household_transmission_rate=household_transmission_rate,
         mortality_rate=mortality_rate
     )
 

@@ -226,8 +226,17 @@ Research Features:
             print("   • Epidemic summary statistics")
             print("   • Epidemic curve visualization (if matplotlib available)")
         
+        import io
+        from contextlib import redirect_stdout
+
         if args.report:
-            simulation.generate_report(hours=24)
+            # Capture printed report content and save to file
+            buffer = io.StringIO()
+            with redirect_stdout(buffer):
+                simulation.generate_report(hours=args.hours)
+            report_content = buffer.getvalue()
+            with open("simulation_report.txt", "w") as f:
+                f.write(report_content)
         else:
             simulation.run_simulation()
             
