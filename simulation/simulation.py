@@ -15,6 +15,7 @@ from models.position import Position
 from models.metrics import SimulationMetrics, Interaction
 from models.enums import AgentState, TimeOfDay, HealthState
 from models.benefit_tracker import PopulationBenefitTracker
+from models.enhanced_metrics import EnhancedMetricsTracker
 from epidemic.transmission import TransmissionEngine
 from visualization.renderer import ColorfulTerminalRenderer
 # Removed unused import
@@ -143,6 +144,7 @@ class ABMSimulation:
         self.home_positions: List[Position] = []
         self.metrics = SimulationMetrics()
         self.population_benefits = PopulationBenefitTracker()  # Quality of life tracking
+        self.enhanced_metrics = EnhancedMetricsTracker(self.output_dir)  # Professor's comprehensive tracking
         self.renderer = ColorfulTerminalRenderer(self.sim_config.grid_size)
         self.government = Government(self.metrics, self.llm_decision_maker, self.government_config)
         
@@ -307,6 +309,18 @@ class ABMSimulation:
                     for agent, reflection in zip(living_agents, batch_reflections):
                         if reflection:  # Only add reflection if one was generated
                             agent._update_daily_memory("reflection", reflection, self.current_day, hour_of_day)
+                    
+                    # Record comprehensive daily data for professor's requirements
+                    news_text = self.government.generate_daily_news() if hasattr(self.government, 'generate_daily_news') else ""
+                    valid_reflections = [r for r in batch_reflections if r and r.strip()]
+                    self.enhanced_metrics.record_daily_data(
+                        agents=living_agents,
+                        current_day=self.current_day,
+                        news_text=news_text,
+                        policy_style=self.government_config.policy_style,
+                        reflections=valid_reflections
+                    )
+                
                 for agent in living_agents:
                     agent.end_of_day_cleanup()
 
@@ -385,6 +399,7 @@ class ABMSimulation:
                     for other_agent in agents_at_pos:
                         if agent.agent_id != other_agent.agent_id:
                             agent.daily_interactions.add(other_agent.agent_id)
+                            agent.daily_contact_count += 1  # Count face-to-face contacts
                             # Track mask observations
                             if other_agent.daily_plan.get("wear_mask", False):
                                 agent.daily_mask_observations["masked"].add(other_agent.agent_id)
@@ -536,6 +551,9 @@ class ABMSimulation:
         with open(json_path, 'w') as f:
             json.dump(benefit_data, f, indent=2)
         print(f"📊 Complete benefit data saved to {json_path}")
+        
+        # Export professor's comprehensive three-layer data
+        self.enhanced_metrics.export_all_data()
 
     def save_epidemic_dynamics(self) -> None:
         """Save comprehensive epidemic dynamics data to CSV files."""

@@ -54,6 +54,10 @@ class Agent:
         self.daily_mask_observations = {"masked": set(), "unmasked": set()}
         self.daily_plan: Dict[str, bool] = {}
         
+        # Enhanced tracking for professor's requirements
+        self.daily_contact_count = 0  # Face-to-face contacts per day
+        self.previous_day_plan = {"go_out": False, "wear_mask": False}  # For behavior transition tracking
+        
         # Epidemic timing attributes
         self.symptom_onset_timer = 0  # For pre-symptomatic period
 
@@ -365,11 +369,16 @@ class Agent:
         return None
 
     def end_of_day_cleanup(self):
-        """Reset daily counters."""
+        """Reset daily counters and save transition data."""
+        # Save current plan for behavior transition tracking
+        self.previous_day_plan = self.daily_plan.copy() if self.daily_plan else {"go_out": False, "wear_mask": False}
+        
+        # Reset daily counters
         self.score = 0
         self.daily_interactions.clear()
         self.daily_mask_observations = {"masked": set(), "unmasked": set()}
         self.daily_plan = {}
+        self.daily_contact_count = 0
 
     
 
