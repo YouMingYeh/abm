@@ -44,8 +44,23 @@ class TransmissionEngine:
         if target_agent.health_state != HealthState.SUSCEPTIBLE:
             return 0.0
         
-        # Return base transmission rate (no mask behavior)
-        return self.base_transmission_rate
+        # Start with base transmission rate
+        probability = self.base_transmission_rate
+        
+        # Reduce transmission if source is wearing mask (50% reduction)
+        if hasattr(source_agent, 'daily_plan') and source_agent.daily_plan.get('wear_mask', False):
+            probability *= 0.5
+            
+        # Further reduce if target is wearing mask (70% reduction)
+        if hasattr(target_agent, 'daily_plan') and target_agent.daily_plan.get('wear_mask', False):
+            probability *= 0.3
+            
+        # If both wearing masks: combined ~85% reduction
+        # If only source: 50% reduction  
+        # If only target: 70% reduction
+        # If neither: full transmission rate
+        
+        return probability
     
     def attempt_transmission(self, 
                            source_agent: 'Agent', 
@@ -135,13 +150,23 @@ class TransmissionEngine:
                     agent.health_state = HealthState.INFECTED
                     agent.infectious_timer = self.infectious_period
                     agent.memory.add_memory("state_change", "I have become infectious.", day, hour)
-                    agent.is_isolating = True
-                    agent.memory.add_memory("behavior", "I am now self-isolating due to infection.", day, hour)
+                    # Don't immediately self-isolate - add 1-2 day delay for symptoms
+                    agent.symptom_onset_timer = random.randint(24, 48)  # 1-2 days
                     events.append(f"Agent {agent.agent_id} became infectious")
             
             # Infected -> Recovered or Dead (after infectious period)
             elif agent.health_state == HealthState.INFECTED:
                 agent.infectious_timer -= 1
+                
+                # Check for symptom onset and self-isolation
+                if hasattr(agent, 'symptom_onset_timer') and agent.symptom_onset_timer > 0:
+                    agent.symptom_onset_timer -= 1
+                    if agent.symptom_onset_timer <= 0 and not agent.is_isolating:
+                        # Symptoms appear, start self-isolating
+                        agent.is_isolating = True
+                        agent.memory.add_memory("behavior", "I feel sick and am now self-isolating.", day, hour)
+                        events.append(f"Agent {agent.agent_id} developed symptoms and is self-isolating")
+                
                 if agent.infectious_timer <= 0:
                     # Determine outcome: death or recovery
                     if random.random() < self.mortality_rate:
@@ -166,17 +191,29 @@ class TransmissionEngine:
         
         return events
     
-    def seed_infection(self, agents: List['Agent'], num_initial_infected: int = 3, day: int = 0, hour: int = 0) -> None:
-        """Seed initial infections in the population"""
+    def seed_infection(self, agents: List['Agent'], num_initial_infected: int = 3, 
+                      num_initial_exposed: int = 0, day: int = 0, hour: int = 0) -> None:
+        """Seed initial infections and exposures in the population"""
         eligible_agents = [agent for agent in agents if agent.agent_id != 0]
-        if num_initial_infected > len(eligible_agents):
-            num_initial_infected = len(eligible_agents)
         
-        initial_infected = random.sample(eligible_agents, num_initial_infected)
-        for agent in initial_infected:
-            if agent.health_state != HealthState.INFECTED: # Only infect if not already infected
-                agent.health_state = HealthState.INFECTED
-                agent.infectious_timer = self.infectious_period
-                if not agent.is_isolating: # Only log behavior change if not already isolating
-                    agent.is_isolating = True
-                    agent.memory.add_memory("behavior", "I am now self-isolating due to initial infection.", day, hour)
+        total_initial = num_initial_infected + num_initial_exposed
+        if total_initial > len(eligible_agents):
+            # Scale down proportionally
+            scale = len(eligible_agents) / total_initial
+            num_initial_infected = int(num_initial_infected * scale)
+            num_initial_exposed = len(eligible_agents) - num_initial_infected
+        
+        selected_agents = random.sample(eligible_agents, total_initial)
+        
+        # Seed infected agents (with pre-symptomatic period)
+        for agent in selected_agents[:num_initial_infected]:
+            agent.health_state = HealthState.INFECTED
+            agent.infectious_timer = self.infectious_period
+            agent.symptom_onset_timer = random.randint(24, 48)  # 1-2 days before symptoms
+            agent.memory.add_memory("state_change", "I am initially infected (pre-symptomatic).", day, hour)
+        
+        # Seed exposed agents
+        for agent in selected_agents[num_initial_infected:]:
+            agent.health_state = HealthState.EXPOSED
+            agent.incubation_timer = random.randint(24, self.incubation_period)  # Variable incubation
+            agent.memory.add_memory("state_change", "I have been exposed to the disease.", day, hour)

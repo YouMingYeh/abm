@@ -33,6 +33,7 @@ class EpidemicConfig:
     """Epidemic-specific parameters"""
     enabled: bool = True
     initial_infected: int = 3
+    initial_exposed: int = 0  # New: start with exposed agents
     base_transmission_rate: float = 0.1
     household_transmission_rate: float = 0.05
     incubation_period: int = 120  # 5 days (COVID-like)
@@ -82,8 +83,6 @@ class ExperimentalConfig:
 DEFAULT_SIMULATION = SimulationConfig()
 DEFAULT_EPIDEMIC = EpidemicConfig()
 DEFAULT_VISUALIZATION = VisualizationConfig()
-DEFAULT_GOVERNMENT = GovernmentConfig()
-DEFAULT_EXPERIMENTAL = ExperimentalConfig()
 DEFAULT_GOVERNMENT = GovernmentConfig()
 DEFAULT_EXPERIMENTAL = ExperimentalConfig()
 

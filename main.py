@@ -8,17 +8,22 @@ Demonstrates clean architecture and separation of concerns.
 import sys
 import os
 import argparse
-from dotenv import load_dotenv
-
-# Load environment variables from .env file
-load_dotenv()
+import random
+import numpy as np
+# Load .env file if available
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 # Add the current directory to Python path for imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from config.settings import SimulationConfig, EpidemicConfig, VisualizationConfig, GovernmentConfig, ExperimentalConfig
 from simulation.simulation import ABMSimulation
-from llm.decision_maker import LLMDecisionMaker
+# Removed unused import
+from llm.sampled_decision_maker import SampledDecisionMaker
 
 
 def create_configs_from_args(args) -> tuple[SimulationConfig, EpidemicConfig, VisualizationConfig, GovernmentConfig]:
@@ -37,6 +42,7 @@ def create_configs_from_args(args) -> tuple[SimulationConfig, EpidemicConfig, Vi
     epidemic_config = EpidemicConfig(
         enabled=not args.no_epidemic,
         initial_infected=args.initial_infected,
+        initial_exposed=args.initial_exposed,
         base_transmission_rate=args.transmission_rate
     )
     
@@ -150,6 +156,8 @@ Research Features:
                        help='Disable epidemic simulation')
     parser.add_argument('--initial-infected', type=int, default=3,
                        help='Number of initially infected agents (default: 3)')
+    parser.add_argument('--initial-exposed', type=int, default=5,
+                       help='Number of initially exposed agents (default: 5)')
     parser.add_argument('--transmission-rate', type=float, default=0.20,
                        help='Base transmission rate (default: 0.20)')
     
@@ -170,7 +178,7 @@ Research Features:
                        help='Generate report instead of real-time simulation')
     
     # Experimental parameters
-    parser.add_argument('--experiment', choices=['baseline', 'authoritative', 'advisory', 'fear_based'], 
+    parser.add_argument('--experiment', choices=['baseline', 'informational', 'authoritative', 'advisory', 'fear_based'], 
                        default='baseline',
                        help='Run predefined experimental condition (default: baseline)')
     parser.add_argument('--policy-style', choices=['authoritative', 'advisory', 'fear_based', 'informational'], 
@@ -179,7 +187,44 @@ Research Features:
     parser.add_argument('--no-semantic-outcomes', action='store_true',
                        help='Disable semantic outcome descriptions (use numerical scores)')
     
+    # Output and reproducibility parameters
+    parser.add_argument('--output-dir', type=str, default='results',
+                       help='Output directory for results (default: results)')
+    parser.add_argument('--seed', type=int, default=None,
+                       help='Random seed for reproducibility (default: None)')
+    parser.add_argument('--sample-rate', type=float, default=0.1,
+                       help='Fraction of agents to use LLM (0.0-1.0, default: 0.1)')
+    
     args = parser.parse_args()
+    
+    # Create output directory if it doesn't exist
+    os.makedirs(args.output_dir, exist_ok=True)
+    
+    # Validate critical parameters
+    if args.grid <= 0:
+        parser.error("Grid size must be positive")
+    if args.agents <= 0:
+        parser.error("Number of agents must be positive")
+    if args.homes <= 0:
+        parser.error("Number of homes must be positive")
+    if args.hours <= 0:
+        parser.error("Simulation hours must be positive")
+    if args.initial_infected < 0:
+        parser.error("Initial infected count cannot be negative")
+    if args.initial_exposed < 0:
+        parser.error("Initial exposed count cannot be negative")
+    if args.initial_infected + args.initial_exposed > args.agents:
+        parser.error("Initial infected + exposed cannot exceed total agents")
+    if args.transmission_rate < 0 or args.transmission_rate > 1:
+        parser.error("Transmission rate must be between 0 and 1")
+    if args.homes > args.agents:
+        parser.error("Number of homes cannot exceed number of agents")
+    
+    # Set random seed if provided
+    if args.seed is not None:
+        random.seed(args.seed)
+        np.random.seed(args.seed)
+        print(f"🎲 Random seed set to: {args.seed}")
     
     # Validate arguments
     if not validate_arguments(args):
@@ -196,8 +241,10 @@ Research Features:
         
         if api_key and api_key != 'YOUR_API_KEY_HERE':
             try:
-                llm_decision_maker = LLMDecisionMaker(api_key=api_key)
-                print("🤖 LLM Decision Making: ✅ Enabled")
+                # Use SampledDecisionMaker with configurable sample rate
+                sample_size = int(args.agents * args.sample_rate)
+                llm_decision_maker = SampledDecisionMaker(api_key=api_key, sample_size=sample_size)
+                print(f"🤖 LLM Decision Making: ✅ Enabled ({sample_size}/{args.agents} agents, {args.sample_rate:.0%} sample rate)")
             except Exception as e:
                 print(f"⚠️  LLM Decision Making: ❌ Failed to initialize ({e})")
                 print("   Falling back to simple rule-based decisions")
@@ -205,7 +252,7 @@ Research Features:
             print("🤖 LLM Decision Making: ❌ Disabled (no API key)")
             print("   Set GOOGLE_API_KEY environment variable to enable LLM decisions")
         
-        simulation = ABMSimulation(sim_config, epidemic_config, viz_config, llm_decision_maker, government_config)
+        simulation = ABMSimulation(sim_config, epidemic_config, viz_config, llm_decision_maker, government_config, args.output_dir)
         
         # Display experimental condition information
         if government_config.policy_style != 'informational':
@@ -235,8 +282,10 @@ Research Features:
             with redirect_stdout(buffer):
                 simulation.generate_report(hours=args.hours)
             report_content = buffer.getvalue()
-            with open("simulation_report.txt", "w") as f:
+            report_path = os.path.join(args.output_dir, "simulation_report.txt")
+            with open(report_path, "w") as f:
                 f.write(report_content)
+            print(f"\n📝 Report saved to: {report_path}")
         else:
             simulation.run_simulation()
             

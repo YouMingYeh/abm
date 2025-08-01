@@ -14,9 +14,10 @@ from models.agent import Agent
 from models.position import Position
 from models.metrics import SimulationMetrics, Interaction
 from models.enums import AgentState, TimeOfDay, HealthState
+from models.benefit_tracker import PopulationBenefitTracker
 from epidemic.transmission import TransmissionEngine
 from visualization.renderer import ColorfulTerminalRenderer
-from llm.decision_maker import LLMDecisionMaker
+# Removed unused import
 
 # Set up logging
 logging.basicConfig(filename='simulation_log.txt', level=logging.INFO, 
@@ -25,7 +26,7 @@ logging.basicConfig(filename='simulation_log.txt', level=logging.INFO,
 class Government:
     """Represents the government, which can issue news and policies with different communication styles."""
 
-    def __init__(self, simulation_metrics: SimulationMetrics, llm_decision_maker: LLMDecisionMaker | None = None, 
+    def __init__(self, simulation_metrics: SimulationMetrics, llm_decision_maker = None, 
                  government_config: GovernmentConfig = None):
         self.metrics = simulation_metrics
         self.llm_decision_maker = llm_decision_maker
@@ -81,7 +82,8 @@ class Government:
                     deaths=epidemic_metrics.total_deaths,
                 )
 
-                response = self.llm_decision_maker.client.models.generate_content(
+                client = self.llm_decision_maker._get_client()
+                response = client.models.generate_content(
                     model=self.llm_decision_maker.model_name,
                     contents=prompt,
                 )
@@ -124,10 +126,12 @@ class ABMSimulation:
                  sim_config: SimulationConfig = None,
                  epidemic_config: EpidemicConfig = None,
                  viz_config: VisualizationConfig = None,
-                 llm_decision_maker: LLMDecisionMaker = None,
-                 government_config: GovernmentConfig = None):
+                 llm_decision_maker = None,
+                 government_config: GovernmentConfig = None,
+                 output_dir: str = "results"):
         
         # Use provided configs or defaults
+        self.output_dir = output_dir if output_dir else "results"
         self.sim_config = sim_config or SimulationConfig()
         self.epidemic_config = epidemic_config or EpidemicConfig()
         self.viz_config = viz_config or VisualizationConfig()
@@ -138,6 +142,7 @@ class ABMSimulation:
         self.agents: List[Agent] = []
         self.home_positions: List[Position] = []
         self.metrics = SimulationMetrics()
+        self.population_benefits = PopulationBenefitTracker()  # Quality of life tracking
         self.renderer = ColorfulTerminalRenderer(self.sim_config.grid_size)
         self.government = Government(self.metrics, self.llm_decision_maker, self.government_config)
         
@@ -220,30 +225,45 @@ class ABMSimulation:
             living_agents = [agent for agent in self.agents if agent.is_alive()]
             
             # Generate epidemic context for better situational awareness
-            epidemic_context = ""
+            epidemic_context = {}
             if self.epidemic_config.enabled and self.metrics.epidemic_metrics:
                 em = self.metrics.epidemic_metrics
                 total_pop = len(living_agents)
                 infection_rate = (em.infected / total_pop * 100) if total_pop > 0 else 0
-                epidemic_context = f"{em.infected}/{total_pop} infected ({infection_rate:.0f}%)"
+                epidemic_context = {
+                    "infection_percentage": infection_rate,
+                    "total_infected": em.infected,
+                    "total_population": total_pop
+                }
             
             for agent in living_agents:
-                agent.wake_up(news, self.current_day, hour_of_day, epidemic_context)
+                agent.wake_up(news, self.current_day, hour_of_day, epidemic_context, 
+                             self.llm_decision_maker, self.government_config.policy_style)
 
             if self.llm_decision_maker:
                 # Batch process daily plans
                 agent_data = [
-                    {"agent_id": agent.agent_id, "memories": agent.memory.get_recent_memories(self.sim_config.llm_memory_size)}
+                    {"agent_id": agent.agent_id, "memories": agent.memory.get_memories_last_n_days(3, self.current_day)}
                     for agent in living_agents
                 ]
                 
                 if agent_data:
-                    batch_plans = self.llm_decision_maker.make_daily_plans_batch(agent_data, self.sim_config.llm_memory_size)
+                    batch_plans = self.llm_decision_maker.make_daily_plans_batch(agent_data)
                     for agent, plan in zip(living_agents, batch_plans):
-                        agent.make_daily_plan(plan, self.current_day, hour_of_day)
+                        agent.make_daily_plan(plan, self.current_day, hour_of_day, self.llm_decision_maker)
             
             # Track daily behaviors after planning is complete
             self.track_daily_behaviors(self.current_day)
+            
+            # Sync individual agent benefit trackers with population tracker
+            for agent in living_agents:
+                if hasattr(agent, 'benefit_tracker') and agent.benefit_tracker.daily_benefits:
+                    # Register agent tracker with population tracker if not already registered
+                    if agent.agent_id not in self.population_benefits.agent_trackers:
+                        self.population_benefits.agent_trackers[agent.agent_id] = agent.benefit_tracker
+            
+            # Record population-level quality of life metrics  
+            self.population_benefits.record_population_day(self.current_day)
 
 
         # --- Hourly Actions ---
@@ -285,7 +305,8 @@ class ABMSimulation:
                 if agent_data:
                     batch_reflections = self.llm_decision_maker.reflect_on_day_batch(agent_data)
                     for agent, reflection in zip(living_agents, batch_reflections):
-                        agent.memory.add_memory("reflection", reflection, self.current_day, hour_of_day)
+                        if reflection:  # Only add reflection if one was generated
+                            agent._update_daily_memory("reflection", reflection, self.current_day, hour_of_day)
                 for agent in living_agents:
                     agent.end_of_day_cleanup()
 
@@ -405,7 +426,7 @@ class ABMSimulation:
             {
                 "sender_id": sender.agent_id,
                 "receiver_id": receiver.agent_id,
-                "memories": sender.memory.get_recent_memories(self.sim_config.llm_memory_size)
+                "memories": sender.memory.get_memories_last_n_days(3, self.current_day)
             }
             for sender, receiver in message_pairs
         ]
@@ -449,7 +470,7 @@ class ABMSimulation:
     
     def save_agent_memories(self) -> None:
         """Save each agent's memory to a CSV file."""
-        results_dir = "results"
+        results_dir = self.output_dir
         memory_dir = os.path.join(results_dir, "memory")
         if not os.path.exists(memory_dir):
             os.makedirs(memory_dir)
@@ -464,13 +485,65 @@ class ABMSimulation:
         
         print(f"Agent memories saved to {memory_dir}")
 
+    def save_quality_of_life_data(self) -> None:
+        """Save quality of life and benefit data to CSV and JSON files."""
+        results_dir = self.output_dir
+        os.makedirs(results_dir, exist_ok=True)
+        
+        # Export population benefit data
+        benefit_data = self.population_benefits.export_population_data()
+        
+        # Save daily population metrics
+        if benefit_data.get('daily_population_metrics'):
+            pop_df = pd.DataFrame(benefit_data['daily_population_metrics'])
+            pop_path = os.path.join(results_dir, "quality_of_life_population.csv")
+            pop_df.to_csv(pop_path, index=False)
+            print(f"📊 Population quality of life metrics saved to {pop_path}")
+        
+        # Save individual agent benefit data
+        individual_data = []
+        for agent_id, agent_data in benefit_data.get('individual_agents', {}).items():
+            for daily_benefit in agent_data.get('daily_benefits', []):
+                row = {
+                    'agent_id': agent_id,
+                    'day': daily_benefit['day'],
+                    'economic': daily_benefit['economic'],
+                    'psychological': daily_benefit['psychological'],
+                    'social': daily_benefit['social'],
+                    'health': daily_benefit['health'],
+                    'total_score': daily_benefit['economic'] + daily_benefit['psychological'] + 
+                                  daily_benefit['social'] + daily_benefit['health']
+                }
+                individual_data.append(row)
+        
+        if individual_data:
+            individual_df = pd.DataFrame(individual_data)
+            individual_path = os.path.join(results_dir, "quality_of_life_individual.csv")
+            individual_df.to_csv(individual_path, index=False)
+            print(f"📊 Individual agent quality of life data saved to {individual_path}")
+        
+        # Save summary statistics
+        summary = benefit_data.get('summary', {})
+        if summary:
+            summary_df = pd.DataFrame([summary])
+            summary_path = os.path.join(results_dir, "quality_of_life_summary.csv")
+            summary_df.to_csv(summary_path, index=False)
+            print(f"📊 Quality of life summary saved to {summary_path}")
+        
+        # Save complete benefit data as JSON for detailed analysis
+        import json
+        json_path = os.path.join(results_dir, "complete_benefit_data.json")
+        with open(json_path, 'w') as f:
+            json.dump(benefit_data, f, indent=2)
+        print(f"📊 Complete benefit data saved to {json_path}")
+
     def save_epidemic_dynamics(self) -> None:
         """Save comprehensive epidemic dynamics data to CSV files."""
         if not self.epidemic_config.enabled:
             print("No epidemic data to save (epidemic disabled)")
             return
             
-        results_dir = "results"
+        results_dir = self.output_dir
         if not os.path.exists(results_dir):
             os.makedirs(results_dir)
         
@@ -627,7 +700,7 @@ class ABMSimulation:
             plt.tight_layout()
             
             # Save plot
-            results_dir = "results"
+            results_dir = self.output_dir
             plot_path = os.path.join(results_dir, f"epidemic_curve_{self.government_config.policy_style}.png")
             plt.savefig(plot_path, dpi=300, bbox_inches='tight')
             plt.close()
@@ -653,12 +726,19 @@ class ABMSimulation:
         print(f"🦠 Epidemic: {epidemic_status}")
         if self.epidemic_config.enabled:
             print(f"   Initial infected: {self.epidemic_config.initial_infected}")
+            print(f"   Initial exposed: {self.epidemic_config.initial_exposed}")
             print(f"   Transmission rate: {self.epidemic_config.base_transmission_rate}")
         print("=" * 80)
 
         # Seed initial infection if epidemic is enabled
         if self.epidemic_config.enabled and self.transmission_engine:
-            self.transmission_engine.seed_infection(self.agents, self.epidemic_config.initial_infected, self.current_day, self.current_hour)
+            self.transmission_engine.seed_infection(
+                self.agents, 
+                self.epidemic_config.initial_infected,
+                self.epidemic_config.initial_exposed,
+                self.current_day, 
+                self.current_hour
+            )
         
         try:
             for step in range(max_hours):
@@ -684,6 +764,7 @@ class ABMSimulation:
         finally:
             self._display_final_summary()
             self.save_agent_memories()
+            self.save_quality_of_life_data()  # Save benefit and quality of life data
             if self.epidemic_config.enabled:
                 self.save_epidemic_dynamics()
                 self.generate_epidemic_report()
@@ -699,8 +780,9 @@ class ABMSimulation:
             self.transmission_engine.seed_infection(
                 self.agents,
                 self.epidemic_config.initial_infected,
+                self.epidemic_config.initial_exposed,
                 self.current_day,
-                self.current_hour,
+                self.current_hour
             )
 
         hourly_data = []
@@ -763,6 +845,7 @@ class ABMSimulation:
         print(f"   Duration: {self.current_day} days ({self.current_hour} hours)")
         print(f"   Population: {self.sim_config.num_agents} agents")
         print(f"   Initial infected: {self.epidemic_config.initial_infected}")
+        print(f"   Initial exposed: {self.epidemic_config.initial_exposed}")
         print(f"   Transmission rate: {self.epidemic_config.base_transmission_rate:.2%}")
         print(f"   Government policy: {self.government_config.policy_style}")
         

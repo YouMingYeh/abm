@@ -248,5 +248,30 @@ simulation_log.txt
 
 # Results directories (keep selective results)
 results/
+results_*/
+test_*/
+cleanup_backup/
+professor_experiment/
+# Experiment output directories
+quick_test*/
+final_test/
+test_7day/
+test_sequential/
+test_parallel/
+professor_30day*/
+30day_experiment/
+7day_experiment/
+high_spread_*/
+*_experiment/
 !results/summary_report.md
 !results/*/simulation_report.txt
+
+# Temporary test files
+*.csv
+!requirements.txt
+!analysis_requirements.txt
+simulation_report.txt
+
+# Scripts moved to directories
+scripts/
+!scripts/run_4_concurrent.sh
