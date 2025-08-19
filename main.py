@@ -239,6 +239,13 @@ Research Features:
         llm_decision_maker = None
         api_key = os.getenv('GOOGLE_API_KEY', 'YOUR_API_KEY_HERE')  # Replace with your actual API key
         
+        # DEBUG: Check API key status
+        print(f"🔍 API Key Debug: Found key = {bool(api_key and api_key != 'YOUR_API_KEY_HERE')}")
+        if api_key and api_key != 'YOUR_API_KEY_HERE':
+            print(f"🔍 API Key: {api_key[:10]}...{api_key[-4:]}")
+        else:
+            print(f"🔍 API Key: {api_key}")
+        
         if api_key and api_key != 'YOUR_API_KEY_HERE':
             try:
                 # Use SampledDecisionMaker with configurable sample rate

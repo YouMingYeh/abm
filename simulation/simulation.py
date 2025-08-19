@@ -147,6 +147,7 @@ class ABMSimulation:
         self.enhanced_metrics = EnhancedMetricsTracker(self.output_dir)  # Professor's comprehensive tracking
         self.renderer = ColorfulTerminalRenderer(self.sim_config.grid_size)
         self.government = Government(self.metrics, self.llm_decision_maker, self.government_config)
+        self.daily_news = ""  # Store daily news to avoid regenerating
         
         # Epidemic dynamics tracking
         self.hourly_epidemic_data: List[Dict] = []  # Track epidemic data each hour
@@ -223,7 +224,7 @@ class ABMSimulation:
 
         # --- Daily Planning (occurs once in the morning) ---
         if hour_of_day == 7:  # Agent wake-up time
-            news = self.government.generate_daily_news()
+            self.daily_news = self.government.generate_daily_news()  # Store news for later use
             living_agents = [agent for agent in self.agents if agent.is_alive()]
             
             # Generate epidemic context for better situational awareness
@@ -239,7 +240,7 @@ class ABMSimulation:
                 }
             
             for agent in living_agents:
-                agent.wake_up(news, self.current_day, hour_of_day, epidemic_context, 
+                agent.wake_up(self.daily_news, self.current_day, hour_of_day, epidemic_context, 
                              self.llm_decision_maker, self.government_config.policy_style)
 
             if self.llm_decision_maker:
@@ -311,12 +312,11 @@ class ABMSimulation:
                             agent._update_daily_memory("reflection", reflection, self.current_day, hour_of_day)
                     
                     # Record comprehensive daily data for professor's requirements
-                    news_text = self.government.generate_daily_news() if hasattr(self.government, 'generate_daily_news') else ""
                     valid_reflections = [r for r in batch_reflections if r and r.strip()]
                     self.enhanced_metrics.record_daily_data(
                         agents=living_agents,
                         current_day=self.current_day,
-                        news_text=news_text,
+                        news_text=self.daily_news,  # Use stored news instead of regenerating
                         policy_style=self.government_config.policy_style,
                         reflections=valid_reflections
                     )
@@ -786,7 +786,6 @@ class ABMSimulation:
             if self.epidemic_config.enabled:
                 self.save_epidemic_dynamics()
                 self.generate_epidemic_report()
-            self.save_epidemic_dynamics()
     
     def generate_report(self, hours: int = 24) -> None:
         """Generate a comprehensive activity report"""

@@ -11,6 +11,7 @@ from dataclasses import dataclass
 import google.genai as genai
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import threading
+import time
 
 from models.memory import MemoryItem
 # Removed unused import
@@ -97,9 +98,8 @@ class SampledDecisionMaker:
         
         # Configure Google AI
         self.api_key_stored = api_key  # Store for thread-local clients
-        self.model_name = os.getenv('GEMINI_MODEL', 'gemini-2.0-flash-exp')
+        self.model_name = 'gemini-2.5-flash-lite'  # Always use the newest flash model
         self._thread_local = threading.local()
-        self._lock = threading.Lock()  # For thread-safe state updates
         
         print(f"🔬 Sampling Mode: {sample_size} agents use LLM per day")
         print(f"💰 Budget limit: ${budget_limit:.2f}")
@@ -165,6 +165,8 @@ class SampledDecisionMaker:
         """Make decision using LLM"""
         
         try:
+            # Rate limiting removed - using paid tier with higher quota
+            
             prompt = self._construct_realistic_prompt(recent_memories, current_hour, current_day)
             
             client = self._get_client()
@@ -271,39 +273,29 @@ Respond with JSON only: {{"go_out": true/false, "wear_mask": true/false}}"""
                 plans[idx] = plan
                 self.agent_last_decisions[agent_id] = plan.copy()
         
-        # Parallel LLM calls for sampled agents
+        # Sequential LLM calls for sampled agents (rate limited)
         if sampled_tasks:
-            with ThreadPoolExecutor(max_workers=min(10, len(sampled_tasks))) as executor:
-                future_to_idx = {}
-                for idx, data in sampled_tasks:
-                    future = executor.submit(
-                        self._make_llm_decision,
-                        data["agent_id"],
+            for idx, data in sampled_tasks:
+                agent_id = data["agent_id"]
+                try:
+                    plan = self._make_llm_decision(
+                        agent_id,
                         data["memories"],
                         7,
                         self.current_day
                     )
-                    future_to_idx[future] = (idx, data["agent_id"])
-                
-                # Collect results as they complete
-                for future in as_completed(future_to_idx):
-                    idx, agent_id = future_to_idx[future]
-                    try:
-                        plan = future.result()
-                        plans[idx] = plan
-                        with self._lock:
-                            self.agent_last_decisions[agent_id] = plan.copy()
-                    except Exception as e:
-                        print(f"🔧 LLM error for agent {agent_id}: {str(e)[:50]}")
-                        # Fallback plan
-                        plan = {"go_out": False, "wear_mask": True}
-                        plans[idx] = plan
-                        with self._lock:
-                            self.agent_last_decisions[agent_id] = plan.copy()
+                    plans[idx] = plan
+                    self.agent_last_decisions[agent_id] = plan.copy()
+                except Exception as e:
+                    print(f"🔧 LLM error for agent {agent_id}: {str(e)[:50]}")
+                    # Fallback plan
+                    plan = {"go_out": False, "wear_mask": True}
+                    plans[idx] = plan
+                    self.agent_last_decisions[agent_id] = plan.copy()
         
         llm_count = len(sampled_tasks)
         if llm_count > 0:
-            print(f"  → {llm_count} parallel LLM calls, {len(agents_data) - llm_count} using persistence")
+            print(f"  → {llm_count} sequential LLM calls, {len(agents_data) - llm_count} using persistence")
         return plans
     
     def reflect_on_day_batch(self, agents_data: List[Dict]) -> List[str]:
@@ -323,40 +315,33 @@ Respond with JSON only: {{"go_out": true/false, "wear_mask": true/false}}"""
             if agent_id in sampled_ids:
                 sampled_tasks.append((idx, data))
         
-        # Parallel LLM calls for reflections
+        # Sequential LLM calls for reflections (rate limited)
         if sampled_tasks:
-            with ThreadPoolExecutor(max_workers=min(10, len(sampled_tasks))) as executor:
-                future_to_idx = {}
-                for idx, data in sampled_tasks:
-                    future = executor.submit(self._generate_llm_reflection, data)
-                    future_to_idx[future] = idx
-                
-                # Collect results
-                for future in as_completed(future_to_idx):
-                    idx = future_to_idx[future]
-                    try:
-                        reflection = future.result()
-                        reflections[idx] = reflection
-                        with self._lock:
-                            self.cost_tracker.track_call("reflection", tokens_used=100)
-                    except Exception as e:
-                        print(f"🔧 Reflection error: {str(e)[:50]}")
-                        reflections[idx] = ""
+            for idx, data in sampled_tasks:
+                try:
+                    reflection = self._generate_llm_reflection(data)
+                    reflections[idx] = reflection
+                    self.cost_tracker.track_call("reflection", tokens_used=100)
+                except Exception as e:
+                    print(f"🔧 Reflection error: {str(e)[:50]}")
+                    reflections[idx] = ""
         
         reflection_count = len(sampled_tasks)
         if reflection_count > 0:
-            print(f"  → Generated {reflection_count} parallel reflections for sampled agents")
+            print(f"  → Generated {reflection_count} sequential reflections for sampled agents")
         
         return reflections
     
     def _generate_llm_reflection(self, agent_data: Dict) -> str:
         """Generate reflection using LLM"""
         try:
+            # Rate limiting removed - using paid tier with higher quota
+            
             summary = agent_data.get("summary", "No specific events today")
             agent_id = agent_data.get("agent_id", 0)
             went_out = "went out" in summary.lower()
             
-            prompt = f"""You are person {agent_id} reflecting on your day during an epidemic.
+            prompt = f"""You are a person reflecting on your day during an epidemic.
 
 Today: {summary}
 
@@ -376,7 +361,11 @@ Write 1-2 sentences about how you feel about your choices today."""
             return response.text.strip()
             
         except Exception as e:
-            print(f"🔧 Reflection error: {str(e)[:100]}")
+            print(f"🔧 Reflection error for Agent {agent_id}: {str(e)}")
+            print(f"   Summary was: {summary}")
+            print(f"   API key available: {bool(self.api_key)}")
+            import traceback
+            traceback.print_exc()
             return "Balancing health and economic needs remains challenging."
     
     def generate_news_understanding(self, agent_id: int, news: str, policy_style: str) -> str:

@@ -16,6 +16,8 @@ This is an Agent-Based Model (ABM) epidemic simulation with Language Model (LLM)
   - `metrics.py`: Simulation metrics and data collection
   - `memory.py`: Agent memory management system
   - `enums.py`: Shared enumerations (HealthState, AgentState, etc.)
+  - `benefit_tracker.py`: Economic, psychological, social, and health benefit tracking
+  - `enhanced_metrics.py`: Comprehensive research data collection per professor requirements
 
 - **simulation/**: Main simulation controller
   - `simulation.py`: Core simulation orchestration with Government class
@@ -24,10 +26,7 @@ This is an Agent-Based Model (ABM) epidemic simulation with Language Model (LLM)
   - `transmission.py`: SEIRD model implementation with transmission logic
 
 - **llm/**: Language model integration
-  - `decision_maker.py`: Google Gemini API integration for agent decisions
-  - `sampled_decision_maker.py`: Production decision maker with agent sampling (10 agents/day)
-  - `temporal_decision_maker.py`: Cost-optimized decision maker with 80-95% cost reduction
-  - `cost_utils.py`: Cost tracking, estimation, and budget management utilities
+  - `sampled_decision_maker.py`: Production decision maker with agent sampling (configurable, default 10 agents/day)
 
 - **config/**: Configuration management
   - `settings.py`: Dataclass-based configuration system
@@ -35,13 +34,11 @@ This is an Agent-Based Model (ABM) epidemic simulation with Language Model (LLM)
 - **visualization/**: Terminal rendering
   - `display.py` and `renderer.py`: Real-time terminal visualization
 
-- **analysis/**: Comprehensive analysis system
-  - `semantic_analyzer.py`: Language-driven semantic analysis
-  - `batch_experiment.py`: Multi-run experimental framework
-  - `adaptive_experiment.py`: Variance-based adaptive resource allocation (NEW)
-  - `statistical_analyzer.py`: Statistical testing and effect size calculations
-  - `metrics_definitions.py`: Core metrics definitions and calculations
-  - `visualization.py`: Research-grade visualization system
+- **Analysis scripts** (in root directory):
+  - `analyze_experiment_results.py`: Statistical analysis of multi-run experiments
+  - `analyze_statistical_significance.py`: ANOVA and statistical testing
+  - `create_professor_plots.py`: Generate comprehensive visualizations
+  - `create_professor_final_report.py`: Create academic reports
 
 ## Development Commands
 
@@ -75,51 +72,38 @@ python3 main.py --report
 python3 main.py --no-epidemic
 ```
 
-### Cost-Optimized Experiments (NEW)
+### Parallel Experiments
 
 ```bash
-# Run cost-optimized experiment with budget constraint
-python3 run_cost_optimized_experiment.py --budget 50
+# Run parallel 30-day experiment (4 policies × N runs each)
+python3 run_experiment_parallel.py --runs 3 --days 30
 
-# Dry run to estimate costs without API calls
-python3 run_cost_optimized_experiment.py --dry-run
+# Run with custom sample rate for LLM
+python3 run_experiment_parallel.py --sample-rate 0.1 --max-workers 4
 
-# Conservative pilot-only run
-python3 run_cost_optimized_experiment.py --pilot-runs 3 --max-runs 3
+# Analyze experiment results with statistical significance testing
+python3 analyze_experiment_results.py --input-dir results_10runs_30days
 
-# Demo cost optimization features without API calls
-python3 cost_optimized_demo.py
+# Generate statistical significance analysis
+python3 analyze_statistical_significance.py --data-dir results_10runs_30days
+
+# Create comprehensive plots for professor
+python3 create_professor_plots.py --data-dir results_10runs_30days
+
+# Generate final report for professor
+python3 create_professor_final_report.py --data-dir results_10runs_30days
 ```
 
-### Experiment Management
+### Shell Scripts for True Parallel Execution
 
 ```bash
-# Run comparative experiments across policy styles
-python3 experiments/run_experiments.py
-
-# Run professor experiment (4 policies × N runs each)
-cd experiments
-source ../abm_env/bin/activate
-python3 run_professor_experiment.py --runs 3 --use-sampling --max-workers 4
+# Run 10 runs experiment with true OS-level parallelism
+chmod +x run_10runs_experiment.sh
+./run_10runs_experiment.sh
 ```
 
-This generates reports in `results/[policy_style]/simulation_report.txt` and creates a summary in `results/summary_report.md`.
+Note: Python's ProcessPoolExecutor may not achieve true parallelism due to GIL. Use shell scripts for genuine concurrent execution.
 
-### Comprehensive Analysis System
-
-```bash
-# Run complete analysis pipeline with semantic analysis, statistics, and visualization
-python3 run_comprehensive_analysis.py
-
-# Custom analysis settings
-python3 run_comprehensive_analysis.py --runs 20 --workers 8
-
-# Analyze existing results without re-running simulations
-python3 run_comprehensive_analysis.py --skip-simulation
-
-# Install additional analysis dependencies
-pip3 install -r analysis_requirements.txt
-```
 
 ## Environment Setup
 
@@ -157,24 +141,7 @@ The system uses Google Gemini API for:
 - Government policy communication generation
 - Natural language memory processing
 
-**IMPORTANT**: By default, main.py uses `SampledDecisionMaker` which only samples 10 agents per day for LLM decisions to reduce costs.
-
-### Cost Optimization Features (NEW)
-
-1. **Temporal Decision Maker**: Reduces LLM calls by 80-95% through:
-   - Sentinel agents (only 20% use LLM)
-   - Key decision points (daily planning, policy updates, critical events)
-   - Rule-based fallback for non-sentinel agents
-
-2. **Budget Management**: Real-time cost tracking with:
-   - Usage alerts at 50%, 80%, 90% thresholds
-   - Cost estimates before running experiments
-   - Support for different model pricing tiers
-
-3. **Adaptive Experiments**: Variance-based resource allocation:
-   - Pilot runs to estimate variance
-   - More runs allocated to high-variance conditions
-   - Maintains statistical power while reducing costs
+**IMPORTANT**: By default, main.py uses `SampledDecisionMaker` which samples a configurable percentage of agents per day for LLM decisions to reduce costs. Default is 10% (10 agents out of 100).
 
 ## Key Development Patterns
 
@@ -204,16 +171,12 @@ The simulation automatically collects:
 ## File Structure Notes
 
 - `main.py`: Entry point with comprehensive argument parsing
-- `experiments/`: All experiment scripts
-  - `run_experiments.py`: Batch experiment runner
-  - `run_professor_experiment.py`: 4 scenarios × N runs experiment
-  - `run_cost_optimized_experiment.py`: Budget-conscious runner
-- `tests/`: Test scripts
-- `examples/`: Example and demo scripts
-- `scripts/`: Shell scripts for parallel execution
+- `run_experiment_parallel.py`: Parallel experiment runner for multiple policy styles
+- `run_10runs_experiment.sh`: Shell script for true parallel execution
 - `requirements.txt`: Core Python dependencies
 - `analysis_requirements.txt`: Additional dependencies for analysis modules
-- `results/`: Default output directory for simulation data
+- `results_10runs_30days/`: Sample experimental results directory
+- `parallel_30day_experiment/`: Another experimental results directory
 - `.env`: Environment variables (GOOGLE_API_KEY)
 
 ## Research Context
@@ -237,13 +200,26 @@ The simulation implements a three-layer architecture:
 - **go_out_rate**: Economic activity vs. health risk trade-off
 - **infected_peak_day**: Epidemic timing and healthcare resource planning
 - **total_cases**: Overall policy effectiveness in disease control
-- **semantic_anxiety_level**: Psychological impact of policy language
+- **attack_rate**: Final proportion of population infected
+- **quality_of_life_score**: Composite measure of agent well-being across economic, social, psychological, and health dimensions
 - **behavioral_change_rate**: Policy sensitivity and adaptation speed
-- **cost_per_finding**: Research efficiency metric (NEW)
 
 ## Language Support
 
 The system supports both English and Chinese language modes, with comprehensive Chinese documentation in READMD.md detailing theoretical framework and methodology.
+
+## Current Codebase Features
+
+The codebase includes:
+- ABM epidemic simulation with SEIRD model
+- Government policy communication styles (authoritative, advisory, fear-based, informational)
+- Agent decision-making via sampled LLM integration (configurable sampling rate)
+- Quality of life tracking with comprehensive benefit analysis (economic, social, psychological, health)
+- Enhanced metrics collection for research purposes
+- Memory system for agent experiences
+- Parallel experiment execution capabilities
+- Statistical analysis and visualization tools
+- Academic report generation
 
 ## Recent Critical Updates
 
@@ -254,17 +230,22 @@ The epidemic transmission engine was fundamentally updated to:
 3. **Initial exposed agents**: Can start with both infected and exposed agents
 4. **Fixed agent attributes**: Added `symptom_onset_timer` to Agent class
 
+### Statistical Significance Achievement (Latest)
+Recent experiments with 10 runs per policy have achieved p < 0.05 for key metrics:
+- Attack rate differences between policies
+- Quality of life scores
+- Go-out rates
+
 ### Known Issues
-- Simulations with `--report` flag only generate summary reports, not CSV data files
-- ProcessPoolExecutor parallelization may not work as expected; use shell scripts for true concurrency
-- Default transmission parameters may need adjustment for realistic epidemic spread
+- ProcessPoolExecutor parallelization may not achieve true concurrency due to Python GIL; use shell scripts for genuine parallel execution
+- Default transmission parameters may need tuning for specific epidemic scenarios
 
-## Parallel Execution
+## Quality of Life (QoL) Assessment
 
-For true concurrent execution of multiple scenarios:
-```bash
-# Use the shell script approach
-./scripts/run_4_concurrent.sh
-```
+The simulation tracks agent well-being across four dimensions:
+- **Economic**: Income from work activities vs. lost opportunities
+- **Social**: Interactions and relationships vs. isolation
+- **Psychological**: Mental health, stress, and anxiety levels
+- **Health**: Physical health status and disease impact
 
-This bypasses Python multiprocessing limitations and runs simulations in separate OS processes.
+Future development includes transitioning from rule-based to agent-based QoL evaluation using WHOQOL-BREF framework for more realistic subjective well-being assessment.
