@@ -57,11 +57,6 @@ class ABMSimulation:
         self.government = Government(self.metrics, self.llm_decision_maker, self.government_config)
         self.daily_news = ""  # Store daily news to avoid regenerating
         
-        # Service layer
-        self.decision_service = DecisionService(self.llm_decision_maker)
-        self.benefit_service = BenefitService(self.population_benefits)
-        self.interaction_service = InteractionService(self.metrics, self.transmission_engine)
-        
         # Epidemic dynamics tracking
         self.hourly_epidemic_data: List[Dict] = []  # Track epidemic data each hour
         
@@ -76,6 +71,11 @@ class ABMSimulation:
                 mortality_rate=self.epidemic_config.mortality_rate,
                 immunity_duration=self.epidemic_config.immunity_duration
             )
+        
+        # Service layer (initialized after transmission engine)
+        self.decision_service = DecisionService(self.llm_decision_maker)
+        self.benefit_service = BenefitService(self.population_benefits)
+        self.interaction_service = InteractionService(self.metrics, self.transmission_engine)
         
         # Time tracking
         self.current_hour = 0
