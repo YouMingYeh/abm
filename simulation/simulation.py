@@ -19,6 +19,9 @@ from models.benefit_tracker import PopulationBenefitTracker
 from models.enhanced_metrics import EnhancedMetricsTracker
 from epidemic.transmission import TransmissionEngine
 from visualization.renderer import ColorfulTerminalRenderer
+from services.decision_service import DecisionService
+from services.benefit_service import BenefitService
+from services.interaction_service import InteractionService
 
 # Set up logging
 logging.basicConfig(filename='simulation_log.txt', level=logging.INFO, 
@@ -53,6 +56,11 @@ class ABMSimulation:
         self.renderer = ColorfulTerminalRenderer(self.sim_config.grid_size)
         self.government = Government(self.metrics, self.llm_decision_maker, self.government_config)
         self.daily_news = ""  # Store daily news to avoid regenerating
+        
+        # Service layer
+        self.decision_service = DecisionService(self.llm_decision_maker)
+        self.benefit_service = BenefitService(self.population_benefits)
+        self.interaction_service = InteractionService(self.metrics, self.transmission_engine)
         
         # Epidemic dynamics tracking
         self.hourly_epidemic_data: List[Dict] = []  # Track epidemic data each hour
@@ -156,14 +164,13 @@ class ABMSimulation:
             agent.wake_up(self.daily_news, self.current_day, 7, epidemic_context, 
                          self.llm_decision_maker, self.government_config.policy_style)
 
-        # Process daily plans if LLM is available
-        if self.llm_decision_maker:
-            self._process_daily_plans(living_agents)
+        # Process daily plans using decision service
+        self.decision_service.process_daily_plans(living_agents, self.current_day)
         
-        # Track behaviors and sync benefits
+        # Track behaviors and sync benefits using benefit service
         self.track_daily_behaviors(self.current_day)
-        self._sync_benefit_trackers(living_agents)
-        self.population_benefits.record_population_day(self.current_day)
+        self.benefit_service.sync_agent_trackers(living_agents)
+        self.benefit_service.record_population_day(self.current_day)
 
     def _process_hourly_actions(self, hour_of_day: int) -> None:
         """Process hourly actions for all living agents."""
@@ -186,8 +193,11 @@ class ABMSimulation:
 
     def _handle_interactions_and_transmission(self) -> None:
         """Handle agent interactions and disease transmission."""
-        self._detect_interactions_and_transmission()
+        # Use interaction service for social dynamics
+        self.interaction_service.detect_and_process_interactions(
+            self.agents, self.current_hour, self.current_day)
         
+        # Handle epidemic transmission separately
         if self.epidemic_config.enabled and self.transmission_engine:
             self.transmission_engine.process_disease_progression(
                 self.agents, self.current_day, self.current_hour)
@@ -196,8 +206,18 @@ class ABMSimulation:
         """Handle end of day reflections and data collection."""
         living_agents = self._get_living_agents()
         
-        if self.llm_decision_maker:
-            self._process_end_of_day_reflections(living_agents)
+        # Use decision service for end-of-day reflections
+        valid_reflections = self.decision_service.process_end_of_day_reflections(living_agents, self.current_day)
+        
+        # Record comprehensive daily data if we have reflections
+        if valid_reflections:
+            self.enhanced_metrics.record_daily_data(
+                agents=living_agents,
+                current_day=self.current_day,
+                news_text=self.daily_news,
+                policy_style=self.government_config.policy_style,
+                reflections=valid_reflections
+            )
         
         for agent in living_agents:
             agent.end_of_day_cleanup()
@@ -234,24 +254,6 @@ class ABMSimulation:
             }
         return epidemic_context
 
-    def _process_daily_plans(self, living_agents: List[Agent]) -> None:
-        """Process daily plans using LLM batch processing."""
-        agent_data = [
-            {"agent_id": agent.agent_id, "memories": agent.memory.get_memories_last_n_days(3, self.current_day)}
-            for agent in living_agents
-        ]
-        
-        if agent_data:
-            batch_plans = self.llm_decision_maker.make_daily_plans_batch(agent_data)
-            for agent, plan in zip(living_agents, batch_plans):
-                agent.make_daily_plan(plan, self.current_day, 7, self.llm_decision_maker)
-
-    def _sync_benefit_trackers(self, living_agents: List[Agent]) -> None:
-        """Sync individual agent benefit trackers with population tracker."""
-        for agent in living_agents:
-            if hasattr(agent, 'benefit_tracker') and agent.benefit_tracker.daily_benefits:
-                if agent.agent_id not in self.population_benefits.agent_trackers:
-                    self.population_benefits.agent_trackers[agent.agent_id] = agent.benefit_tracker
 
     def _update_agent_scores(self, agent: Agent) -> None:
         """Update agent scores based on current state."""
@@ -260,28 +262,6 @@ class ABMSimulation:
         if agent.health_state == HealthState.INFECTED:
             agent.score += self.epidemic_config.timepenalty_infected
 
-    def _process_end_of_day_reflections(self, living_agents: List[Agent]) -> None:
-        """Process end of day reflections using LLM."""
-        agent_data = [
-            {"agent_id": agent.agent_id, "summary": agent.get_daily_summary(self.current_day, 23)}
-            for agent in living_agents
-        ]
-        
-        if agent_data:
-            batch_reflections = self.llm_decision_maker.reflect_on_day_batch(agent_data)
-            for agent, reflection in zip(living_agents, batch_reflections):
-                if reflection:
-                    agent._update_daily_memory("reflection", reflection, self.current_day, 23)
-            
-            # Record comprehensive daily data
-            valid_reflections = [r for r in batch_reflections if r and r.strip()]
-            self.enhanced_metrics.record_daily_data(
-                agents=living_agents,
-                current_day=self.current_day,
-                news_text=self.daily_news,
-                policy_style=self.government_config.policy_style,
-                reflections=valid_reflections
-            )
 
     def _update_epidemic_metrics(self) -> None:
         """Update epidemic metrics and tracking data."""
@@ -312,129 +292,6 @@ class ABMSimulation:
                     logging.info(f"Agent 0 Memory: {latest_memory}")
                     self._last_logged_memory_content = latest_memory.content
     
-    def _detect_interactions_and_transmission(self) -> None:
-        """Detect agent interactions and handle disease transmission"""
-        position_agents = {}
-        
-        # Group living agents by position
-        living_agents = [agent for agent in self.agents if agent.is_alive()]
-        for agent in living_agents:
-            pos_key = (agent.current_position.x, agent.current_position.y)
-            if pos_key not in position_agents:
-                position_agents[pos_key] = []
-            position_agents[pos_key].append(agent)
-        
-        # Process interactions where 2+ agents are at same position
-        for pos_key, agents_at_pos in position_agents.items():
-            if len(agents_at_pos) >= 2:
-                position = Position(pos_key[0], pos_key[1])
-                agent_ids = [agent.agent_id for agent in agents_at_pos]
-                
-                # Determine interaction type
-                home_agents = [agent for agent in agents_at_pos if agent.state == AgentState.AT_HOME]
-                interaction_type = "home_gathering" if home_agents else "outside_meeting"
-                
-                # Create interaction record
-                interaction = Interaction(
-                    timestamp=f"Day {self.current_day}, {self.current_hour:02d}:00",
-                    hour=self.current_hour,
-                    day=self.current_day,
-                    position=position,
-                    agent_ids=agent_ids,
-                    interaction_type=interaction_type
-                )
-                
-                self.metrics.interaction_history.append(interaction)
-                self.metrics.total_interactions += 1
-                
-                # Record daily interactions and mask observations
-                for agent in agents_at_pos:
-                    for other_agent in agents_at_pos:
-                        if agent.agent_id != other_agent.agent_id:
-                            agent.daily_interactions.add(other_agent.agent_id)
-                            agent.daily_contact_count += 1  # Count face-to-face contacts
-                            # Track mask observations
-                            if other_agent.daily_plan.get("wear_mask", False):
-                                agent.daily_mask_observations["masked"].add(other_agent.agent_id)
-                            else:
-                                agent.daily_mask_observations["unmasked"].add(other_agent.agent_id)
-
-                # Exchange messages with LLM (10% chance)
-                outside_agents = [agent for agent in agents_at_pos if agent.state == AgentState.OUTSIDE]
-                if len(outside_agents) >= 2 and random.random() < 0.00:
-                    # Only exchange messages if both agents are outside
-                    self._exchange_messages_llm(outside_agents)
-
-                # Handle disease transmission if epidemic is enabled
-                if self.epidemic_config.enabled and self.transmission_engine:
-                    self._process_transmission_at_location(agents_at_pos)
-
-        # Process household transmission for agents at home
-        if self.epidemic_config.enabled and self.transmission_engine:
-            for agent in living_agents:
-                if agent.state == AgentState.AT_HOME:
-                    event = self.transmission_engine.attempt_household_transmission(agent, self.agents, self.current_hour, self.current_day)
-                    if event:
-                        self.metrics.epidemic_metrics.transmission_events.append(event)
-
-    def _exchange_messages_llm(self, agents_at_location: List[Agent]) -> None:
-        """Simulate LLM-generated message exchange between agents at the same location."""
-        if not self.llm_decision_maker or len(agents_at_location) < 2:
-            return
-
-        # Create a list of all message pairs
-        message_pairs = []
-        for i in range(len(agents_at_location)):
-            for j in range(i + 1, len(agents_at_location)):
-                message_pairs.append((agents_at_location[i], agents_at_location[j]))
-                message_pairs.append((agents_at_location[j], agents_at_location[i]))
-
-        # Prepare data for batch processing
-        messages_data = [
-            {
-                "sender_id": sender.agent_id,
-                "receiver_id": receiver.agent_id,
-                "memories": sender.memory.get_memories_last_n_days(3, self.current_day)
-            }
-            for sender, receiver in message_pairs
-        ]
-
-        if not messages_data:
-            return
-
-        # Generate all messages in a single batch call
-        batch_messages = self.llm_decision_maker.generate_messages_batch(messages_data, self.sim_config.llm_message_max_words)
-
-        # Add generated messages to the receivers' memories
-        for (sender, receiver), message in zip(message_pairs, batch_messages):
-            receiver.memory.add_memory(
-                "message",
-                f"From Agent {sender.agent_id}: {message}",
-                self.current_day,
-                self.current_hour
-            )
-    
-    def _process_transmission_at_location(self, agents_at_location: List[Agent]) -> None:
-        """Process potential disease transmission between agents at the same location"""
-        # Check all pairs of agents for potential transmission
-        for i in range(len(agents_at_location)):
-            for j in range(i + 1, len(agents_at_location)):
-                agent1, agent2 = agents_at_location[i], agents_at_location[j]
-                
-                # Try transmission in both directions
-                # Agent1 -> Agent2
-                event1 = self.transmission_engine.attempt_transmission(
-                    agent1, agent2, self.current_hour, self.current_day
-                )
-                if event1:
-                    self.metrics.epidemic_metrics.transmission_events.append(event1)
-                
-                # Agent2 -> Agent1
-                event2 = self.transmission_engine.attempt_transmission(
-                    agent2, agent1, self.current_hour, self.current_day
-                )
-                if event2:
-                    self.metrics.epidemic_metrics.transmission_events.append(event2)
     
     def save_agent_memories(self) -> None:
         """Save each agent's memory to a CSV file."""
