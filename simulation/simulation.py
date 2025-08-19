@@ -11,6 +11,7 @@ import logging
 
 from config.settings import SimulationConfig, EpidemicConfig, VisualizationConfig, GovernmentConfig
 from models.agent import Agent
+from models.government import Government
 from models.position import Position
 from models.metrics import SimulationMetrics, Interaction
 from models.enums import AgentState, TimeOfDay, HealthState
@@ -18,107 +19,11 @@ from models.benefit_tracker import PopulationBenefitTracker
 from models.enhanced_metrics import EnhancedMetricsTracker
 from epidemic.transmission import TransmissionEngine
 from visualization.renderer import ColorfulTerminalRenderer
-# Removed unused import
 
 # Set up logging
 logging.basicConfig(filename='simulation_log.txt', level=logging.INFO, 
                     format='%(asctime)s - %(message)s', filemode='w')
 
-class Government:
-    """Represents the government, which can issue news and policies with different communication styles."""
-
-    def __init__(self, simulation_metrics: SimulationMetrics, llm_decision_maker = None, 
-                 government_config: GovernmentConfig = None):
-        self.metrics = simulation_metrics
-        self.llm_decision_maker = llm_decision_maker
-        self.government_config = government_config or GovernmentConfig()
-
-    def _construct_news_prompt(self, day: int, infected: int, deaths: int) -> str:
-        """Create a prompt for the LLM to craft a news bulletin based on policy style."""
-        base_context = (
-            f"You are communicating on behalf of the city government. "
-            f"It is Day {day} of an epidemic situation. "
-            f"Current statistics: {infected} active cases, {deaths} total deaths. "
-        )
-        
-        if self.government_config.policy_style == "authoritative":
-            style_instruction = (
-                "Compose a firm, official announcement about balancing work and health safety. "
-                "Acknowledge economic necessity while giving clear safety rules. "
-                "Max 2 sentences."
-            )
-        elif self.government_config.policy_style == "advisory":
-            style_instruction = (
-                "Compose an advisory message that understands people need to work for income. "
-                "Suggest practical ways to work safely during the epidemic. "
-                "Max 2 sentences."
-            )
-        elif self.government_config.policy_style == "fear_based":
-            style_instruction = (
-                "Compose a warning about epidemic risks but acknowledge work necessity. "
-                "Emphasize dangers while recognizing economic pressures. "
-                "Max 2 sentences."
-            )
-        else:  # informational
-            style_instruction = (
-                "Compose a factual update that includes both health status and economic guidance. "
-                "Present information about safe work practices during the epidemic. "
-                "Max 2 sentences."
-            )
-        
-        return base_context + style_instruction
-
-    def generate_daily_news(self) -> str:
-        """Generate a daily news bulletin using the configured policy style."""
-        epidemic_metrics = self.metrics.epidemic_metrics
-        if not epidemic_metrics:
-            return self._get_no_epidemic_message()
-
-        # Use LLM if available
-        if self.llm_decision_maker:
-            try:
-                prompt = self._construct_news_prompt(
-                    day=self.metrics.current_day,
-                    infected=epidemic_metrics.infected,
-                    deaths=epidemic_metrics.total_deaths,
-                )
-
-                client = self.llm_decision_maker._get_client()
-                response = client.models.generate_content(
-                    model=self.llm_decision_maker.model_name,
-                    contents=prompt,
-                )
-                return response.text.strip()
-            except Exception as e:
-                print(f"Error generating LLM news bulletin: {e}")
-
-        # Fallback to style-based templates
-        return self._get_fallback_message(epidemic_metrics)
-    
-    def _get_no_epidemic_message(self) -> str:
-        """Get message when no epidemic is active."""
-        style_messages = {
-            "authoritative": "Citizens must continue following all health protocols. Compliance is mandatory.",
-            "advisory": "We suggest citizens continue taking basic health precautions. Stay well.",
-            "fear_based": "Remain vigilant - new health threats could emerge at any time. Stay alert.",
-            "informational": "No significant health concerns to report. Situation remains stable."
-        }
-        return style_messages.get(self.government_config.policy_style, "All is well. No health concerns to report.")
-    
-    def _get_fallback_message(self, epidemic_metrics) -> str:
-        """Get fallback message based on policy style."""
-        day = self.metrics.current_day
-        infected = epidemic_metrics.infected
-        deaths = epidemic_metrics.total_deaths
-        
-        if self.government_config.policy_style == "authoritative":
-            return f"Day {day}: {infected} cases, {deaths} deaths. Citizens MUST work with protective measures - economy and health both critical."
-        elif self.government_config.policy_style == "advisory":
-            return f"Day {day}: {infected} cases, {deaths} deaths. We understand work is necessary - please consider safety precautions when earning income."
-        elif self.government_config.policy_style == "fear_based":
-            return f"Day {day} ALERT: {infected} cases, {deaths} deaths. Work if you must but the risks are severe - protect yourself!"
-        else:  # informational
-            return f"Day {day}: {infected} cases, {deaths} deaths. Current guidance: work safely with appropriate health measures."
 
 class ABMSimulation:
     """Main simulation controller with enhanced features and epidemic transmission"""
@@ -219,138 +124,186 @@ class ABMSimulation:
     
     def simulate_hour(self) -> None:
         """Simulate one hour of agent behavior using the new memory-driven lifecycle."""
-        
         hour_of_day = self.current_hour % 24
 
-        # --- Daily Planning (occurs once in the morning) ---
-        if hour_of_day == 7:  # Agent wake-up time
-            self.daily_news = self.government.generate_daily_news()  # Store news for later use
-            living_agents = [agent for agent in self.agents if agent.is_alive()]
-            
-            # Generate epidemic context for better situational awareness
-            epidemic_context = {}
-            if self.epidemic_config.enabled and self.metrics.epidemic_metrics:
-                em = self.metrics.epidemic_metrics
-                total_pop = len(living_agents)
-                infection_rate = (em.infected / total_pop * 100) if total_pop > 0 else 0
-                epidemic_context = {
-                    "infection_percentage": infection_rate,
-                    "total_infected": em.infected,
-                    "total_population": total_pop
-                }
-            
-            for agent in living_agents:
-                agent.wake_up(self.daily_news, self.current_day, hour_of_day, epidemic_context, 
-                             self.llm_decision_maker, self.government_config.policy_style)
+        # Morning routine: daily planning and news
+        if hour_of_day == 7:
+            self._handle_morning_routine()
 
-            if self.llm_decision_maker:
-                # Batch process daily plans
-                agent_data = [
-                    {"agent_id": agent.agent_id, "memories": agent.memory.get_memories_last_n_days(3, self.current_day)}
-                    for agent in living_agents
-                ]
-                
-                if agent_data:
-                    batch_plans = self.llm_decision_maker.make_daily_plans_batch(agent_data)
-                    for agent, plan in zip(living_agents, batch_plans):
-                        agent.make_daily_plan(plan, self.current_day, hour_of_day, self.llm_decision_maker)
-            
-            # Track daily behaviors after planning is complete
-            self.track_daily_behaviors(self.current_day)
-            
-            # Sync individual agent benefit trackers with population tracker
-            for agent in living_agents:
-                if hasattr(agent, 'benefit_tracker') and agent.benefit_tracker.daily_benefits:
-                    # Register agent tracker with population tracker if not already registered
-                    if agent.agent_id not in self.population_benefits.agent_trackers:
-                        self.population_benefits.agent_trackers[agent.agent_id] = agent.benefit_tracker
-            
-            # Record population-level quality of life metrics  
-            self.population_benefits.record_population_day(self.current_day)
+        # Hourly actions for all agents
+        self._process_hourly_actions(hour_of_day)
 
+        # Interactions and epidemic transmission
+        self._handle_interactions_and_transmission()
 
-        # --- Hourly Actions ---
-        living_agents = [agent for agent in self.agents if agent.is_alive()]
+        # End of day reflection and cleanup
+        if hour_of_day == 23:
+            self._handle_end_of_day()
+
+        # Update metrics and advance time
+        self._update_metrics_and_advance_time()
+
+    def _handle_morning_routine(self) -> None:
+        """Handle morning routine: news, wake up agents, daily planning."""
+        self.daily_news = self.government.generate_daily_news()
+        living_agents = self._get_living_agents()
+        
+        # Generate epidemic context
+        epidemic_context = self._get_epidemic_context(living_agents)
+        
+        # Wake up all agents
         for agent in living_agents:
-            # Execute plan only during "active" hours
+            agent.wake_up(self.daily_news, self.current_day, 7, epidemic_context, 
+                         self.llm_decision_maker, self.government_config.policy_style)
+
+        # Process daily plans if LLM is available
+        if self.llm_decision_maker:
+            self._process_daily_plans(living_agents)
+        
+        # Track behaviors and sync benefits
+        self.track_daily_behaviors(self.current_day)
+        self._sync_benefit_trackers(living_agents)
+        self.population_benefits.record_population_day(self.current_day)
+
+    def _process_hourly_actions(self, hour_of_day: int) -> None:
+        """Process hourly actions for all living agents."""
+        living_agents = self._get_living_agents()
+        
+        for agent in living_agents:
+            # Execute plans during active hours
             if 8 <= hour_of_day < 22:
                 agent.execute_plan(self.sim_config.grid_size)
 
-            # Update score based on state
-            if agent.state == AgentState.OUTSIDE:
-                agent.score += self.epidemic_config.timescore_point
-            if agent.health_state == HealthState.INFECTED:
-                agent.score += self.epidemic_config.timepenalty_infected
+            # Update scores
+            self._update_agent_scores(agent)
             
-            # Force agents to return home during night hours (22:00 - 06:00)
+            # Enforce night curfew
             if hour_of_day >= 22 or hour_of_day < 6:
                 if agent.state == AgentState.OUTSIDE:
                     agent.go_home(current_day=self.current_day)
 
-            # Update time tracking every hour
             agent.update_time_tracking()
 
-        # --- Interactions and Epidemic Progression (every hour) ---
+    def _handle_interactions_and_transmission(self) -> None:
+        """Handle agent interactions and disease transmission."""
         self._detect_interactions_and_transmission()
         
         if self.epidemic_config.enabled and self.transmission_engine:
-            self.transmission_engine.process_disease_progression(self.agents, self.current_day, self.current_hour)
+            self.transmission_engine.process_disease_progression(
+                self.agents, self.current_day, self.current_hour)
 
-        # --- End of Day Reflection (occurs once at night) ---
-        if hour_of_day == 23:
-            living_agents = [agent for agent in self.agents if agent.is_alive()]
-            if self.llm_decision_maker:
-                # Batch process end-of-day reflections
-                agent_data = [
-                    {"agent_id": agent.agent_id, "summary": agent.get_daily_summary(self.current_day, hour_of_day)}
-                    for agent in living_agents
-                ]
-                if agent_data:
-                    batch_reflections = self.llm_decision_maker.reflect_on_day_batch(agent_data)
-                    for agent, reflection in zip(living_agents, batch_reflections):
-                        if reflection:  # Only add reflection if one was generated
-                            agent._update_daily_memory("reflection", reflection, self.current_day, hour_of_day)
-                    
-                    # Record comprehensive daily data for professor's requirements
-                    valid_reflections = [r for r in batch_reflections if r and r.strip()]
-                    self.enhanced_metrics.record_daily_data(
-                        agents=living_agents,
-                        current_day=self.current_day,
-                        news_text=self.daily_news,  # Use stored news instead of regenerating
-                        policy_style=self.government_config.policy_style,
-                        reflections=valid_reflections
-                    )
-                
-                for agent in living_agents:
-                    agent.end_of_day_cleanup()
+    def _handle_end_of_day(self) -> None:
+        """Handle end of day reflections and data collection."""
+        living_agents = self._get_living_agents()
+        
+        if self.llm_decision_maker:
+            self._process_end_of_day_reflections(living_agents)
+        
+        for agent in living_agents:
+            agent.end_of_day_cleanup()
 
-
-        # --- Time Advancement and Metrics ---
+    def _update_metrics_and_advance_time(self) -> None:
+        """Update metrics and advance simulation time."""
         self.metrics.update(self.agents, self.current_hour, self.current_day)
+        
         if self.epidemic_config.enabled:
-            self.metrics.epidemic_metrics.update_from_agents(self.agents)
-            
-            # Track hourly epidemic data
-            epidemic_snapshot = {
-                'hour': self.current_hour,
-                'day': self.current_day,
-                'susceptible': self.metrics.epidemic_metrics.susceptible,
-                'exposed': self.metrics.epidemic_metrics.exposed,
-                'infected': self.metrics.epidemic_metrics.infected,
-                'recovered': self.metrics.epidemic_metrics.recovered,
-                'dead': self.metrics.epidemic_metrics.dead,
-                'infection_rate': self.metrics.epidemic_metrics.infection_rate,
-                'total_infections': self.metrics.epidemic_metrics.total_infections,
-                'new_transmissions_this_hour': len([e for e in self.metrics.epidemic_metrics.transmission_events 
-                                                   if e.hour == self.current_hour and e.successful])
-            }
-            self.hourly_epidemic_data.append(epidemic_snapshot)
-
+            self._update_epidemic_metrics()
+        
+        # Advance time
         self.current_hour += 1
         if self.current_hour % 24 == 0:
             self.current_day += 1
         
-        # Log memories for Agent 0
+        self._log_agent_memory()
+
+    def _get_living_agents(self) -> List[Agent]:
+        """Get all living agents."""
+        return [agent for agent in self.agents if agent.is_alive()]
+
+    def _get_epidemic_context(self, living_agents: List[Agent]) -> Dict:
+        """Generate epidemic context for agent awareness."""
+        epidemic_context = {}
+        if self.epidemic_config.enabled and self.metrics.epidemic_metrics:
+            em = self.metrics.epidemic_metrics
+            total_pop = len(living_agents)
+            infection_rate = (em.infected / total_pop * 100) if total_pop > 0 else 0
+            epidemic_context = {
+                "infection_percentage": infection_rate,
+                "total_infected": em.infected,
+                "total_population": total_pop
+            }
+        return epidemic_context
+
+    def _process_daily_plans(self, living_agents: List[Agent]) -> None:
+        """Process daily plans using LLM batch processing."""
+        agent_data = [
+            {"agent_id": agent.agent_id, "memories": agent.memory.get_memories_last_n_days(3, self.current_day)}
+            for agent in living_agents
+        ]
+        
+        if agent_data:
+            batch_plans = self.llm_decision_maker.make_daily_plans_batch(agent_data)
+            for agent, plan in zip(living_agents, batch_plans):
+                agent.make_daily_plan(plan, self.current_day, 7, self.llm_decision_maker)
+
+    def _sync_benefit_trackers(self, living_agents: List[Agent]) -> None:
+        """Sync individual agent benefit trackers with population tracker."""
+        for agent in living_agents:
+            if hasattr(agent, 'benefit_tracker') and agent.benefit_tracker.daily_benefits:
+                if agent.agent_id not in self.population_benefits.agent_trackers:
+                    self.population_benefits.agent_trackers[agent.agent_id] = agent.benefit_tracker
+
+    def _update_agent_scores(self, agent: Agent) -> None:
+        """Update agent scores based on current state."""
+        if agent.state == AgentState.OUTSIDE:
+            agent.score += self.epidemic_config.timescore_point
+        if agent.health_state == HealthState.INFECTED:
+            agent.score += self.epidemic_config.timepenalty_infected
+
+    def _process_end_of_day_reflections(self, living_agents: List[Agent]) -> None:
+        """Process end of day reflections using LLM."""
+        agent_data = [
+            {"agent_id": agent.agent_id, "summary": agent.get_daily_summary(self.current_day, 23)}
+            for agent in living_agents
+        ]
+        
+        if agent_data:
+            batch_reflections = self.llm_decision_maker.reflect_on_day_batch(agent_data)
+            for agent, reflection in zip(living_agents, batch_reflections):
+                if reflection:
+                    agent._update_daily_memory("reflection", reflection, self.current_day, 23)
+            
+            # Record comprehensive daily data
+            valid_reflections = [r for r in batch_reflections if r and r.strip()]
+            self.enhanced_metrics.record_daily_data(
+                agents=living_agents,
+                current_day=self.current_day,
+                news_text=self.daily_news,
+                policy_style=self.government_config.policy_style,
+                reflections=valid_reflections
+            )
+
+    def _update_epidemic_metrics(self) -> None:
+        """Update epidemic metrics and tracking data."""
+        self.metrics.epidemic_metrics.update_from_agents(self.agents)
+        
+        epidemic_snapshot = {
+            'hour': self.current_hour,
+            'day': self.current_day,
+            'susceptible': self.metrics.epidemic_metrics.susceptible,
+            'exposed': self.metrics.epidemic_metrics.exposed,
+            'infected': self.metrics.epidemic_metrics.infected,
+            'recovered': self.metrics.epidemic_metrics.recovered,
+            'dead': self.metrics.epidemic_metrics.dead,
+            'infection_rate': self.metrics.epidemic_metrics.infection_rate,
+            'total_infections': self.metrics.epidemic_metrics.total_infections,
+            'new_transmissions_this_hour': len([e for e in self.metrics.epidemic_metrics.transmission_events 
+                                               if e.hour == self.current_hour and e.successful])
+        }
+        self.hourly_epidemic_data.append(epidemic_snapshot)
+
+    def _log_agent_memory(self) -> None:
+        """Log agent memory for debugging purposes."""
         if self.agents:
             agent_0 = self.agents[0]
             if agent_0.memory.history:

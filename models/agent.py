@@ -9,7 +9,6 @@ from models.enums import AgentState, HealthState
 from models.position import Position
 from models.memory import AgentMemory
 from models.benefit_tracker import BenefitTracker
-# Removed unused import
 
 
 class Agent:
