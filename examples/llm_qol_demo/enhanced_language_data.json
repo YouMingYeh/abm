@@ -1,0 +1,17 @@
+[
+  {
+    "day": 0,
+    "policy_style": "informational",
+    "news_text": "On Day 0 of this emerging health situation, we report 1 active case and 0 fatalities; to safeguard public health and economic stability, businesses are urged to implement remote work options and enhanced sanitation protocols where in-person operations are essential.",
+    "reflection_count": 10,
+    "sample_reflections": [
+      "The quiet hum of the refrigerator is a constant reminder of the essential nature of isolation, a stark contrast to the vibrant hum of the office I miss. Today, prioritizing health felt like a necessary, if heavy, sacrifice, a trade-off I'm willing to make for peace of mind, even",
+      "The quiet hum of the refrigerator is my only companion today, a stark contrast to the usual office chatter. While the worry about lost income and the gnawing isolation are real, the overwhelming fear of spreading whatever this is, and potentially making someone I care about gravely ill, feels like a necessary, albeit",
+      "Today, the quiet hum of the refrigerator was my only companion as I worked from home, a necessary sacrifice for the greater good. While the isolation gnaws a bit at my social battery and the looming bills are a constant worry, I feel a profound sense of relief knowing I'm doing my part",
+      "Today, my choice to stay home felt like a necessary sacrifice, a quiet trade-off for the peace of mind that comes with prioritizing health in these uncertain times. While the hum of isolation was present, the decision to protect myself and my loved ones offered a different kind of security, a balm against",
+      "Today was a quiet one, spent entirely within these four walls, punctuated by brief, necessary interactions with my family. It feels like a necessary sacrifice, trading the vibrancy of the outside world and the potential for income against the stark reality of keeping myself and my loved ones safe. While the quiet isolation is"
+    ],
+    "avg_sentiment": 0.0,
+    "anxiety_word_count": 0
+  }
+]

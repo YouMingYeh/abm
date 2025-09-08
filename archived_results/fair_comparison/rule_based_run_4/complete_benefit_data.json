@@ -1,0 +1,6067 @@
+{
+  "daily_population_metrics": [
+    {
+      "day": 0,
+      "economic_avg": 3.0,
+      "psychological_avg": -0.6666666666666664,
+      "social_avg": 1.8919999999999997,
+      "health_avg": -0.45,
+      "total_avg": 3.775333333333333,
+      "agent_count": 100
+    },
+    {
+      "day": 1,
+      "economic_avg": 2.12,
+      "psychological_avg": -0.5933333333333334,
+      "social_avg": 1.36,
+      "health_avg": -0.19,
+      "total_avg": 2.6966666666666663,
+      "agent_count": 100
+    },
+    {
+      "day": 2,
+      "economic_avg": 2.6,
+      "psychological_avg": -0.7266666666666667,
+      "social_avg": 1.5109999999999997,
+      "health_avg": -0.45,
+      "total_avg": 2.934333333333333,
+      "agent_count": 100
+    },
+    {
+      "day": 3,
+      "economic_avg": 3.32,
+      "psychological_avg": -0.8066666666666664,
+      "social_avg": 1.9329999999999996,
+      "health_avg": -0.89,
+      "total_avg": 3.5563333333333333,
+      "agent_count": 100
+    },
+    {
+      "day": 4,
+      "economic_avg": 2.92,
+      "psychological_avg": -0.6866666666666664,
+      "social_avg": 1.7939999999999996,
+      "health_avg": -0.82,
+      "total_avg": 3.2073333333333327,
+      "agent_count": 100
+    },
+    {
+      "day": 5,
+      "economic_avg": -0.2,
+      "psychological_avg": -0.27333333333333343,
+      "social_avg": 0.09299999999999996,
+      "health_avg": -0.83,
+      "total_avg": -1.2103333333333335,
+      "agent_count": 100
+    },
+    {
+      "day": 6,
+      "economic_avg": 0.12,
+      "psychological_avg": -0.56,
+      "social_avg": -0.10400000000000001,
+      "health_avg": -1.51,
+      "total_avg": -2.0540000000000003,
+      "agent_count": 100
+    }
+  ],
+  "individual_agents": {
+    "0": {
+      "agent_id": 0,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 27.0,
+        "psychological": -5.666666666666667,
+        "social": 17.0,
+        "health": -4.0
+      },
+      "total_days": 7,
+      "final_total_score": 34.333333333333336
+    },
+    "1": {
+      "agent_id": 1,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -3.0,
+        "social": 3.0,
+        "health": 5.0
+      },
+      "total_days": 7,
+      "final_total_score": 8.0
+    },
+    "2": {
+      "agent_id": 2,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -4.333333333333333,
+        "social": 12.1,
+        "health": 0.0
+      },
+      "total_days": 7,
+      "final_total_score": 26.766666666666666
+    },
+    "3": {
+      "agent_id": 3,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": -10.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -2.333333333333333,
+        "social": 4.0,
+        "health": -19.0
+      },
+      "total_days": 7,
+      "final_total_score": -14.333333333333332
+    },
+    "4": {
+      "agent_id": 4,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -2.333333333333333,
+        "social": 3.0999999999999996,
+        "health": 6.0
+      },
+      "total_days": 7,
+      "final_total_score": 9.766666666666666
+    },
+    "5": {
+      "agent_id": 5,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": -10.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 27.0,
+        "psychological": -5.666666666666667,
+        "social": 15.2,
+        "health": -24.0
+      },
+      "total_days": 7,
+      "final_total_score": 12.533333333333331
+    },
+    "6": {
+      "agent_id": 6,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -3.666666666666666,
+        "social": 7.1,
+        "health": 3.0
+      },
+      "total_days": 7,
+      "final_total_score": 17.433333333333334
+    },
+    "7": {
+      "agent_id": 7,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -2.9999999999999996,
+        "social": 8.1,
+        "health": 3.0
+      },
+      "total_days": 7,
+      "final_total_score": 19.1
+    },
+    "8": {
+      "agent_id": 8,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -10.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 22.0,
+        "psychological": -4.666666666666667,
+        "social": 14.0,
+        "health": -24.0
+      },
+      "total_days": 6,
+      "final_total_score": 7.333333333333333
+    },
+    "9": {
+      "agent_id": 9,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -5.0,
+        "social": 9.299999999999999,
+        "health": 2.0
+      },
+      "total_days": 7,
+      "final_total_score": 25.299999999999997
+    },
+    "10": {
+      "agent_id": 10,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -4.333333333333333,
+        "social": 13.0,
+        "health": -1.0
+      },
+      "total_days": 7,
+      "final_total_score": 26.666666666666668
+    },
+    "11": {
+      "agent_id": 11,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 27.0,
+        "psychological": -5.666666666666667,
+        "social": 15.2,
+        "health": -2.0
+      },
+      "total_days": 7,
+      "final_total_score": 34.53333333333333
+    },
+    "12": {
+      "agent_id": 12,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -3.6666666666666665,
+        "social": 7.1,
+        "health": 3.0
+      },
+      "total_days": 7,
+      "final_total_score": 17.433333333333334
+    },
+    "13": {
+      "agent_id": 13,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -3.666666666666666,
+        "social": 2.0,
+        "health": 5.0
+      },
+      "total_days": 7,
+      "final_total_score": 6.333333333333334
+    },
+    "14": {
+      "agent_id": 14,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -3.666666666666666,
+        "social": 8.0,
+        "health": 2.0
+      },
+      "total_days": 7,
+      "final_total_score": 17.333333333333336
+    },
+    "15": {
+      "agent_id": 15,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": -10.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -3.0,
+        "social": 3.0,
+        "health": -19.0
+      },
+      "total_days": 7,
+      "final_total_score": -16.0
+    },
+    "16": {
+      "agent_id": 16,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -5.0,
+        "social": 11.1,
+        "health": 0.0
+      },
+      "total_days": 7,
+      "final_total_score": 25.1
+    },
+    "17": {
+      "agent_id": 17,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -2.9999999999999996,
+        "social": 8.1,
+        "health": 3.0
+      },
+      "total_days": 7,
+      "final_total_score": 19.1
+    },
+    "18": {
+      "agent_id": 18,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -3.6666666666666665,
+        "social": 7.1,
+        "health": 3.0
+      },
+      "total_days": 7,
+      "final_total_score": 17.433333333333334
+    },
+    "19": {
+      "agent_id": 19,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 35.0,
+        "psychological": -7.0,
+        "social": 19.200000000000003,
+        "health": -5.0
+      },
+      "total_days": 7,
+      "final_total_score": 42.2
+    },
+    "20": {
+      "agent_id": 20,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -5.0,
+        "social": 12.0,
+        "health": -1.0
+      },
+      "total_days": 7,
+      "final_total_score": 25.0
+    },
+    "21": {
+      "agent_id": 21,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -4.333333333333333,
+        "social": 10.299999999999999,
+        "health": 2.0
+      },
+      "total_days": 7,
+      "final_total_score": 26.966666666666665
+    },
+    "22": {
+      "agent_id": 22,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -2.9999999999999996,
+        "social": 6.299999999999999,
+        "health": 5.0
+      },
+      "total_days": 7,
+      "final_total_score": 19.3
+    },
+    "23": {
+      "agent_id": 23,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": -13.0,
+        "psychological": -3.0,
+        "social": -9.0,
+        "health": -1.0
+      },
+      "total_days": 7,
+      "final_total_score": -26.0
+    },
+    "24": {
+      "agent_id": 24,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 27.0,
+        "psychological": -5.666666666666667,
+        "social": 16.1,
+        "health": -3.0
+      },
+      "total_days": 7,
+      "final_total_score": 34.43333333333334
+    },
+    "25": {
+      "agent_id": 25,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -3.0,
+        "social": 2.0999999999999996,
+        "health": 6.0
+      },
+      "total_days": 7,
+      "final_total_score": 8.1
+    },
+    "26": {
+      "agent_id": 26,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 27.0,
+        "psychological": -5.666666666666667,
+        "social": 13.399999999999999,
+        "health": 0.0
+      },
+      "total_days": 7,
+      "final_total_score": 34.733333333333334
+    },
+    "27": {
+      "agent_id": 27,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -10.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -2.333333333333333,
+        "social": 3.0999999999999996,
+        "health": -15.0
+      },
+      "total_days": 7,
+      "final_total_score": -11.233333333333334
+    },
+    "28": {
+      "agent_id": 28,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -3.6666666666666665,
+        "social": 7.1,
+        "health": 3.0
+      },
+      "total_days": 7,
+      "final_total_score": 17.433333333333334
+    },
+    "29": {
+      "agent_id": 29,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": -1.6666666666666665,
+          "social": -3.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": -13.0,
+        "psychological": -3.666666666666666,
+        "social": -9.0,
+        "health": 11.0
+      },
+      "total_days": 7,
+      "final_total_score": -14.666666666666666
+    },
+    "30": {
+      "agent_id": 30,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -4.333333333333333,
+        "social": 10.299999999999999,
+        "health": 2.0
+      },
+      "total_days": 7,
+      "final_total_score": 26.966666666666665
+    },
+    "31": {
+      "agent_id": 31,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 27.0,
+        "psychological": -5.666666666666667,
+        "social": 15.2,
+        "health": -2.0
+      },
+      "total_days": 7,
+      "final_total_score": 34.53333333333333
+    },
+    "32": {
+      "agent_id": 32,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -10.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 12.0,
+        "psychological": -2.6666666666666665,
+        "social": 8.0,
+        "health": -19.0
+      },
+      "total_days": 4,
+      "final_total_score": -1.6666666666666665
+    },
+    "33": {
+      "agent_id": 33,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 27.0,
+        "psychological": -5.666666666666667,
+        "social": 17.0,
+        "health": -4.0
+      },
+      "total_days": 7,
+      "final_total_score": 34.333333333333336
+    },
+    "34": {
+      "agent_id": 34,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -4.333333333333333,
+        "social": 12.1,
+        "health": 0.0
+      },
+      "total_days": 7,
+      "final_total_score": 26.766666666666666
+    },
+    "35": {
+      "agent_id": 35,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -1.6666666666666665,
+          "social": -3.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": -5.0,
+        "psychological": -4.333333333333332,
+        "social": -4.0,
+        "health": -4.0
+      },
+      "total_days": 7,
+      "final_total_score": -17.333333333333332
+    },
+    "36": {
+      "agent_id": 36,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -2.333333333333333,
+        "social": 3.0999999999999996,
+        "health": 6.0
+      },
+      "total_days": 7,
+      "final_total_score": 9.766666666666666
+    },
+    "37": {
+      "agent_id": 37,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -3.666666666666666,
+        "social": 8.0,
+        "health": 2.0
+      },
+      "total_days": 7,
+      "final_total_score": 17.333333333333336
+    },
+    "38": {
+      "agent_id": 38,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -3.666666666666666,
+        "social": 1.0999999999999996,
+        "health": 6.0
+      },
+      "total_days": 7,
+      "final_total_score": 6.433333333333334
+    },
+    "39": {
+      "agent_id": 39,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -2.333333333333333,
+        "social": 4.0,
+        "health": 5.0
+      },
+      "total_days": 7,
+      "final_total_score": 9.666666666666668
+    },
+    "40": {
+      "agent_id": 40,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 14.0,
+        "psychological": -3.333333333333333,
+        "social": 10.0,
+        "health": -12.0
+      },
+      "total_days": 6,
+      "final_total_score": 8.666666666666668
+    },
+    "41": {
+      "agent_id": 41,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": -10.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 17.0,
+        "psychological": -3.6666666666666665,
+        "social": 9.2,
+        "health": -20.0
+      },
+      "total_days": 5,
+      "final_total_score": 2.5333333333333328
+    },
+    "42": {
+      "agent_id": 42,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -5.0,
+        "social": 5.1,
+        "health": 3.0
+      },
+      "total_days": 7,
+      "final_total_score": 14.1
+    },
+    "43": {
+      "agent_id": 43,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -5.0,
+        "social": 12.0,
+        "health": -1.0
+      },
+      "total_days": 7,
+      "final_total_score": 25.0
+    },
+    "44": {
+      "agent_id": 44,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": -1.6666666666666665,
+          "social": -3.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -5.666666666666666,
+        "social": -1.8000000000000007,
+        "health": 7.0
+      },
+      "total_days": 7,
+      "final_total_score": 2.533333333333333
+    },
+    "45": {
+      "agent_id": 45,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -3.6666666666666665,
+        "social": 8.0,
+        "health": 2.0
+      },
+      "total_days": 7,
+      "final_total_score": 17.333333333333332
+    },
+    "46": {
+      "agent_id": 46,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": -1.6666666666666665,
+          "social": -3.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": -2.3333333333333335,
+          "social": -3.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -3.0,
+          "social": -3.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": -13.0,
+        "psychological": -9.0,
+        "social": -12.0,
+        "health": 11.0
+      },
+      "total_days": 7,
+      "final_total_score": -23.0
+    },
+    "47": {
+      "agent_id": 47,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": -10.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -5.0,
+        "social": 10.2,
+        "health": -23.0
+      },
+      "total_days": 7,
+      "final_total_score": 1.1999999999999993
+    },
+    "48": {
+      "agent_id": 48,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -4.333333333333333,
+        "social": 11.2,
+        "health": 1.0
+      },
+      "total_days": 7,
+      "final_total_score": 26.866666666666667
+    },
+    "49": {
+      "agent_id": 49,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -2.333333333333333,
+        "social": 1.299999999999999,
+        "health": 8.0
+      },
+      "total_days": 7,
+      "final_total_score": 9.966666666666665
+    },
+    "50": {
+      "agent_id": 50,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -3.0,
+        "social": 2.0999999999999996,
+        "health": -6.0
+      },
+      "total_days": 7,
+      "final_total_score": -3.9000000000000004
+    },
+    "51": {
+      "agent_id": 51,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -3.0,
+        "social": 9.0,
+        "health": 2.0
+      },
+      "total_days": 7,
+      "final_total_score": 19.0
+    },
+    "52": {
+      "agent_id": 52,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -10.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 15.0,
+        "psychological": -3.0,
+        "social": 9.0,
+        "health": -21.0
+      },
+      "total_days": 3,
+      "final_total_score": 0.0
+    },
+    "53": {
+      "agent_id": 53,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -4.333333333333333,
+        "social": 13.0,
+        "health": -1.0
+      },
+      "total_days": 7,
+      "final_total_score": 26.666666666666668
+    },
+    "54": {
+      "agent_id": 54,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -3.666666666666666,
+        "social": 7.1,
+        "health": 3.0
+      },
+      "total_days": 7,
+      "final_total_score": 17.433333333333334
+    },
+    "55": {
+      "agent_id": 55,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 6.0,
+        "psychological": -1.9999999999999996,
+        "social": 5.1,
+        "health": -8.0
+      },
+      "total_days": 6,
+      "final_total_score": 1.1
+    },
+    "56": {
+      "agent_id": 56,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -3.666666666666666,
+        "social": 1.0999999999999996,
+        "health": 6.0
+      },
+      "total_days": 7,
+      "final_total_score": 6.433333333333334
+    },
+    "57": {
+      "agent_id": 57,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -4.333333333333333,
+        "social": 10.299999999999999,
+        "health": 2.0
+      },
+      "total_days": 7,
+      "final_total_score": 26.966666666666665
+    },
+    "58": {
+      "agent_id": 58,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -2.333333333333333,
+        "social": 3.0999999999999996,
+        "health": 6.0
+      },
+      "total_days": 7,
+      "final_total_score": 9.766666666666666
+    },
+    "59": {
+      "agent_id": 59,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 27.0,
+        "psychological": -5.666666666666667,
+        "social": 17.0,
+        "health": -4.0
+      },
+      "total_days": 7,
+      "final_total_score": 34.333333333333336
+    },
+    "60": {
+      "agent_id": 60,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": -10.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -3.666666666666666,
+        "social": 2.0,
+        "health": -19.0
+      },
+      "total_days": 7,
+      "final_total_score": -17.666666666666664
+    },
+    "61": {
+      "agent_id": 61,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -2.333333333333333,
+        "social": 4.0,
+        "health": 5.0
+      },
+      "total_days": 7,
+      "final_total_score": 9.666666666666668
+    },
+    "62": {
+      "agent_id": 62,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -2.333333333333333,
+        "social": 4.0,
+        "health": -7.0
+      },
+      "total_days": 7,
+      "final_total_score": -2.333333333333333
+    },
+    "63": {
+      "agent_id": 63,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -3.0,
+        "social": 3.0,
+        "health": 5.0
+      },
+      "total_days": 7,
+      "final_total_score": 8.0
+    },
+    "64": {
+      "agent_id": 64,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 35.0,
+        "psychological": -7.0,
+        "social": 20.1,
+        "health": -6.0
+      },
+      "total_days": 7,
+      "final_total_score": 42.1
+    },
+    "65": {
+      "agent_id": 65,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": -10.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 27.0,
+        "psychological": -5.666666666666667,
+        "social": 16.1,
+        "health": -24.0
+      },
+      "total_days": 7,
+      "final_total_score": 13.433333333333334
+    },
+    "66": {
+      "agent_id": 66,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 20.0,
+        "psychological": -4.0,
+        "social": 12.0,
+        "health": -13.0
+      },
+      "total_days": 4,
+      "final_total_score": 15.0
+    },
+    "67": {
+      "agent_id": 67,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 27.0,
+        "psychological": -5.666666666666667,
+        "social": 14.299999999999999,
+        "health": -1.0
+      },
+      "total_days": 7,
+      "final_total_score": 34.63333333333333
+    },
+    "68": {
+      "agent_id": 68,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -4.333333333333333,
+        "social": 11.2,
+        "health": 1.0
+      },
+      "total_days": 7,
+      "final_total_score": 26.866666666666667
+    },
+    "69": {
+      "agent_id": 69,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 27.0,
+        "psychological": -5.666666666666667,
+        "social": 16.1,
+        "health": -3.0
+      },
+      "total_days": 7,
+      "final_total_score": 34.43333333333334
+    },
+    "70": {
+      "agent_id": 70,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 27.0,
+        "psychological": -5.666666666666667,
+        "social": 16.1,
+        "health": -13.0
+      },
+      "total_days": 7,
+      "final_total_score": 24.433333333333334
+    },
+    "71": {
+      "agent_id": 71,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": -5.0,
+        "psychological": -3.0,
+        "social": -3.0,
+        "health": 8.0
+      },
+      "total_days": 7,
+      "final_total_score": -3.0
+    },
+    "72": {
+      "agent_id": 72,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 35.0,
+        "psychological": -7.0,
+        "social": 20.1,
+        "health": -6.0
+      },
+      "total_days": 7,
+      "final_total_score": 42.1
+    },
+    "73": {
+      "agent_id": 73,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -3.666666666666666,
+        "social": 1.0999999999999996,
+        "health": 6.0
+      },
+      "total_days": 7,
+      "final_total_score": 6.433333333333334
+    },
+    "74": {
+      "agent_id": 74,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -3.666666666666666,
+        "social": 8.0,
+        "health": 2.0
+      },
+      "total_days": 7,
+      "final_total_score": 17.333333333333336
+    },
+    "75": {
+      "agent_id": 75,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -3.6666666666666665,
+        "social": 7.1,
+        "health": 3.0
+      },
+      "total_days": 7,
+      "final_total_score": 17.433333333333334
+    },
+    "76": {
+      "agent_id": 76,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 27.0,
+        "psychological": -5.666666666666667,
+        "social": 17.0,
+        "health": -4.0
+      },
+      "total_days": 7,
+      "final_total_score": 34.333333333333336
+    },
+    "77": {
+      "agent_id": 77,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -3.666666666666666,
+        "social": 7.1,
+        "health": 3.0
+      },
+      "total_days": 7,
+      "final_total_score": 17.433333333333334
+    },
+    "78": {
+      "agent_id": 78,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": -5.0,
+        "psychological": -3.0,
+        "social": -3.0,
+        "health": 8.0
+      },
+      "total_days": 7,
+      "final_total_score": -3.0
+    },
+    "79": {
+      "agent_id": 79,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": -10.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 2.0,
+        "psychological": -0.6666666666666666,
+        "social": 2.0,
+        "health": -20.0
+      },
+      "total_days": 2,
+      "final_total_score": -16.666666666666668
+    },
+    "80": {
+      "agent_id": 80,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -3.666666666666666,
+        "social": 2.0,
+        "health": 5.0
+      },
+      "total_days": 7,
+      "final_total_score": 6.333333333333334
+    },
+    "81": {
+      "agent_id": 81,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": -13.0,
+        "psychological": -3.0,
+        "social": -9.0,
+        "health": 11.0
+      },
+      "total_days": 7,
+      "final_total_score": -14.0
+    },
+    "82": {
+      "agent_id": 82,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -5.0,
+        "social": 11.1,
+        "health": 0.0
+      },
+      "total_days": 7,
+      "final_total_score": 25.1
+    },
+    "83": {
+      "agent_id": 83,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": -5.0,
+        "psychological": -3.0,
+        "social": -3.0,
+        "health": 8.0
+      },
+      "total_days": 7,
+      "final_total_score": -3.0
+    },
+    "84": {
+      "agent_id": 84,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": -10.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 10.0,
+        "psychological": -2.0,
+        "social": 4.199999999999999,
+        "health": -20.0
+      },
+      "total_days": 2,
+      "final_total_score": -7.800000000000001
+    },
+    "85": {
+      "agent_id": 85,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 27.0,
+        "psychological": -5.666666666666667,
+        "social": 16.1,
+        "health": -3.0
+      },
+      "total_days": 7,
+      "final_total_score": 34.43333333333334
+    },
+    "86": {
+      "agent_id": 86,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -3.6666666666666665,
+        "social": 7.1,
+        "health": 3.0
+      },
+      "total_days": 7,
+      "final_total_score": 17.433333333333334
+    },
+    "87": {
+      "agent_id": 87,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -1.0,
+          "social": -3.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -3.666666666666666,
+        "social": 1.0999999999999996,
+        "health": 6.0
+      },
+      "total_days": 7,
+      "final_total_score": 6.433333333333334
+    },
+    "88": {
+      "agent_id": 88,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 3.0,
+        "psychological": -3.0,
+        "social": 3.0,
+        "health": 5.0
+      },
+      "total_days": 7,
+      "final_total_score": 8.0
+    },
+    "89": {
+      "agent_id": 89,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -2.9999999999999996,
+        "social": 9.0,
+        "health": 2.0
+      },
+      "total_days": 7,
+      "final_total_score": 19.0
+    },
+    "90": {
+      "agent_id": 90,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -5.0,
+        "social": 12.0,
+        "health": -1.0
+      },
+      "total_days": 7,
+      "final_total_score": 25.0
+    },
+    "91": {
+      "agent_id": 91,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -5.0,
+        "social": 12.0,
+        "health": -1.0
+      },
+      "total_days": 7,
+      "final_total_score": 25.0
+    },
+    "92": {
+      "agent_id": 92,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 27.0,
+        "psychological": -5.666666666666667,
+        "social": 16.1,
+        "health": -3.0
+      },
+      "total_days": 7,
+      "final_total_score": 34.43333333333334
+    },
+    "93": {
+      "agent_id": 93,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": -10.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 10.0,
+        "psychological": -2.0,
+        "social": 5.1,
+        "health": -20.0
+      },
+      "total_days": 2,
+      "final_total_score": -6.9
+    },
+    "94": {
+      "agent_id": 94,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 27.0,
+        "psychological": -5.666666666666666,
+        "social": 17.0,
+        "health": -4.0
+      },
+      "total_days": 7,
+      "final_total_score": 34.333333333333336
+    },
+    "95": {
+      "agent_id": 95,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 2.0999999999999996,
+          "health": 0.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -4.333333333333333,
+        "social": 11.2,
+        "health": 1.0
+      },
+      "total_days": 7,
+      "final_total_score": 26.866666666666667
+    },
+    "96": {
+      "agent_id": 96,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -10.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": -10.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -4.333333333333333,
+        "social": 13.0,
+        "health": -22.0
+      },
+      "total_days": 7,
+      "final_total_score": 5.666666666666667
+    },
+    "97": {
+      "agent_id": 97,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -3.6666666666666665,
+        "social": 8.0,
+        "health": 2.0
+      },
+      "total_days": 7,
+      "final_total_score": 17.333333333333332
+    },
+    "98": {
+      "agent_id": 98,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": -0.33333333333333326,
+          "social": -2.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 19.0,
+        "psychological": -5.0,
+        "social": 12.0,
+        "health": -1.0
+      },
+      "total_days": 7,
+      "final_total_score": 25.0
+    },
+    "99": {
+      "agent_id": 99,
+      "daily_benefits": [
+        {
+          "day": 0,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 1,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 2,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        },
+        {
+          "day": 3,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 4,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 5,
+          "economic": 5.0,
+          "psychological": -1.0,
+          "social": 3.0,
+          "health": -1.0
+        },
+        {
+          "day": 6,
+          "economic": -3.0,
+          "psychological": 0.33333333333333337,
+          "social": -1.0,
+          "health": 2.0
+        }
+      ],
+      "cumulative_scores": {
+        "economic": 11.0,
+        "psychological": -2.9999999999999996,
+        "social": 9.0,
+        "health": 2.0
+      },
+      "total_days": 7,
+      "final_total_score": 19.0
+    }
+  },
+  "summary": {
+    "recent_economic_avg": 1.9828571428571429,
+    "recent_psychological_avg": -0.6161904761904761,
+    "recent_social_avg": 1.211285714285714,
+    "recent_health_avg": -0.7342857142857142,
+    "recent_total_avg": 1.8436666666666663,
+    "total_days_tracked": 7
+  }
+}

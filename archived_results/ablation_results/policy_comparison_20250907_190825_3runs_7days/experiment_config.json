@@ -1,0 +1,22 @@
+{
+  "decision_makers": [
+    "rule_based",
+    "llm_with_reflection"
+  ],
+  "policy_contexts": [
+    "authoritative",
+    "advisory",
+    "fear_based"
+  ],
+  "runs_per_condition": 3,
+  "simulation_days": 0,
+  "base_params": {
+    "grid": 25,
+    "agents": 100,
+    "homes": 20,
+    "initial_infected": 3,
+    "initial_exposed": 5,
+    "transmission_rate": 0.2
+  },
+  "timestamp": "2025-09-07T19:13:13.187345"
+}

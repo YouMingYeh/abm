@@ -1,0 +1,15 @@
+{
+  "core_comparison": "Single rule-based baseline vs LLM-based ABM",
+  "key_metrics": [
+    "Quality of Life (QoL) - Main differentiator",
+    "Attack rate - Traditional metric",
+    "Go-out rate - Behavioral metric",
+    "Mask-wearing rate - Protective behavior"
+  ],
+  "research_value": "When traditional metrics (infection rate) are similar, LLM-based ABM reveals QoL and behavioral differences that traditional ABM cannot capture",
+  "current_experiments": {
+    "fair_comparison": "Rule-based vs LLM with matched parameters",
+    "ablation_study": "Rule-based → LLM+memory → LLM+memory+reflection"
+  },
+  "professor_feedback": "Focus on showing QoL differences when infection rates are similar. The randomness and context-driven nature of LLM is the feature, not a bug."
+}

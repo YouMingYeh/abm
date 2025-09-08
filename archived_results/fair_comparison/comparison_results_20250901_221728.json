@@ -1,0 +1,59 @@
+{
+  "config": {
+    "num_runs": 3,
+    "num_days": 7,
+    "methods": [
+      "rule_based",
+      "optimized_rule"
+    ]
+  },
+  "results": {
+    "rule_based": [
+      {
+        "attack_rate": 25.0,
+        "avg_go_out_rate": 61.0,
+        "avg_mask_rate": 27.668650777456673,
+        "go_out_std": 13.662601021279464,
+        "qol_total": 2.149
+      },
+      {
+        "attack_rate": 28.999999999999996,
+        "avg_go_out_rate": 58.57142857142857,
+        "avg_mask_rate": 33.21457950880106,
+        "go_out_std": 18.081824602411697,
+        "qol_total": 1.8181428571428568
+      },
+      {
+        "attack_rate": 23.0,
+        "avg_go_out_rate": 63.285714285714285,
+        "avg_mask_rate": 29.12970726733764,
+        "go_out_std": 15.37003888212698,
+        "qol_total": 2.4178095238095234
+      }
+    ],
+    "optimized_rule": [
+      {
+        "attack_rate": 27.0,
+        "avg_go_out_rate": 40.714285714285715,
+        "avg_mask_rate": 59.392832863616526,
+        "go_out_std": 21.171634212740763,
+        "qol_total": -0.135952380952381
+      },
+      {
+        "attack_rate": 27.0,
+        "avg_go_out_rate": 38.142857142857146,
+        "avg_mask_rate": 61.41072203804273,
+        "go_out_std": 20.136439369366933,
+        "qol_total": -0.4305238095238095
+      },
+      {
+        "attack_rate": 26.0,
+        "avg_go_out_rate": 40.0,
+        "avg_mask_rate": 58.38528844191978,
+        "go_out_std": 15.705625319186328,
+        "qol_total": 0.1062380952380952
+      }
+    ]
+  },
+  "timestamp": "20250901_221728"
+}

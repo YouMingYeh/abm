@@ -14,6 +14,7 @@ import threading
 import time
 
 from models.memory import MemoryItem
+from llm.qol_self_assessment import QoLSelfAssessment
 
 
 class CostTracker:
@@ -79,7 +80,7 @@ class SampledDecisionMaker:
     ALL agents use LLM - no sampling, no rule-based fallback.
     """
     
-    def __init__(self, api_key: str, sample_size: int = 100, budget_limit: float = 1000.0):
+    def __init__(self, api_key: str, sample_size: int = 100, budget_limit: float = 1000.0, enable_reflection: bool = True):
         """
         Initialize the decision maker.
         
@@ -87,6 +88,7 @@ class SampledDecisionMaker:
             api_key: Google API key
             sample_size: Number of agents to sample for LLM
             budget_limit: Maximum budget for API calls
+            enable_reflection: Enable reflective thinking (for ablation study)
         """
         self.api_key = api_key
         self.sample_size = sample_size
@@ -94,13 +96,18 @@ class SampledDecisionMaker:
         self.current_day = 0
         self.daily_sampled_agents = {}  # day -> set of agent_ids
         self.agent_last_decisions = {}  # agent_id -> last decision
+        self.enable_reflection = enable_reflection  # Flag for ablation study
         
         # Configure Google AI
         self.api_key_stored = api_key  # Store for thread-local clients
         self.model_name = 'gemini-2.5-flash-lite'  # Always use the newest flash model
         self._thread_local = threading.local()
         
-        print(f"🔬 Sampling Mode: {sample_size} agents use LLM per day")
+        # Initialize QoL assessor (will use same LLM client)
+        self.qol_assessor = None  # Lazy initialization
+        
+        reflection_status = "WITH reflection" if enable_reflection else "NO reflection"
+        print(f"🔬 Sampling Mode: {sample_size} agents use LLM per day ({reflection_status})")
         print(f"💰 Budget limit: ${budget_limit:.2f}")
     
     def make_decision(self, agent_id: int, recent_memories: List[MemoryItem], 
@@ -302,6 +309,11 @@ Respond with JSON only: {{"go_out": true/false, "wear_mask": true/false}}"""
         if not agents_data:
             return []
         
+        # Check if reflection is enabled (for ablation study)
+        if not self.enable_reflection:
+            # No reflection when disabled
+            return [""] * len(agents_data)
+        
         sampled_ids = self.daily_sampled_agents.get(self.current_day, set())
         
         # Prepare result list
@@ -439,6 +451,35 @@ Write ONE sentence explaining why you made this choice."""
     def print_cost_summary(self):
         """Print cost summary"""
         self.cost_tracker.print_summary()
+    
+    def assess_agent_qol(self, agent_id: int, memories: List[MemoryItem], 
+                        current_day: int) -> Dict[str, float]:
+        """
+        Assess Quality of Life for an LLM agent through self-assessment.
+        Only works for agents that have been using LLM decisions.
+        """
+        # Initialize QoL assessor if needed
+        if self.qol_assessor is None:
+            client = self._get_client()
+            self.qol_assessor = QoLSelfAssessment(client)
+        
+        # Only assess if agent has been using LLM
+        if agent_id in self.daily_sampled_agents.get(current_day, set()):
+            qol_scores = self.qol_assessor.assess_quality_of_life(
+                agent_id, memories, current_day
+            )
+            self.cost_tracker.track_call("reflection", tokens_used=200)
+            return qol_scores
+        else:
+            # Non-LLM agents don't get QoL assessment
+            return {
+                'economic': None,
+                'psychological': None,
+                'social': None,
+                'health': None,
+                'overall': None,
+                'explanation': "Rule-based agent - no self-assessment available"
+            }
     
     def generate_news_understandings_batch(self, agents_data: List[Dict]) -> List[str]:
         """Generate news understandings for multiple agents"""

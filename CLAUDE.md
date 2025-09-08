@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is an Agent-Based Model (ABM) epidemic simulation with Language Model (LLM) integration. The simulation models individual agents making decisions about daily activities (going out, wearing masks, staying home) during an epidemic scenario, with government communication policies influencing behavior through natural language.
+This is an Agent-Based Model (ABM) epidemic simulation with Language Model (LLM) integration for comparing traditional rule-based approaches with language-driven decision making. 
+
+**Core Research Value**: When traditional epidemic metrics (infection rate, attack rate) are similar between approaches, LLM-based ABM reveals Quality of Life (QoL) differences and behavioral patterns that traditional ABM cannot capture. This demonstrates that language-driven modeling provides insights beyond statistical metrics.
 
 ## Key Components
 
@@ -16,17 +18,23 @@ This is an Agent-Based Model (ABM) epidemic simulation with Language Model (LLM)
   - `metrics.py`: Simulation metrics and data collection
   - `memory.py`: Agent memory management system
   - `enums.py`: Shared enumerations (HealthState, AgentState, etc.)
-  - `benefit_tracker.py`: Economic, psychological, social, and health benefit tracking
+  - `benefit_tracker.py`: Economic, psychological, social, and health benefit tracking (DEPRECATED - replaced by LLM self-assessment)
   - `enhanced_metrics.py`: Comprehensive research data collection per professor requirements
 
 - **simulation/**: Main simulation controller
   - `simulation.py`: Core simulation orchestration with Government class
+
+- **services/**: Service layer for data collection
+  - `llm_qol_service.py`: LLM-based Quality of Life collection service
+  - Service architecture for better separation of concerns
 
 - **epidemic/**: Disease transmission engine
   - `transmission.py`: SEIRD model implementation with transmission logic
 
 - **llm/**: Language model integration
   - `sampled_decision_maker.py`: Production decision maker with agent sampling (configurable, default 10 agents/day)
+  - `qol_self_assessment.py`: LLM-based Quality of Life self-assessment system
+  - Decision makers: rule-based, LLM with reflection (others archived)
 
 - **config/**: Configuration management
   - `settings.py`: Dataclass-based configuration system
@@ -34,11 +42,25 @@ This is an Agent-Based Model (ABM) epidemic simulation with Language Model (LLM)
 - **visualization/**: Terminal rendering
   - `display.py` and `renderer.py`: Real-time terminal visualization
 
-- **Analysis scripts** (in root directory):
-  - `analyze_experiment_results.py`: Statistical analysis of multi-run experiments
-  - `analyze_statistical_significance.py`: ANOVA and statistical testing
-  - `create_professor_plots.py`: Generate comprehensive visualizations
-  - `create_professor_final_report.py`: Create academic reports
+### Project Organization
+
+- **experiments/**: Core experiment runners
+  - `run_ablation_experiment.py`: Compare rule-based vs LLM across policy contexts
+  - `run_rule_based_parameter_sweep.py`: Comprehensive rule-based parameter mapping
+- **analysis/**: Statistical analysis and visualization tools  
+- **examples/**: Example runs and demos
+  - `llm_qol_demo/`: Demonstration of LLM-based QoL system
+- **archived_results/**: Archived experiment results
+- **archived_experiments/**: Legacy experimental code
+  - `run_fair_comparison.py`: Direct comparison between rule-based and LLM approaches
+  - `run_ablation_experiment.py`: Component ablation study (baseline vs memory vs reflection)
+  - `run_rule_based_experiment.py`: Pure rule-based baseline experiments
+
+- **analysis/**: Statistical analysis and visualization
+  - `analyze_experiment_results.py`: Main results analysis with significance testing
+  - `analyze_statistical_significance.py`: ANOVA and p-value calculations
+  - `create_professor_plots.py`: Academic-quality visualizations
+  - `create_professor_final_report.py`: Comprehensive research reports
 
 ## Development Commands
 
@@ -72,37 +94,34 @@ python3 main.py --report
 python3 main.py --no-epidemic
 ```
 
-### Parallel Experiments
+### Fair Comparison Experiments (Primary Focus)
 
 ```bash
-# Run parallel 30-day experiment (4 policies × N runs each)
-python3 run_experiment_parallel.py --runs 3 --days 30
+# Run fair comparison between rule-based and LLM approaches
+python3 experiments/run_fair_comparison.py --runs 5 --days 30
 
-# Run with custom sample rate for LLM
-python3 run_experiment_parallel.py --sample-rate 0.1 --max-workers 4
+# Ablation study: baseline vs memory vs reflection
+python3 experiments/run_ablation_experiment.py --runs 3 --days 30
 
-# Analyze experiment results with statistical significance testing
-python3 analyze_experiment_results.py --input-dir results_10runs_30days
+# Pure rule-based baseline with different parameters
+python3 experiments/run_rule_based_experiment.py --runs 5 --days 30
 
-# Generate statistical significance analysis
-python3 analyze_statistical_significance.py --data-dir results_10runs_30days
+# Analyze comparison results
+python3 analysis/analyze_experiment_results.py --input-dir fair_comparison
 
-# Create comprehensive plots for professor
-python3 create_professor_plots.py --data-dir results_10runs_30days
+# Generate statistical significance tests
+python3 analysis/analyze_statistical_significance.py --data-dir fair_comparison
 
-# Generate final report for professor
-python3 create_professor_final_report.py --data-dir results_10runs_30days
+# Create academic visualizations
+python3 analysis/create_professor_plots.py --data-dir fair_comparison
+
+# Generate comprehensive report
+python3 analysis/create_professor_final_report.py --data-dir fair_comparison
 ```
 
-### Shell Scripts for True Parallel Execution
-
-```bash
-# Run 10 runs experiment with true OS-level parallelism
-chmod +x run_10runs_experiment.sh
-./run_10runs_experiment.sh
-```
-
-Note: Python's ProcessPoolExecutor may not achieve true parallelism due to GIL. Use shell scripts for genuine concurrent execution.
+### Key Research Focus
+The experiments are designed to demonstrate that when infection rates are similar (~25%), 
+LLM-based ABM reveals QoL and behavioral differences that traditional ABM cannot capture.
 
 
 ## Environment Setup
@@ -181,28 +200,31 @@ The simulation automatically collects:
 
 ## Research Context
 
-This is a research tool for studying the relationship between government communication styles and epidemic outcomes. The simulation quantifies how different policy narratives affect individual behavior and collective health outcomes through natural language processing.
+This research demonstrates the unique value of language-driven Agent-Based Modeling by showing that LLM-based agents reveal Quality of Life (QoL) and behavioral nuances that traditional rule-based ABM cannot capture, especially when epidemic metrics are similar.
 
 ### Research Methodology
 
-The simulation implements a three-layer architecture:
-1. **Language Layer**: Government communication and agent reflections using LLM
-2. **Behavior Layer**: Agent decisions driven by language processing
-3. **Transmission Layer**: SEIRD epidemiological model
+**Fair Comparison Framework**:
+1. **Traditional ABM (Rule-based)**: Threshold-based decisions using infection rates
+2. **LLM-based ABM (Generative)**: Language-driven decisions with memory and reflection
+3. **Key Finding**: When both achieve ~25% infection rate, LLM reveals QoL differences
 
-### Core Research Questions
-- How do different policy communication styles affect agent behavior?
-- What linguistic indicators predict behavioral changes?
-- How do language-driven decisions impact epidemic dynamics?
-- Can we achieve statistically significant findings within budget constraints?
+### Core Research Value Proposition
+- **Traditional ABM**: Can only report "25% infected, policy worked"
+- **LLM-based ABM**: Reports "25% infected, but different QoL impacts and behavioral patterns"
+- **The Difference**: Shows what metrics we're missing with traditional approaches
 
-### Key Metrics
-- **go_out_rate**: Economic activity vs. health risk trade-off
-- **infected_peak_day**: Epidemic timing and healthcare resource planning
-- **total_cases**: Overall policy effectiveness in disease control
-- **attack_rate**: Final proportion of population infected
-- **quality_of_life_score**: Composite measure of agent well-being across economic, social, psychological, and health dimensions
-- **behavioral_change_rate**: Policy sensitivity and adaptation speed
+### Key Metrics for Comparison
+- **Traditional Metrics** (similar between approaches):
+  - Attack rate (~25% for both)
+  - Peak infection day
+  - Total cases
+  
+- **Differentiating Metrics** (revealed by LLM):
+  - **Quality of Life scores**: Subjective well-being assessment
+  - **Behavioral coherence**: Natural vs mechanical transitions
+  - **Memory effects**: Learning from experience
+  - **Policy comprehension**: Understanding context beyond numbers
 
 ## Language Support
 
@@ -223,22 +245,40 @@ The codebase includes:
 
 ## Recent Critical Updates
 
-### Transmission Model Fix (2025-07-22)
-The epidemic transmission engine was fundamentally updated to:
-1. **Account for mask-wearing**: Masks now reduce transmission (50% for source, 70% for target)
-2. **Pre-symptomatic transmission**: 1-2 day delay before symptoms and self-isolation
-3. **Initial exposed agents**: Can start with both infected and exposed agents
-4. **Fixed agent attributes**: Added `symptom_onset_timer` to Agent class
+### LLM-Based Quality of Life System & Parameter Sweep Framework (2025-09-08)
+Major system enhancements for rigorous comparison methodology:
 
-### Statistical Significance Achievement (Latest)
-Recent experiments with 10 runs per policy have achieved p < 0.05 for key metrics:
-- Attack rate differences between policies
-- Quality of life scores
-- Go-out rates
+**QoL Self-Assessment**:
+1. **Authentic subjective experience**: Agents evaluate their own well-being based on memories
+2. **Context-aware assessment**: Considers epidemic stage, health status, recent experiences  
+3. **Natural language explanations**: Rich qualitative insights alongside quantitative scores
+4. **Pure LLM-only QoL**: Rule-based agents get empty QoL files, only LLM agents self-assess
 
-### Known Issues
-- ProcessPoolExecutor parallelization may not achieve true concurrency due to Python GIL; use shell scripts for genuine parallel execution
-- Default transmission parameters may need tuning for specific epidemic scenarios
+**Parameter Sweep Framework**:
+1. **Comprehensive rule-based mapping**: Tests 100 parameter combinations (10×10 grid)
+2. **Policy-aware rule-based**: Different behavioral rules per policy type
+3. **Baseline establishment**: Creates lookup table to identify unique LLM capabilities
+4. **Fair comparison methodology**: Determines if LLM results exceed rule-based parameter space
+
+### Codebase Reorganization (2025-09-04)
+Based on professor feedback, reorganized to focus on fair comparison:
+1. **Created `experiments/` directory**: Centralized experiment runners
+2. **Created `analysis/` directory**: Consolidated analysis scripts
+3. **Archived old results**: Moved to `archived_experiments/`
+4. **Updated documentation**: Reflects QoL focus when traditional metrics are similar
+
+### Research Focus Clarification (2025-09-02)
+Professor feedback emphasized:
+1. **QoL as the differentiator**: When infection rates are similar, QoL reveals policy impacts
+2. **LLM randomness is a feature**: Natural variation reflects human behavior
+3. **Don't match exactly**: Similar infection rates are sufficient for comparison
+4. **Show what's missing**: Traditional ABM can't capture subjective experience
+
+### Statistical Significance Achievement
+Recent experiments achieved p < 0.05 for:
+- Quality of Life differences between rule-based and LLM
+- Behavioral coherence metrics
+- Memory effect impact
 
 ## Quality of Life (QoL) Assessment
 

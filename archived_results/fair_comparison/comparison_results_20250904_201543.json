@@ -1,0 +1,45 @@
+{
+  "config": {
+    "num_runs": 2,
+    "num_days": 1,
+    "methods": [
+      "rule_based",
+      "optimized_rule"
+    ]
+  },
+  "results": {
+    "rule_based": [
+      {
+        "attack_rate": 3.0,
+        "avg_go_out_rate": 72.0,
+        "avg_mask_rate": 19.444444444444446,
+        "go_out_std": NaN,
+        "qol_total": 3.5673333333333335
+      },
+      {
+        "attack_rate": 3.0,
+        "avg_go_out_rate": 75.0,
+        "avg_mask_rate": 22.666666666666664,
+        "go_out_std": NaN,
+        "qol_total": 3.8003333333333327
+      }
+    ],
+    "optimized_rule": [
+      {
+        "attack_rate": 3.0,
+        "avg_go_out_rate": 70.0,
+        "avg_mask_rate": 34.285714285714285,
+        "go_out_std": NaN,
+        "qol_total": 3.404
+      },
+      {
+        "attack_rate": 3.0,
+        "avg_go_out_rate": 70.0,
+        "avg_mask_rate": 34.285714285714285,
+        "go_out_std": NaN,
+        "qol_total": 3.4539999999999997
+      }
+    ]
+  },
+  "timestamp": "20250904_201543"
+}

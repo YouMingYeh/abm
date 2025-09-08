@@ -1,0 +1,87 @@
+{
+  "config": {
+    "num_runs": 5,
+    "num_days": 7,
+    "methods": [
+      "rule_based",
+      "optimized_rule"
+    ]
+  },
+  "results": {
+    "rule_based": [
+      {
+        "attack_rate": 25.0,
+        "avg_go_out_rate": 61.0,
+        "avg_mask_rate": 27.668650777456673,
+        "go_out_std": 13.662601021279464,
+        "qol_total": 2.149
+      },
+      {
+        "attack_rate": 28.999999999999996,
+        "avg_go_out_rate": 58.57142857142857,
+        "avg_mask_rate": 33.21457950880106,
+        "go_out_std": 18.081824602411697,
+        "qol_total": 1.8181428571428568
+      },
+      {
+        "attack_rate": 23.0,
+        "avg_go_out_rate": 63.285714285714285,
+        "avg_mask_rate": 29.12970726733764,
+        "go_out_std": 15.37003888212698,
+        "qol_total": 2.4178095238095234
+      },
+      {
+        "attack_rate": 27.0,
+        "avg_go_out_rate": 58.285714285714285,
+        "avg_mask_rate": 26.81809857125425,
+        "go_out_std": 15.766148184367308,
+        "qol_total": 1.8623333333333336
+      },
+      {
+        "attack_rate": 25.0,
+        "avg_go_out_rate": 58.42857142857143,
+        "avg_mask_rate": 23.529104925552307,
+        "go_out_std": 19.873408891088133,
+        "qol_total": 1.8436666666666663
+      }
+    ],
+    "optimized_rule": [
+      {
+        "attack_rate": 28.000000000000004,
+        "avg_go_out_rate": 45.142857142857146,
+        "avg_mask_rate": 59.01103690904279,
+        "go_out_std": 21.79012445603567,
+        "qol_total": 0.3947619047619048
+      },
+      {
+        "attack_rate": 24.0,
+        "avg_go_out_rate": 42.857142857142854,
+        "avg_mask_rate": 63.9279146423724,
+        "go_out_std": 20.45669060420552,
+        "qol_total": 0.0012380952380953
+      },
+      {
+        "attack_rate": 25.0,
+        "avg_go_out_rate": 44.142857142857146,
+        "avg_mask_rate": 58.99801555213211,
+        "go_out_std": 16.004463663080283,
+        "qol_total": 0.5485714285714286
+      },
+      {
+        "attack_rate": 23.0,
+        "avg_go_out_rate": 49.714285714285715,
+        "avg_mask_rate": 53.762323713163376,
+        "go_out_std": 22.04324753535109,
+        "qol_total": 0.7837619047619045
+      },
+      {
+        "attack_rate": 25.0,
+        "avg_go_out_rate": 42.142857142857146,
+        "avg_mask_rate": 56.65674632657307,
+        "go_out_std": 18.98621053491693,
+        "qol_total": -0.1008095238095237
+      }
+    ]
+  },
+  "timestamp": "20250901_222343"
+}

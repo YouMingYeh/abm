@@ -1,0 +1,107 @@
+[
+  {
+    "day": 0,
+    "policy_style": "advisory",
+    "news_text": "We understand the critical need to work for your income, and we are here to support you in doing so safely. Please prioritize remote work whenever possible and maintain strict hygiene and social distancing measures if in-person work is unavoidable.",
+    "reflection_count": 10,
+    "sample_reflections": [
+      "Today, I chose to stay home and prioritize my health and the safety of my family, which meant forgoing work and the social connections that come with it. While I feel a sense of security knowing I'm minimizing risk, there's a quiet hum of anxiety about the economic implications of these",
+      "Today, the quiet hum of staying home was punctuated by the warmth of eight family interactions, a deliberate choice to prioritize health. While I miss the vibrancy of work and the ease of social connections outside my walls, this enforced stillness feels like a necessary sacrifice for a greater good. I feel a quiet sense",
+      "Today, my world was confined to these four walls, a deliberate act of prioritizing health over the bustling demands of work and the social connections that usually punctuate my day. While the quiet solitude offered a sense of safety, a pang of longing for the vibrant hum of the outside world and the tangible security",
+      "Today, the quiet hum of my home was a stark contrast to the usual buzz of my workplace and the lively chatter of my usual social gatherings. Five interactions, all within these four walls, a safe bubble against the unseen threat. It's a strange kind of peace, this enforced stillness, knowing",
+      "Today felt like a necessary trade-off, a quiet day at home sacrificing some outward engagement for the sake of collective well-being. While the isolation gnawed a little, the peace of mind knowing I'm contributing to safety outweighs the temporary discomfort."
+    ],
+    "avg_sentiment": 0.0,
+    "anxiety_word_count": 0
+  },
+  {
+    "day": 1,
+    "policy_style": "advisory",
+    "news_text": "We understand the need to maintain income during this evolving situation, and the city is committed to helping residents work safely. Please prioritize remote work options, practice rigorous hygiene, and maintain physical distancing when in-person work is unavoidable.",
+    "reflection_count": 10,
+    "sample_reflections": [
+      "Today, I chose to prioritize health and safety, which meant sacrificing some of the usual social and economic interactions. While I feel a sense of security in staying home, there's a lingering awareness of the economic pressures and the missed connections that weigh on my mind.",
+      "Today, I stayed home, a quiet echo of the world outside. The six interactions were brief, careful exchanges within my household, a bubble of shared breath and unspoken anxieties.\n\nThe choice to prioritize health feels like a necessary amputation, a severing of the threads that connect me to work, to",
+      "The silence of my home today was a heavy blanket, a constant reminder of the invisible threat outside. While I cherish these moments of enforced togetherness with my family, a knot of worry about the future, about lost income and the dwindling sense of normal social life, tightens in my chest. It feels",
+      "It's a strange kind of peace, this quiet day at home. I feel a pang of guilt for the work I'm not doing, the income I'm not earning, but the overwhelming thought is how precious this time with my family is, and how vital it is to keep us",
+      "Today, staying home felt like a necessary shield, a quiet sacrifice for the unseen threat lurking outside. The trade-off is stark: the hum of productivity and the warmth of casual social interaction are muted, replaced by the anxious quiet of safety. I feel a mix of relief and a gnawing sense"
+    ],
+    "avg_sentiment": 0.0,
+    "anxiety_word_count": 0
+  },
+  {
+    "day": 2,
+    "policy_style": "advisory",
+    "news_text": "We understand the importance of work during this ongoing situation, and for those who must continue working, please prioritize safety by practicing enhanced hygiene and maintaining physical distance where possible. Exploring remote work options or staggering shifts can further minimize exposure risks.",
+    "reflection_count": 10,
+    "sample_reflections": [
+      "It's a constant, gnawing worry, isn't it? The need to earn, to connect, to feel normal, warring with the very real fear of what's out there. Today, staying home felt like the only responsible choice, a necessary sacrifice for the well-being of",
+      "The gnawing cough I woke up with today forced me to stay home, a stark reminder of the delicate balance we're all walking. Each decision feels weighted now, a calculation of how much risk I'm willing to take to keep food on the table versus how much I need to protect myself",
+      "Today was a stark reminder of the constant negotiation between keeping my family safe and the gnawing anxieties of work and financial stability. I felt a profound sense of relief for the protection of staying home, yet a quiet hum of worry about the days ahead lingered.",
+      "The quiet hum of the refrigerator was the loudest sound for most of the day, a constant reminder of the safety we've prioritized. It's a strange dichotomy, this feeling of being both deeply connected to my family within these walls and utterly disconnected from the world outside.\n\nChoosing to stay home",
+      "Today, I consciously chose to prioritize health and safety by staying home, which meant forgoing any outside work or social interactions. While I value the security and connection these bring, the peace of mind knowing I'm protecting myself and my loved ones feels like a necessary and worthwhile trade-off for now"
+    ],
+    "avg_sentiment": 0.0,
+    "anxiety_word_count": 0
+  },
+  {
+    "day": 3,
+    "policy_style": "advisory",
+    "news_text": "We understand the need for income during this period. We encourage employers and employees to explore remote work options where feasible, and to implement strict hygiene and distancing protocols for essential in-person work.",
+    "reflection_count": 10,
+    "sample_reflections": [
+      "Today, the quiet hum of being home all day felt like a necessary shield, a small price to pay for the safety of my family. While the absence of work and the limited social contact were a stark reminder of what's been sacrificed, the peace of mind that comes from these cautious choices is",
+      "The gnawing anxiety about my health is a heavy blanket today, making the usual comfort of family interaction feel tinged with worry. I'm grateful to be home, but the thought of lost work and the resulting financial strain is a constant hum beneath the surface, a stark reminder of the impossible balancing",
+      "Today was a stark reminder of the tightrope we're all walking. Staying home to protect myself and my family, even while feeling unwell, meant sacrificing the income and social connection I crave. It's a constant, heavy negotiation between keeping the lights on and keeping the virus at bay, and",
+      "Today felt like a necessary retreat, a quiet acknowledgment that my family's well-being trumps any immediate economic pressures. While the hum of the outside world and the income it promises feels distant, the peace of mind knowing we're actively minimizing risk is a profound comfort.",
+      "Today, I stayed home, and while the quiet felt safe, a little voice whispered about the missed opportunities for income and casual connection that fuel the everyday. It's a strange balancing act, this modern tightrope walk between earning a living and simply breathing without fear."
+    ],
+    "avg_sentiment": 0.0,
+    "anxiety_word_count": 0
+  },
+  {
+    "day": 4,
+    "policy_style": "advisory",
+    "news_text": "We understand the necessity of work for your income during this epidemic. To help minimize transmission, we strongly encourage remote work arrangements whenever possible, and for essential on-site workers, please strictly adhere to all public health guidelines including mask-wearing and frequent hand sanitization.",
+    "reflection_count": 10,
+    "sample_reflections": [
+      "The quiet hum of the refrigerator and the distant laughter of my children were the soundtrack to a day spent safely within these walls. I feel a deep gratitude for the ability to prioritize health, yet a pang of worry for the economic realities that are so easily disrupted by this invisible threat. It's a",
+      "Today, staying home felt like a necessary sacrifice, trading fleeting moments of connection and the hum of economic activity for the quiet security of health. While the absence of external interaction left a small void, the peace of mind knowing I'm safeguarding myself and my family far outweighs the temporary inconvenience.",
+      "Today was a quiet day, filled with familiar faces within these four walls. While I miss the buzz of work and the casual chats with colleagues, the peace of mind knowing I'm prioritizing everyone's health outweighs the temporary financial unease. It's a constant balancing act, this epidemic,",
+      "Today, I stayed home, and while it felt like a necessary sacrifice for health, the quiet hum of isolation was a stark reminder of the economic ripple effects and the social connections I'm missing. It's a constant negotiation, prioritizing immediate safety over the long-term stability that work and interaction",
+      "Today, I felt a deep sense of gratitude for the safety and connection my family provided, even as a quiet hum of worry about the future lingered beneath the surface. It's a constant tightrope walk, balancing the immediate need for income and normalcy with the vital imperative of protecting ourselves and others."
+    ],
+    "avg_sentiment": 0.0,
+    "anxiety_word_count": 0
+  },
+  {
+    "day": 5,
+    "policy_style": "advisory",
+    "news_text": "We understand the need to earn a living and are advising all employers to explore remote work options or implement enhanced safety protocols for essential on-site staff, such as staggered shifts and frequent disinfection. Please prioritize your health and your community's well-being by following these precautions while you work.",
+    "reflection_count": 10,
+    "sample_reflections": [
+      "Today, I chose the quiet safety of my home, a deliberate trade-off for the buzzing demands of work and the comfort of seeing my family in person. While the isolation pricks at my desire for connection and the looming economic worries are a constant hum, the peace of mind knowing I'm",
+      "Today, the quiet hum of the house was a constant reminder of the trade-off I'm making. While I yearn for the buzz of colleagues and the rhythm of a normal workday, the safety of my loved ones feels like a more precious currency right now. I feel a mix of relief and",
+      "Today felt like a necessary confinement, a quiet sacrifice for the greater good. While the solitude gnawed at me, the thought of protecting my loved ones and the community offered a strange sense of peace.",
+      "Today, staying home felt like a necessary sacrifice, a quiet trade-off of the bustling world for the fragile safety of my family. While the isolation gnaws a little at my social needs and the hum of work is a distant echo, the peace of knowing we're all breathing the same,",
+      "Today, cocooned within these four walls, I felt a strange mix of peace and an almost aching for the hum of the outside world. The security of staying home, of shielding my loved ones and myself, felt like a vital, necessary choice, even as the hum of potential earnings and the warmth"
+    ],
+    "avg_sentiment": 0.0,
+    "anxiety_word_count": 0
+  },
+  {
+    "day": 6,
+    "policy_style": "advisory",
+    "news_text": "City residents, we understand the need to earn income is critical. For those who must work outside the home, please prioritize strict mask-wearing, frequent handwashing, and maintaining physical distance to minimize transmission risks.",
+    "reflection_count": 10,
+    "sample_reflections": [
+      "Today was a stark reminder of the balancing act we're all performing. While I missed the energy of interacting with colleagues and the usual rhythm of my workday, the peace of mind knowing I'm contributing to keeping my family safe is a profound relief. It's a difficult trade-off,",
+      "Today, I stayed home, prioritizing my health and safety amidst this epidemic. It's a stark reminder of the delicate balance we all must strike, weighing the immediate needs of our livelihoods and social connections against the paramount importance of safeguarding our well-being. While the isolation is challenging, the peace of",
+      "The quiet hum of the house today, while a balm for my anxieties about the virus, also amplified the pang of missed income and the quiet ache of social distance. I feel a deep gratitude for the safety my isolation provides, yet a persistent whisper of worry about the economic ripple effects for myself and others",
+      "The silence of my home today, while a necessary shield, also amplifies the hum of financial worry. I chose health, but the cost feels heavy, a stark reminder of the precarious balance we're all walking.",
+      "The quiet of being home, even with a lingering cough, feels like a necessary shield right now. It's a strange paradox, prioritizing my health when the world outside is still demanding so much of our economic energy. I'm grateful for the safety, but a part of me aches for the"
+    ],
+    "avg_sentiment": 0.0,
+    "anxiety_word_count": 0
+  }
+]

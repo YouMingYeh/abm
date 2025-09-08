@@ -329,26 +329,15 @@ class Agent:
         return f"{observation}. {outcome}"
 
     def _record_daily_benefits(self, went_out: bool, wore_mask: bool, current_day: int):
-        """Calculate and record daily benefits for quality of life tracking"""
-        # Update days since last out
+        """Record daily benefits - DISABLED for pure LLM self-assessment"""
+        # Update days since last out (still needed for other logic)
         if went_out:
             self.days_since_last_out = 0
         else:
             self.days_since_last_out += 1
         
-        # Calculate benefits based on actions and current state
-        benefits = self.benefit_tracker.calculate_daily_benefits(
-            went_out=went_out,
-            wore_mask=wore_mask,
-            is_infected=(self.health_state == HealthState.INFECTED),
-            current_day=current_day,
-            days_since_last_out=self.days_since_last_out
-        )
-        
-        # Record the benefits
-        self.benefit_tracker.record_day(benefits)
-        
-        # No hard-coded quality of life summaries
+        # SKIP rule-based benefit calculation completely
+        # QoL will come from LLM self-assessment only
     
     def _update_daily_memory(self, memory_type: str, content: str, day: int, hour: int):
         """Update or create a memory for today (only one per type per day)"""

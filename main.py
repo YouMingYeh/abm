@@ -194,6 +194,11 @@ Research Features:
     parser.add_argument('--sample-rate', type=float, default=0.1,
                        help='Fraction of agents to use LLM (0.0-1.0, default: 0.1)')
     
+    # Ablation study support
+    parser.add_argument('--ablation-mode', choices=['rule_based', 'llm_with_reflection'],
+                       default=None,
+                       help='Run specific ablation condition (for ablation study)')
+    
     args = parser.parse_args()
     
     # Create output directory if it doesn't exist
@@ -234,29 +239,50 @@ Research Features:
     
     # Create and run simulation
     try:
-        # Initialize LLM Decision Maker (optional)
+        # Initialize Decision Maker based on ablation mode or default
         llm_decision_maker = None
-        api_key = os.getenv('GOOGLE_API_KEY', 'YOUR_API_KEY_HERE')  # Replace with your actual API key
         
-        # DEBUG: Check API key status
-        print(f"🔍 API Key Debug: Found key = {bool(api_key and api_key != 'YOUR_API_KEY_HERE')}")
-        if api_key and api_key != 'YOUR_API_KEY_HERE':
-            print(f"🔍 API Key: {api_key[:10]}...{api_key[-4:]}")
+        if args.ablation_mode:
+            # Ablation study mode - use specific decision maker
+            print(f"🧪 Ablation Mode: {args.ablation_mode}")
+            
+            if args.ablation_mode == 'rule_based':
+                from llm.rule_based_decision_maker import RuleBasedDecisionMaker
+                llm_decision_maker = RuleBasedDecisionMaker(policy_style=government_config.policy_style)
+                print(f"🤖 Decision Making: Rule-based with {government_config.policy_style} rules")
+                    
+            elif args.ablation_mode == 'llm_with_reflection':
+                api_key = os.getenv('GOOGLE_API_KEY', 'YOUR_API_KEY_HERE')
+                if api_key and api_key != 'YOUR_API_KEY_HERE':
+                    sample_size = int(args.agents * args.sample_rate)
+                    llm_decision_maker = SampledDecisionMaker(api_key=api_key, sample_size=sample_size, enable_reflection=True)
+                    print(f"🤖 Decision Making: LLM with reflection ({sample_size}/{args.agents} agents)")
+                else:
+                    print("❌ LLM conditions require GOOGLE_API_KEY")
+                    return 1
         else:
-            print(f"🔍 API Key: {api_key}")
-        
-        if api_key and api_key != 'YOUR_API_KEY_HERE':
-            try:
-                # Use SampledDecisionMaker with configurable sample rate
-                sample_size = int(args.agents * args.sample_rate)
-                llm_decision_maker = SampledDecisionMaker(api_key=api_key, sample_size=sample_size)
-                print(f"🤖 LLM Decision Making: ✅ Enabled ({sample_size}/{args.agents} agents, {args.sample_rate:.0%} sample rate)")
-            except Exception as e:
-                print(f"⚠️  LLM Decision Making: ❌ Failed to initialize ({e})")
-                print("   Falling back to simple rule-based decisions")
-        else:
-            print("🤖 LLM Decision Making: ❌ Disabled (no API key)")
-            print("   Set GOOGLE_API_KEY environment variable to enable LLM decisions")
+            # Default mode - original behavior
+            api_key = os.getenv('GOOGLE_API_KEY', 'YOUR_API_KEY_HERE')  # Replace with your actual API key
+            
+            # DEBUG: Check API key status
+            print(f"🔍 API Key Debug: Found key = {bool(api_key and api_key != 'YOUR_API_KEY_HERE')}")
+            if api_key and api_key != 'YOUR_API_KEY_HERE':
+                print(f"🔍 API Key: {api_key[:10]}...{api_key[-4:]}")
+            else:
+                print(f"🔍 API Key: {api_key}")
+            
+            if api_key and api_key != 'YOUR_API_KEY_HERE':
+                try:
+                    # Use SampledDecisionMaker with configurable sample rate
+                    sample_size = int(args.agents * args.sample_rate)
+                    llm_decision_maker = SampledDecisionMaker(api_key=api_key, sample_size=sample_size)
+                    print(f"🤖 LLM Decision Making: ✅ Enabled ({sample_size}/{args.agents} agents, {args.sample_rate:.0%} sample rate)")
+                except Exception as e:
+                    print(f"⚠️  LLM Decision Making: ❌ Failed to initialize ({e})")
+                    print("   Falling back to simple rule-based decisions")
+            else:
+                print("🤖 LLM Decision Making: ❌ Disabled (no API key)")
+                print("   Set GOOGLE_API_KEY environment variable to enable LLM decisions")
         
         simulation = ABMSimulation(sim_config, epidemic_config, viz_config, llm_decision_maker, government_config, args.output_dir)
         

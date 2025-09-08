@@ -15,12 +15,12 @@ from models.government import Government
 from models.position import Position
 from models.metrics import SimulationMetrics, Interaction
 from models.enums import AgentState, TimeOfDay, HealthState
-from models.benefit_tracker import PopulationBenefitTracker
+from services.llm_qol_service import LLMQoLService
 from models.enhanced_metrics import EnhancedMetricsTracker
 from epidemic.transmission import TransmissionEngine
 from visualization.renderer import ColorfulTerminalRenderer
 from services.decision_service import DecisionService
-from services.benefit_service import BenefitService
+# from services.benefit_service import BenefitService  # DISABLED - using LLM QoL only
 from services.interaction_service import InteractionService
 
 # Set up logging
@@ -51,7 +51,7 @@ class ABMSimulation:
         self.agents: List[Agent] = []
         self.home_positions: List[Position] = []
         self.metrics = SimulationMetrics()
-        self.population_benefits = PopulationBenefitTracker()  # Quality of life tracking
+        self.llm_qol_service = None  # Will be initialized with LLM decision maker
         self.enhanced_metrics = EnhancedMetricsTracker(self.output_dir)  # Professor's comprehensive tracking
         self.renderer = ColorfulTerminalRenderer(self.sim_config.grid_size)
         self.government = Government(self.metrics, self.llm_decision_maker, self.government_config)
@@ -74,7 +74,9 @@ class ABMSimulation:
         
         # Service layer (initialized after transmission engine)
         self.decision_service = DecisionService(self.llm_decision_maker)
-        self.benefit_service = BenefitService(self.population_benefits)
+        # Initialize LLM QoL service if LLM decision maker is available
+        if self.llm_decision_maker:
+            self.llm_qol_service = LLMQoLService(self.llm_decision_maker)
         self.interaction_service = InteractionService(self.metrics, self.transmission_engine)
         
         # Time tracking
@@ -159,6 +161,11 @@ class ABMSimulation:
         # Generate epidemic context
         epidemic_context = self._get_epidemic_context(living_agents)
         
+        # Update rule-based decision maker with epidemic context if applicable
+        if self.llm_decision_maker and hasattr(self.llm_decision_maker, 'update_epidemic_context'):
+            infection_rate = epidemic_context.get('infection_percentage', 0) / 100.0
+            self.llm_decision_maker.update_epidemic_context(infection_rate, self.current_day)
+        
         # Wake up all agents
         for agent in living_agents:
             agent.wake_up(self.daily_news, self.current_day, 7, epidemic_context, 
@@ -167,10 +174,12 @@ class ABMSimulation:
         # Process daily plans using decision service
         self.decision_service.process_daily_plans(living_agents, self.current_day)
         
-        # Track behaviors and sync benefits using benefit service
+        # Track daily behavior patterns
         self.track_daily_behaviors(self.current_day)
-        self.benefit_service.sync_agent_trackers(living_agents)
-        self.benefit_service.record_population_day(self.current_day)
+        
+        # Collect LLM-based QoL assessments (only for LLM agents)
+        if self.llm_qol_service:
+            self.llm_qol_service.collect_daily_qol(living_agents, self.current_day)
 
     def _process_hourly_actions(self, hour_of_day: int) -> None:
         """Process hourly actions for all living agents."""
@@ -311,56 +320,35 @@ class ABMSimulation:
         print(f"Agent memories saved to {memory_dir}")
 
     def save_quality_of_life_data(self) -> None:
-        """Save quality of life and benefit data to CSV and JSON files."""
+        """Save LLM-based Quality of Life data (self-assessed)."""
         results_dir = self.output_dir
         os.makedirs(results_dir, exist_ok=True)
         
-        # Export population benefit data
-        benefit_data = self.population_benefits.export_population_data()
-        
-        # Save daily population metrics
-        if benefit_data.get('daily_population_metrics'):
-            pop_df = pd.DataFrame(benefit_data['daily_population_metrics'])
-            pop_path = os.path.join(results_dir, "quality_of_life_population.csv")
-            pop_df.to_csv(pop_path, index=False)
-            print(f"📊 Population quality of life metrics saved to {pop_path}")
-        
-        # Save individual agent benefit data
-        individual_data = []
-        for agent_id, agent_data in benefit_data.get('individual_agents', {}).items():
-            for daily_benefit in agent_data.get('daily_benefits', []):
-                row = {
-                    'agent_id': agent_id,
-                    'day': daily_benefit['day'],
-                    'economic': daily_benefit['economic'],
-                    'psychological': daily_benefit['psychological'],
-                    'social': daily_benefit['social'],
-                    'health': daily_benefit['health'],
-                    'total_score': daily_benefit['economic'] + daily_benefit['psychological'] + 
-                                  daily_benefit['social'] + daily_benefit['health']
-                }
-                individual_data.append(row)
-        
-        if individual_data:
-            individual_df = pd.DataFrame(individual_data)
-            individual_path = os.path.join(results_dir, "quality_of_life_individual.csv")
-            individual_df.to_csv(individual_path, index=False)
-            print(f"📊 Individual agent quality of life data saved to {individual_path}")
-        
-        # Save summary statistics
-        summary = benefit_data.get('summary', {})
-        if summary:
-            summary_df = pd.DataFrame([summary])
+        # Save LLM QoL assessments if available
+        if self.llm_qol_service:
+            self.llm_qol_service.save_qol_data(results_dir)
+            
+            # Print cost summary for QoL assessments
+            cost_impact = self.llm_qol_service.get_cost_impact()
+            if cost_impact['qol_calls'] > 0:
+                print(f"💰 QoL Assessment Cost: {cost_impact['qol_calls']} calls, "
+                      f"~${cost_impact['estimated_cost']:.4f}")
+        else:
+            # No LLM QoL service - create empty files for consistency
+            print("📊 No LLM QoL service - creating empty QoL files")
+            empty_summary = {
+                'recent_economic_avg': 0.0,
+                'recent_psychological_avg': 0.0,
+                'recent_social_avg': 0.0, 
+                'recent_health_avg': 0.0,
+                'recent_total_avg': 0.0,
+                'total_days_tracked': 0,
+                'agent_type': 'rule_based'
+            }
+            summary_df = pd.DataFrame([empty_summary])
             summary_path = os.path.join(results_dir, "quality_of_life_summary.csv")
             summary_df.to_csv(summary_path, index=False)
-            print(f"📊 Quality of life summary saved to {summary_path}")
-        
-        # Save complete benefit data as JSON for detailed analysis
-        import json
-        json_path = os.path.join(results_dir, "complete_benefit_data.json")
-        with open(json_path, 'w') as f:
-            json.dump(benefit_data, f, indent=2)
-        print(f"📊 Complete benefit data saved to {json_path}")
+            print(f"📊 Empty QoL summary saved for rule-based agents")
         
         # Export professor's comprehensive three-layer data
         self.enhanced_metrics.export_all_data()
