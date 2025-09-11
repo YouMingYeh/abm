@@ -60,8 +60,8 @@ class Government:
         if not epidemic_metrics:
             return self._get_no_epidemic_message()
 
-        # Use LLM if available
-        if self.llm_decision_maker:
+        # Use LLM if available and has required methods
+        if self.llm_decision_maker and hasattr(self.llm_decision_maker, '_get_client') and hasattr(self.llm_decision_maker, 'model_name'):
             try:
                 prompt = self._construct_news_prompt(
                     day=self.metrics.current_day,

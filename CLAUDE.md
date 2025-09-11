@@ -160,7 +160,13 @@ The system uses Google Gemini API for:
 - Government policy communication generation
 - Natural language memory processing
 
-**IMPORTANT**: By default, main.py uses `SampledDecisionMaker` which samples a configurable percentage of agents per day for LLM decisions to reduce costs. Default is 10% (10 agents out of 100).
+**HYBRID APPROACH**: The `SampledDecisionMaker` implements a realistic hybrid model:
+- **Sampled agents (default 10/day)**: Use LLM for rich, context-aware decisions with memory and reflection
+- **Non-sampled agents (remaining 90)**: Use rule-based decisions that respond to epidemic conditions
+- This creates a realistic mix where some agents think deeply (LLM) while others follow simpler behavioral rules
+- Both types respond to the same policy messages but process them differently:
+  - LLM agents: Understand tone and emotional content
+  - Rule-based agents: Apply probability modifiers based on policy type
 
 ## Key Development Patterns
 

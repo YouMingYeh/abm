@@ -154,7 +154,7 @@ class LLMQoLService:
     
     def get_cost_impact(self) -> Dict:
         """Get cost impact of QoL assessments"""
-        if not self.llm_decision_maker or not hasattr(self.llm_decision_maker, 'cost_tracker'):
+        if not self.llm_decision_maker or not hasattr(self.llm_decision_maker, 'cost_tracker') or not self.llm_decision_maker.cost_tracker:
             return {'qol_calls': 0, 'estimated_cost': 0.0}
         
         cost_summary = self.llm_decision_maker.cost_tracker.get_summary()

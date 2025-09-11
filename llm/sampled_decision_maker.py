@@ -1,6 +1,7 @@
 """
-Pure LLM Decision Maker (renamed from Sampled Decision Maker for compatibility).
-For research purposes: ALL agents use LLM, no sampling, no rule-based fallback.
+Hybrid LLM + Rule-based Decision Maker.
+Uses LLM for sampled agents and rule-based fallback for others.
+This creates a realistic mix of thoughtful and reactive behaviors.
 """
 
 from typing import Dict, List, Optional, Set
@@ -15,6 +16,7 @@ import time
 
 from models.memory import MemoryItem
 from llm.qol_self_assessment import QoLSelfAssessment
+from llm.rule_based_decision_maker import RuleBasedDecisionMaker
 
 
 class CostTracker:
@@ -76,19 +78,23 @@ class CostTracker:
 
 class SampledDecisionMaker:
     """
-    Pure LLM Decision maker for research.
-    ALL agents use LLM - no sampling, no rule-based fallback.
+    Hybrid decision maker: LLM for sampled agents, rule-based for others.
+    This creates a realistic mix where some agents think deeply (LLM) 
+    while others follow simpler behavioral rules.
     """
     
-    def __init__(self, api_key: str, sample_size: int = 100, budget_limit: float = 1000.0, enable_reflection: bool = True):
+    def __init__(self, api_key: str, sample_size: int = 10, budget_limit: float = 1000.0, 
+                 enable_reflection: bool = True, go_out_prob: float = 0.6, mask_prob: float = 0.3):
         """
-        Initialize the decision maker.
+        Initialize the hybrid decision maker.
         
         Args:
             api_key: Google API key
-            sample_size: Number of agents to sample for LLM
+            sample_size: Number of agents to sample for LLM (default 10)
             budget_limit: Maximum budget for API calls
             enable_reflection: Enable reflective thinking (for ablation study)
+            go_out_prob: Fixed probability for rule-based going out
+            mask_prob: Fixed probability for rule-based mask wearing
         """
         self.api_key = api_key
         self.sample_size = sample_size
@@ -106,6 +112,12 @@ class SampledDecisionMaker:
         # Initialize QoL assessor (will use same LLM client)
         self.qol_assessor = None  # Lazy initialization
         
+        # Initialize rule-based fallback for non-sampled agents
+        self.rule_based_fallback = RuleBasedDecisionMaker(
+            go_out_prob=go_out_prob,
+            mask_prob=mask_prob
+        )
+        
         reflection_status = "WITH reflection" if enable_reflection else "NO reflection"
         print(f"🔬 Sampling Mode: {sample_size} agents use LLM per day ({reflection_status})")
         print(f"💰 Budget limit: ${budget_limit:.2f}")
@@ -113,7 +125,7 @@ class SampledDecisionMaker:
     def make_decision(self, agent_id: int, recent_memories: List[MemoryItem], 
                      current_hour: int, current_day: int, 
                      agent_attributes: Optional[Dict] = None) -> Dict[str, bool]:
-        """Make a decision using LLM for sampled agents, persistence for others."""
+        """Make a decision using LLM for sampled agents, rule-based for others."""
         
         # Sample agents for new day if needed
         if current_day != self.current_day:
@@ -121,24 +133,25 @@ class SampledDecisionMaker:
             # Will be properly sampled when batch is called
             self._sample_agents_for_day(current_day)
         
-        # Check if agent is sampled
+        # Check if agent is sampled for LLM
         if agent_id in self.daily_sampled_agents.get(current_day, set()):
+            # Use LLM for sampled agents
             decision = self._make_llm_decision(agent_id, recent_memories, current_hour, current_day)
             self.cost_tracker.track_call("llm", tokens_used=150)
         else:
-            # Use persistence: last day's decision
-            if agent_id in self.agent_last_decisions:
-                decision = self.agent_last_decisions[agent_id].copy()
-            else:
-                # First day default: 70% go out, 30% mask
-                decision = {
-                    "go_out": random.random() < 0.7,
-                    "wear_mask": random.random() < 0.3
-                }
+            # Use rule-based fallback for non-sampled agents
+            # This ensures they still respond to epidemic conditions
+            decision = self.rule_based_fallback.make_decision(
+                agent_id, recent_memories, current_hour, current_day, agent_attributes
+            )
         
-        # Store decision for next day
+        # Store decision for tracking
         self.agent_last_decisions[agent_id] = decision.copy()
         return decision
+    
+    def update_epidemic_context(self, infection_rate: float, day: int):
+        """Update epidemic context for rule-based fallback."""
+        self.rule_based_fallback.update_epidemic_context(infection_rate, day)
     
     def _sample_agents_for_day(self, day: int, total_agents: int = None):
         """Randomly sample agents for LLM decisions on this day"""

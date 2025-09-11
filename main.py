@@ -248,14 +248,28 @@ Research Features:
             
             if args.ablation_mode == 'rule_based':
                 from llm.rule_based_decision_maker import RuleBasedDecisionMaker
-                llm_decision_maker = RuleBasedDecisionMaker(policy_style=government_config.policy_style)
-                print(f"🤖 Decision Making: Rule-based with {government_config.policy_style} rules")
+                # Use default probabilities or from args if provided
+                go_out_prob = getattr(args, 'go_out_prob', 0.6)
+                mask_prob = getattr(args, 'mask_prob', 0.3)
+                llm_decision_maker = RuleBasedDecisionMaker(
+                    go_out_prob=go_out_prob,
+                    mask_prob=mask_prob
+                )
+                print(f"🤖 Decision Making: Rule-based (fixed probabilities)")
                     
             elif args.ablation_mode == 'llm_with_reflection':
                 api_key = os.getenv('GOOGLE_API_KEY', 'YOUR_API_KEY_HERE')
                 if api_key and api_key != 'YOUR_API_KEY_HERE':
                     sample_size = int(args.agents * args.sample_rate)
-                    llm_decision_maker = SampledDecisionMaker(api_key=api_key, sample_size=sample_size, enable_reflection=True)
+                    go_out_prob = getattr(args, 'go_out_prob', 0.6)
+                    mask_prob = getattr(args, 'mask_prob', 0.3)
+                    llm_decision_maker = SampledDecisionMaker(
+                        api_key=api_key, 
+                        sample_size=sample_size, 
+                        enable_reflection=True,
+                        go_out_prob=go_out_prob,
+                        mask_prob=mask_prob
+                    )
                     print(f"🤖 Decision Making: LLM with reflection ({sample_size}/{args.agents} agents)")
                 else:
                     print("❌ LLM conditions require GOOGLE_API_KEY")
@@ -275,7 +289,14 @@ Research Features:
                 try:
                     # Use SampledDecisionMaker with configurable sample rate
                     sample_size = int(args.agents * args.sample_rate)
-                    llm_decision_maker = SampledDecisionMaker(api_key=api_key, sample_size=sample_size)
+                    go_out_prob = getattr(args, 'go_out_prob', 0.6)
+                    mask_prob = getattr(args, 'mask_prob', 0.3)
+                    llm_decision_maker = SampledDecisionMaker(
+                        api_key=api_key, 
+                        sample_size=sample_size,
+                        go_out_prob=go_out_prob,
+                        mask_prob=mask_prob
+                    )
                     print(f"🤖 LLM Decision Making: ✅ Enabled ({sample_size}/{args.agents} agents, {args.sample_rate:.0%} sample rate)")
                 except Exception as e:
                     print(f"⚠️  LLM Decision Making: ❌ Failed to initialize ({e})")
