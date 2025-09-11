@@ -27,8 +27,8 @@ python run_experiment.py compare_models --days 14 --runs 5
 
 ---
 
-### 2. **Parameter Sweep** (Find all possible rule-based behaviors)
-Tests many parameter combinations to create a baseline lookup table.
+### 2. **Parameter Sweep** (Test ALL possible rule-based behaviors)
+Tests ALL parameter combinations to create a complete baseline lookup table.
 
 ```bash
 # Quick sweep (7 days)

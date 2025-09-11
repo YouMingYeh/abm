@@ -194,6 +194,12 @@ Research Features:
     parser.add_argument('--sample-rate', type=float, default=0.1,
                        help='Fraction of agents to use LLM (0.0-1.0, default: 0.1)')
     
+    # Rule-based parameters for experiments
+    parser.add_argument('--go-out-prob', type=float, default=0.6,
+                       help='Probability of going out for rule-based (0.0-1.0, default: 0.6)')
+    parser.add_argument('--mask-prob', type=float, default=0.3,
+                       help='Probability of wearing mask for rule-based (0.0-1.0, default: 0.3)')
+    
     # Ablation study support
     parser.add_argument('--ablation-mode', choices=['rule_based', 'llm_with_reflection'],
                        default=None,
@@ -248,12 +254,9 @@ Research Features:
             
             if args.ablation_mode == 'rule_based':
                 from llm.rule_based_decision_maker import RuleBasedDecisionMaker
-                # Use default probabilities or from args if provided
-                go_out_prob = getattr(args, 'go_out_prob', 0.6)
-                mask_prob = getattr(args, 'mask_prob', 0.3)
                 llm_decision_maker = RuleBasedDecisionMaker(
-                    go_out_prob=go_out_prob,
-                    mask_prob=mask_prob
+                    go_out_prob=args.go_out_prob,
+                    mask_prob=args.mask_prob
                 )
                 print(f"🤖 Decision Making: Rule-based (fixed probabilities)")
                     
@@ -261,14 +264,12 @@ Research Features:
                 api_key = os.getenv('GOOGLE_API_KEY', 'YOUR_API_KEY_HERE')
                 if api_key and api_key != 'YOUR_API_KEY_HERE':
                     sample_size = int(args.agents * args.sample_rate)
-                    go_out_prob = getattr(args, 'go_out_prob', 0.6)
-                    mask_prob = getattr(args, 'mask_prob', 0.3)
                     llm_decision_maker = SampledDecisionMaker(
                         api_key=api_key, 
                         sample_size=sample_size, 
                         enable_reflection=True,
-                        go_out_prob=go_out_prob,
-                        mask_prob=mask_prob
+                        go_out_prob=args.go_out_prob,
+                        mask_prob=args.mask_prob
                     )
                     print(f"🤖 Decision Making: LLM with reflection ({sample_size}/{args.agents} agents)")
                 else:
@@ -289,13 +290,11 @@ Research Features:
                 try:
                     # Use SampledDecisionMaker with configurable sample rate
                     sample_size = int(args.agents * args.sample_rate)
-                    go_out_prob = getattr(args, 'go_out_prob', 0.6)
-                    mask_prob = getattr(args, 'mask_prob', 0.3)
                     llm_decision_maker = SampledDecisionMaker(
                         api_key=api_key, 
                         sample_size=sample_size,
-                        go_out_prob=go_out_prob,
-                        mask_prob=mask_prob
+                        go_out_prob=args.go_out_prob,
+                        mask_prob=args.mask_prob
                     )
                     print(f"🤖 LLM Decision Making: ✅ Enabled ({sample_size}/{args.agents} agents, {args.sample_rate:.0%} sample rate)")
                 except Exception as e:

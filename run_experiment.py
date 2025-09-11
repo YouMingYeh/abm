@@ -155,9 +155,9 @@ def compare_models_experiment(days=14, runs_per_condition=3, output_dir="results
 
 def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", max_workers=4):
     """
-    Test many rule-based parameter combinations to create baseline.
+    Test ALL possible rule-based parameter combinations to create complete baseline.
     
-    This answers: "What's the full range of rule-based behavior?"
+    This answers: "What are ALL possible outcomes with rule-based decisions?"
     
     Args:
         days: How many days to simulate
@@ -166,7 +166,7 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
         max_workers: How many parallel simulations
     
     Returns:
-        Path to results directory with lookup table
+        Path to results directory with complete lookup table
     """
     
     # Setup
@@ -174,34 +174,35 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
     results_dir = f"{output_dir}/parameter_sweep_{timestamp}"
     os.makedirs(results_dir, exist_ok=True)
     
-    # Parameter ranges to test
-    GO_OUT_MULTIPLIERS = [0.3, 0.5, 0.7, 0.9, 1.0, 1.2, 1.5, 2.0]
-    MASK_MULTIPLIERS = [0.3, 0.5, 0.7, 0.9, 1.0, 1.2, 1.5, 2.0]
+    # Test ALL parameter combinations (11x11 = 121 combinations)
+    # From 0% to 100% in 10% increments
+    GO_OUT_PROBS = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+    MASK_PROBS = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
     
     print("\n" + "="*60)
     print("🔍 PARAMETER SWEEP EXPERIMENT")
     print("="*60)
-    print(f"Go-out multipliers: {GO_OUT_MULTIPLIERS}")
-    print(f"Mask multipliers: {MASK_MULTIPLIERS}")
-    print(f"Total combinations: {len(GO_OUT_MULTIPLIERS) * len(MASK_MULTIPLIERS)}")
+    print(f"Go-out probabilities: {GO_OUT_PROBS}")
+    print(f"Mask probabilities: {MASK_PROBS}")
+    print(f"Total combinations: {len(GO_OUT_PROBS) * len(MASK_PROBS)}")
     print(f"Runs per combination: {runs_per_combo}")
-    print(f"Total simulations: {len(GO_OUT_MULTIPLIERS) * len(MASK_MULTIPLIERS) * runs_per_combo}")
+    print(f"Total simulations: {len(GO_OUT_PROBS) * len(MASK_PROBS) * runs_per_combo}")
     print(f"Output: {results_dir}")
     print("="*60 + "\n")
     
-    # Create all parameter combinations
+    # Create ALL parameter combinations
     tasks = []
     task_id = 0
-    for go_mult, mask_mult in itertools.product(GO_OUT_MULTIPLIERS, MASK_MULTIPLIERS):
+    for go_prob, mask_prob in itertools.product(GO_OUT_PROBS, MASK_PROBS):
         for run in range(runs_per_combo):
             task = {
                 'id': task_id,
-                'model': 'rule_based_custom',
-                'go_out_multiplier': go_mult,
-                'mask_multiplier': mask_mult,
+                'model': 'rule_based',
+                'go_out_prob': go_prob,
+                'mask_prob': mask_prob,
                 'run': run,
                 'days': days,
-                'output_dir': f"{results_dir}/go{go_mult}_mask{mask_mult}_run{run}"
+                'output_dir': f"{results_dir}/go{int(go_prob*100)}_mask{int(mask_prob*100)}_run{run}"
             }
             tasks.append(task)
             task_id += 1
@@ -224,7 +225,7 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
             completed += 1
             
             status = "✅" if result['success'] else "❌"
-            print(f"{status} [{completed}/{len(tasks)}] Go:{task['go_out_multiplier']} Mask:{task['mask_multiplier']} (run {task['run']})")
+            print(f"{status} [{completed}/{len(tasks)}] Go:{int(task['go_out_prob']*100)}% Mask:{int(task['mask_prob']*100)}% (run {task['run']})")
     
     # Create lookup table
     print("\n" + "="*60)
@@ -235,7 +236,7 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
     df.to_csv(f"{results_dir}/all_results.csv", index=False)
     
     # Group by parameters to create lookup table
-    lookup = df.groupby(['go_out_multiplier', 'mask_multiplier']).agg({
+    lookup = df.groupby(['go_out_prob', 'mask_prob']).agg({
         'infection_rate': ['mean', 'std', 'min', 'max'],
         'go_out_rate': ['mean', 'std'],
         'mask_rate': ['mean', 'std']
@@ -251,8 +252,8 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
     # Save configuration
     config = {
         'experiment': 'parameter_sweep',
-        'go_out_multipliers': GO_OUT_MULTIPLIERS,
-        'mask_multipliers': MASK_MULTIPLIERS,
+        'go_out_probs': GO_OUT_PROBS,
+        'mask_probs': MASK_PROBS,
         'runs_per_combination': runs_per_combo,
         'days': days,
         'timestamp': timestamp
@@ -355,17 +356,11 @@ def run_single_simulation(task):
             "--seed", str(1000 + task.get('run', 0)),
             "--no-clear"
         ]
-    elif task['model'] == 'rule_based_custom':
-        # For parameter sweep - would need to modify rule_based_decision_maker.py
-        # This is simplified - in reality you'd pass parameters somehow
-        cmd = [
-            sys.executable, "main.py",
-            "--ablation-mode", "rule_based",
-            "--hours", str(task['days'] * 24),
-            "--output-dir", task['output_dir'],
-            "--seed", str(1000 + task.get('run', 0)),
-            "--no-clear"
-        ]
+        # Add probability parameters if specified (for parameter sweep)
+        if 'go_out_prob' in task:
+            cmd.extend(["--go-out-prob", str(task['go_out_prob'])])
+        if 'mask_prob' in task:
+            cmd.extend(["--mask-prob", str(task['mask_prob'])])
     else:
         return {'success': False, 'error': f"Unknown model: {task['model']}"}
     
@@ -393,8 +388,8 @@ def run_single_simulation(task):
             'go_out_rate': metrics.get('go_out_rate', 0),
             'mask_rate': metrics.get('mask_rate', 0),
             'qol_score': metrics.get('qol_score', None),
-            'go_out_multiplier': task.get('go_out_multiplier', 1.0),
-            'mask_multiplier': task.get('mask_multiplier', 1.0)
+            'go_out_prob': task.get('go_out_prob', 0.6),
+            'mask_prob': task.get('mask_prob', 0.3)
         }
         
     except subprocess.TimeoutExpired:
