@@ -35,60 +35,58 @@ import itertools
 
 
 # ============================================================================
-# EXPERIMENT 1: COMPARE MODELS (Rule-based vs LLM)
+# EXPERIMENT 1: LLM POLICY EXPERIMENT (Test different policies)
 # ============================================================================
 
 def compare_models_experiment(days=14, runs_per_condition=3, output_dir="results", max_workers=4):
     """
-    Compare rule-based vs LLM models across different policy types.
-    
-    This answers: "How do rule-based and LLM models differ?"
-    
+    Test LLM-based model with different policy types.
+
+    This answers: "How do different policies affect LLM decisions and QoL?"
+
     Args:
         days: How many days to simulate
         runs_per_condition: How many times to repeat each condition
         output_dir: Where to save results
         max_workers: How many parallel simulations
-    
+
     Returns:
         Path to results directory
     """
-    
+
     # Setup
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    results_dir = f"{output_dir}/model_comparison_{timestamp}"
+    results_dir = f"{output_dir}/llm_policy_experiment_{timestamp}"
     os.makedirs(results_dir, exist_ok=True)
-    
-    # What we're testing
-    MODELS = ["rule_based", "llm"]  
+
+    # What we're testing - ONLY LLM with different policies
     POLICIES = ["authoritative", "advisory", "fear_based"]
     
     print("\n" + "="*60)
-    print("🔬 MODEL COMPARISON EXPERIMENT")
+    print("🤖 LLM POLICY EXPERIMENT")
     print("="*60)
-    print(f"Models: {', '.join(MODELS)}")
+    print(f"Model: LLM with reflection")
     print(f"Policies: {', '.join(POLICIES)}")
     print(f"Runs per condition: {runs_per_condition}")
     print(f"Simulation days: {days}")
     print(f"Output: {results_dir}")
     print("="*60 + "\n")
-    
-    # Create all simulation tasks
+
+    # Create all simulation tasks - ONLY LLM
     tasks = []
     task_id = 0
-    for model in MODELS:
-        for policy in POLICIES:
-            for run in range(runs_per_condition):
-                task = {
-                    'id': task_id,
-                    'model': model,
-                    'policy': policy,
-                    'run': run,
-                    'days': days,
-                    'output_dir': f"{results_dir}/{model}_{policy}_run{run}"
-                }
-                tasks.append(task)
-                task_id += 1
+    for policy in POLICIES:
+        for run in range(runs_per_condition):
+            task = {
+                'id': task_id,
+                'model': 'llm',
+                'policy': policy,
+                'run': run,
+                'days': days,
+                'output_dir': f"{results_dir}/llm_{policy}_run{run}"
+            }
+            tasks.append(task)
+            task_id += 1
     
     print(f"📊 Running {len(tasks)} simulations...\n")
     
@@ -174,10 +172,10 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
     results_dir = f"{output_dir}/parameter_sweep_{timestamp}"
     os.makedirs(results_dir, exist_ok=True)
     
-    # Test ALL parameter combinations (11x11 = 121 combinations)
-    # From 0% to 100% in 10% increments
-    GO_OUT_PROBS = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
-    MASK_PROBS = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+    # Test ALL parameter combinations (10x10 = 100 combinations)
+    # From 10% to 100% in 10% increments (skip 0% as unrealistic)
+    GO_OUT_PROBS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+    MASK_PROBS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
     
     print("\n" + "="*60)
     print("🔍 PARAMETER SWEEP EXPERIMENT")
