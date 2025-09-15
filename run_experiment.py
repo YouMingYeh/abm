@@ -106,7 +106,11 @@ def llm_policy_experiment(days=14, runs_per_condition=3, output_dir="results", m
             completed += 1
             
             status = "✅" if result['success'] else "❌"
-            print(f"{status} [{completed}/{len(tasks)}] {task['model']} + {task['policy']} (run {task['run']})")
+            # Show detailed statistics for each completed run
+            if result['success']:
+                print(f"{status} [{completed}/{len(tasks)}] Go:{task['go_out_prob']*100:.0f}% Mask:{task['mask_prob']*100:.0f}% (run {task['run']}) → Infection:{result['infection_rate']:.1f}% GoOut:{result['go_out_rate']:.1f}% Mask:{result['mask_rate']:.1f}%")
+            else:
+                print(f"{status} [{completed}/{len(tasks)}] Go:{task['go_out_prob']*100:.0f}% Mask:{task['mask_prob']*100:.0f}% (run {task['run']}) → FAILED")
     
     # Analyze results
     print("\n" + "="*60)
@@ -186,6 +190,11 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
     print(f"Runs per combination: {runs_per_combo}")
     print(f"Total simulations: {len(GO_OUT_PROBS) * len(MASK_PROBS) * runs_per_combo}")
     print(f"Output: {results_dir}")
+    print("\n🔧 EPIDEMIC PARAMETERS (NEW):")
+    print(f"  • Transmission rate (β_outside): 0.25")
+    print(f"  • Household transmission (β_home): 0.025 (10% of outside)")
+    print(f"  • Incubation period: 96 hours (4 days)")
+    print(f"  • Infectious period: 144 hours (6 days)")
     print("="*60 + "\n")
     
     # Create ALL parameter combinations
@@ -216,14 +225,31 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
         }
         
         completed = 0
+        infection_sum = 0
+        infection_min = float('inf')
+        infection_max = 0
         for future in as_completed(future_to_task):
             task = future_to_task[future]
             result = future.result()
             results.append(result)
             completed += 1
-            
+
             status = "✅" if result['success'] else "❌"
-            print(f"{status} [{completed}/{len(tasks)}] Go:{int(task['go_out_prob']*100)}% Mask:{int(task['mask_prob']*100)}% (run {task['run']})")
+            if result['success']:
+                infection_sum += result['infection_rate']
+                infection_min = min(infection_min, result['infection_rate'])
+                infection_max = max(infection_max, result['infection_rate'])
+                avg_infection = infection_sum / completed
+                print(f"{status} [{completed}/{len(tasks)}] Go:{int(task['go_out_prob']*100):3}% Mask:{int(task['mask_prob']*100):3}% (run {task['run']}) → Infection:{result['infection_rate']:5.1f}% | Avg:{avg_infection:5.1f}%")
+
+                # Show summary every 50 simulations
+                if completed % 50 == 0:
+                    print(f"\n📈 Progress Summary [{completed}/{len(tasks)}]:")
+                    print(f"   Infection range so far: {infection_min:.1f}% - {infection_max:.1f}%")
+                    print(f"   Average infection rate: {avg_infection:.1f}%")
+                    print(f"   Estimated time remaining: {(len(tasks)-completed)*0.5:.0f} seconds\n")
+            else:
+                print(f"{status} [{completed}/{len(tasks)}] Go:{int(task['go_out_prob']*100):3}% Mask:{int(task['mask_prob']*100):3}% (run {task['run']}) → FAILED")
     
     # Create lookup table
     print("\n" + "="*60)
@@ -421,6 +447,15 @@ def extract_metrics(output_dir):
             df = pd.read_csv(summary_file)
             if len(df) > 0:
                 metrics['infection_rate'] = float(df.iloc[0]['attack_rate'])
+                # Verify we're using new parameters
+                if 'transmission_rate' in df.columns:
+                    trans_rate = float(df.iloc[0]['transmission_rate'])
+                    if trans_rate != 0.25:
+                        print(f"  ⚠️ WARNING: Using transmission_rate={trans_rate} instead of 0.25")
+                if 'household_transmission_rate' in df.columns:
+                    house_rate = float(df.iloc[0]['household_transmission_rate'])
+                    if house_rate != 0.025:
+                        print(f"  ⚠️ WARNING: Using household_rate={house_rate} instead of 0.025")
         except:
             pass
     
