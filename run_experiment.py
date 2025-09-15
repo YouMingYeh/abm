@@ -38,7 +38,7 @@ import itertools
 # EXPERIMENT 1: LLM POLICY EXPERIMENT (Test different policies)
 # ============================================================================
 
-def compare_models_experiment(days=14, runs_per_condition=3, output_dir="results", max_workers=4):
+def llm_policy_experiment(days=14, runs_per_condition=3, output_dir="results", max_workers=4):
     """
     Test LLM-based model with different policy types.
 
@@ -132,8 +132,8 @@ def compare_models_experiment(days=14, runs_per_condition=3, output_dir="results
     
     # Save configuration
     config = {
-        'experiment': 'model_comparison',
-        'models': MODELS,
+        'experiment': 'llm_policy_experiment',
+        'model': 'llm_with_reflection',
         'policies': POLICIES,
         'runs_per_condition': runs_per_condition,
         'days': days,
@@ -479,9 +479,9 @@ Examples:
     
     subparsers = parser.add_subparsers(dest='experiment', help='Experiment type')
     
-    # Compare models experiment
-    compare_parser = subparsers.add_parser('compare_models', 
-                                          help='Compare rule-based vs LLM')
+    # LLM policy experiment
+    compare_parser = subparsers.add_parser('compare_models',
+                                          help='Test LLM with different policies')
     compare_parser.add_argument('--days', type=int, default=14,
                                help='Simulation days (default: 14)')
     compare_parser.add_argument('--runs', type=int, default=3,
@@ -525,7 +525,7 @@ Examples:
     
     # Run selected experiment
     if args.experiment == 'compare_models':
-        compare_models_experiment(
+        llm_policy_experiment(
             days=args.days,
             runs_per_condition=args.runs,
             output_dir=args.output,

@@ -8,7 +8,7 @@ from typing import List, Dict
 from models.enums import AgentState, HealthState
 from models.position import Position
 from models.memory import AgentMemory
-from models.benefit_tracker import BenefitTracker
+# Removed deprecated BenefitTracker - using LLM QoL assessment instead
 
 
 class Agent:
@@ -44,8 +44,7 @@ class Agent:
         self.memory = AgentMemory()
         self.score = 0
         
-        # Benefit tracking for quality of life analysis
-        self.benefit_tracker = BenefitTracker(agent_id)
+        # Quality of life is now assessed by LLM (see llm_qol_service.py)
         self.days_since_last_out = 0
         self.is_isolating = False
         self.daily_interactions = set()
