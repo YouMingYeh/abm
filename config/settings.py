@@ -34,10 +34,10 @@ class EpidemicConfig:
     enabled: bool = True
     initial_infected: int = 3
     initial_exposed: int = 0  # New: start with exposed agents
-    base_transmission_rate: float = 0.1
-    household_transmission_rate: float = 0.05
-    incubation_period: int = 120  # 5 days (COVID-like)
-    infectious_period: int = 240  # 10 days in hours
+    base_transmission_rate: float = 0.25  # Reduced from 0.3 for more realistic spread
+    household_transmission_rate: float = 0.025  # 0.1 × base_transmission_rate per professor
+    incubation_period: int = 96  # 4 days (96 hours) - middle of 3-5 day range
+    infectious_period: int = 144  # 6 days (144 hours) - middle of 5-7 day range
     mortality_rate: float = 0.02
     immunity_duration: int = 1440  # 60 days immunity waning
     

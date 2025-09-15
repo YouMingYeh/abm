@@ -342,7 +342,10 @@ def run_single_simulation(task):
             "--hours", str(task['days'] * 24),
             "--output-dir", task['output_dir'],
             "--seed", str(1000 + task.get('run', 0)),
-            "--no-clear"
+            "--no-clear",
+            # ALWAYS pass the new transmission parameters
+            "--transmission-rate", "0.25",
+            "--household-transmission-rate", "0.025"
         ]
     elif task['model'] == 'rule_based':
         cmd = [
@@ -352,7 +355,10 @@ def run_single_simulation(task):
             "--hours", str(task['days'] * 24),
             "--output-dir", task['output_dir'],
             "--seed", str(1000 + task.get('run', 0)),
-            "--no-clear"
+            "--no-clear",
+            # ALWAYS pass the new transmission parameters
+            "--transmission-rate", "0.25",
+            "--household-transmission-rate", "0.025"
         ]
         # Add probability parameters if specified (for parameter sweep)
         if 'go_out_prob' in task:

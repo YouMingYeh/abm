@@ -42,7 +42,8 @@ def create_configs_from_args(args) -> tuple[SimulationConfig, EpidemicConfig, Vi
         enabled=not args.no_epidemic,
         initial_infected=args.initial_infected,
         initial_exposed=args.initial_exposed,
-        base_transmission_rate=args.transmission_rate
+        base_transmission_rate=args.transmission_rate,
+        household_transmission_rate=args.household_transmission_rate
     )
     
     # Visualization configuration
@@ -157,8 +158,10 @@ Research Features:
                        help='Number of initially infected agents (default: 3)')
     parser.add_argument('--initial-exposed', type=int, default=5,
                        help='Number of initially exposed agents (default: 5)')
-    parser.add_argument('--transmission-rate', type=float, default=0.20,
-                       help='Base transmission rate (default: 0.20)')
+    parser.add_argument('--transmission-rate', type=float, default=0.25,
+                       help='Base transmission rate (default: 0.25)')
+    parser.add_argument('--household-transmission-rate', type=float, default=0.025,
+                       help='Household transmission rate (default: 0.025, should be ~0.1x base rate)')
     
     # Visualization parameters
     parser.add_argument('--no-colors', action='store_true',

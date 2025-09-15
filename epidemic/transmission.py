@@ -15,11 +15,11 @@ if TYPE_CHECKING:
 class TransmissionEngine:
     """Handles all epidemic transmission logic separately from agent behavior"""
     
-    def __init__(self, 
-                 base_transmission_rate: float = 0.20,
-                 household_transmission_rate: float = 0.1,
-                 incubation_period: int = 48,  # hours
-                 infectious_period: int = 168,  # 7 days in hours
+    def __init__(self,
+                 base_transmission_rate: float = 0.25,
+                 household_transmission_rate: float = 0.025,  # 0.1x base rate per professor
+                 incubation_period: int = 96,  # 4 days (middle of 3-5 day range)
+                 infectious_period: int = 144,  # 6 days (middle of 5-7 day range)
                  mortality_rate: float = 0.02,
                  immunity_duration: int = 1440):  # 60 days default
         

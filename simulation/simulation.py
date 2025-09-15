@@ -423,6 +423,7 @@ class ABMSimulation:
             'total_agents': self.sim_config.num_agents,
             'initial_infected': self.epidemic_config.initial_infected,
             'transmission_rate': self.epidemic_config.base_transmission_rate,
+            'household_transmission_rate': self.epidemic_config.household_transmission_rate,
             'final_susceptible': epidemic.susceptible,
             'final_exposed': epidemic.exposed,
             'final_infected': epidemic.infected,
