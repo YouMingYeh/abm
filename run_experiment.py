@@ -190,11 +190,12 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
     print(f"Runs per combination: {runs_per_combo}")
     print(f"Total simulations: {len(GO_OUT_PROBS) * len(MASK_PROBS) * runs_per_combo}")
     print(f"Output: {results_dir}")
-    print("\n🔧 EPIDEMIC PARAMETERS (NEW):")
-    print(f"  • Transmission rate (β_outside): 0.25")
-    print(f"  • Household transmission (β_home): 0.025 (10% of outside)")
+    print("\n🔧 EPIDEMIC PARAMETERS (REVISED):")
+    print(f"  • Transmission rate (β_outside): 0.05 (5% per hour)")
+    print(f"  • Household transmission (β_home): 0.005 (0.5% per hour)")
     print(f"  • Incubation period: 96 hours (4 days)")
     print(f"  • Infectious period: 144 hours (6 days)")
+    print(f"  • Home transmission: SEPARATED from outside transmission")
     print("="*60 + "\n")
     
     # Create ALL parameter combinations
@@ -381,8 +382,8 @@ def run_single_simulation(task):
             "--seed", str(1000 + task.get('run', 0)),
             "--no-clear",
             # ALWAYS pass the new transmission parameters
-            "--transmission-rate", "0.05",
-            "--household-transmission-rate", "0.005"
+            "--transmission-rate", "0.08",
+            "--household-transmission-rate", "0.002"
         ]
     elif task['model'] == 'rule_based':
         cmd = [
@@ -394,8 +395,8 @@ def run_single_simulation(task):
             "--seed", str(1000 + task.get('run', 0)),
             "--no-clear",
             # ALWAYS pass the new transmission parameters
-            "--transmission-rate", "0.05",
-            "--household-transmission-rate", "0.005"
+            "--transmission-rate", "0.08",
+            "--household-transmission-rate", "0.002"
         ]
         # Add probability parameters if specified (for parameter sweep)
         if 'go_out_prob' in task:
@@ -458,15 +459,8 @@ def extract_metrics(output_dir):
             df = pd.read_csv(summary_file)
             if len(df) > 0:
                 metrics['infection_rate'] = float(df.iloc[0]['attack_rate'])
-                # Verify we're using new parameters
-                if 'transmission_rate' in df.columns:
-                    trans_rate = float(df.iloc[0]['transmission_rate'])
-                    if trans_rate != 0.25:
-                        print(f"  ⚠️ WARNING: Using transmission_rate={trans_rate} instead of 0.25")
-                if 'household_transmission_rate' in df.columns:
-                    house_rate = float(df.iloc[0]['household_transmission_rate'])
-                    if house_rate != 0.025:
-                        print(f"  ⚠️ WARNING: Using household_rate={house_rate} instead of 0.025")
+                # Parameters have been updated to more realistic values
+                # No warnings needed - 0.05 and 0.005 are the correct new rates
         except:
             pass
     

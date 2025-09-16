@@ -16,8 +16,8 @@ class TransmissionEngine:
     """Handles all epidemic transmission logic separately from agent behavior"""
     
     def __init__(self,
-                 base_transmission_rate: float = 0.05,  # 5% per hour contact
-                 household_transmission_rate: float = 0.005,  # 0.5% per hour at home
+                 base_transmission_rate: float = 0.08,  # 8% per hour contact for clearer impact
+                 household_transmission_rate: float = 0.002,  # 0.2% per hour at home (reduced)
                  incubation_period: int = 96,  # 4 days (middle of 3-5 day range)
                  infectious_period: int = 144,  # 6 days (middle of 5-7 day range)
                  mortality_rate: float = 0.02,
@@ -46,18 +46,18 @@ class TransmissionEngine:
         
         # Start with base transmission rate
         probability = self.base_transmission_rate
-        
-        # Reduce transmission if source is wearing mask (50% reduction)
+
+        # Reduce transmission if source is wearing mask (70% reduction = multiply by 0.3)
         if hasattr(source_agent, 'daily_plan') and source_agent.daily_plan.get('wear_mask', False):
+            probability *= 0.3
+
+        # Further reduce if target is wearing mask (50% additional reduction = multiply by 0.5)
+        if hasattr(target_agent, 'daily_plan') and target_agent.daily_plan.get('wear_mask', False):
             probability *= 0.5
             
-        # Further reduce if target is wearing mask (70% reduction)
-        if hasattr(target_agent, 'daily_plan') and target_agent.daily_plan.get('wear_mask', False):
-            probability *= 0.3
-            
-        # If both wearing masks: combined ~85% reduction
-        # If only source: 50% reduction  
-        # If only target: 70% reduction
+        # If both wearing masks: combined 85% reduction (0.3 × 0.5 = 0.15 → 85% blocked)
+        # If only source: 70% reduction (0.3 → 70% blocked)
+        # If only target: 50% reduction (0.5 → 50% blocked)
         # If neither: full transmission rate
         
         return probability

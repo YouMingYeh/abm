@@ -34,8 +34,8 @@ class EpidemicConfig:
     enabled: bool = True
     initial_infected: int = 3
     initial_exposed: int = 0  # New: start with exposed agents
-    base_transmission_rate: float = 0.05  # Further reduced - 5% per hour contact is more realistic
-    household_transmission_rate: float = 0.005  # 0.1 × base_transmission_rate
+    base_transmission_rate: float = 0.08  # Slightly increased for clearer behavior impact
+    household_transmission_rate: float = 0.002  # Reduced to prevent home domination
     incubation_period: int = 96  # 4 days (96 hours) - middle of 3-5 day range
     infectious_period: int = 144  # 6 days (144 hours) - middle of 5-7 day range
     mortality_rate: float = 0.02
