@@ -91,17 +91,22 @@ class InteractionService:
     
     def _process_transmission_at_location(self, agents_at_pos: List[Agent], current_hour: int, current_day: int) -> None:
         """Process potential disease transmission between agents at the same location."""
+        # Skip transmission for agents at home (they use household transmission instead)
+        # This prevents excessive transmission in crowded homes
+        if any(agent.state == AgentState.AT_HOME for agent in agents_at_pos):
+            return
+
         for i in range(len(agents_at_pos)):
             for j in range(i + 1, len(agents_at_pos)):
                 agent1, agent2 = agents_at_pos[i], agents_at_pos[j]
-                
+
                 # Try transmission in both directions
                 event1 = self.transmission_engine.attempt_transmission(
                     agent1, agent2, current_hour, current_day
                 )
                 if event1:
                     self.metrics.epidemic_metrics.transmission_events.append(event1)
-                
+
                 event2 = self.transmission_engine.attempt_transmission(
                     agent2, agent1, current_hour, current_day
                 )

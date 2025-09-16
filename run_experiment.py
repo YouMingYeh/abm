@@ -225,7 +225,7 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
         }
         
         completed = 0
-        infection_sum = 0
+        infection_rates = []
         infection_min = float('inf')
         infection_max = 0
         for future in as_completed(future_to_task):
@@ -236,17 +236,26 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
 
             status = "✅" if result['success'] else "❌"
             if result['success']:
-                infection_sum += result['infection_rate']
+                infection_rates.append(result['infection_rate'])
                 infection_min = min(infection_min, result['infection_rate'])
                 infection_max = max(infection_max, result['infection_rate'])
-                avg_infection = infection_sum / completed
-                print(f"{status} [{completed}/{len(tasks)}] Go:{int(task['go_out_prob']*100):3}% Mask:{int(task['mask_prob']*100):3}% (run {task['run']}) → Infection:{result['infection_rate']:5.1f}% | Avg:{avg_infection:5.1f}%")
+
+                # Calculate statistics
+                avg_infection = sum(infection_rates) / len(infection_rates)
+                if len(infection_rates) > 1:
+                    variance = sum((x - avg_infection) ** 2 for x in infection_rates) / len(infection_rates)
+                    std_dev = variance ** 0.5
+                else:
+                    variance = 0
+                    std_dev = 0
+
+                print(f"{status} [{completed}/{len(tasks)}] Go:{int(task['go_out_prob']*100):3}% Mask:{int(task['mask_prob']*100):3}% (run {task['run']}) → Infection:{result['infection_rate']:5.1f}% | Avg:{avg_infection:5.1f}% | Std:{std_dev:5.1f}%")
 
                 # Show summary every 50 simulations
                 if completed % 50 == 0:
                     print(f"\n📈 Progress Summary [{completed}/{len(tasks)}]:")
-                    print(f"   Infection range so far: {infection_min:.1f}% - {infection_max:.1f}%")
-                    print(f"   Average infection rate: {avg_infection:.1f}%")
+                    print(f"   Infection range: {infection_min:.1f}% - {infection_max:.1f}%")
+                    print(f"   Average: {avg_infection:.1f}% ± {std_dev:.1f}% (variance: {variance:.1f})")
                     print(f"   Estimated time remaining: {(len(tasks)-completed)*0.5:.0f} seconds\n")
             else:
                 print(f"{status} [{completed}/{len(tasks)}] Go:{int(task['go_out_prob']*100):3}% Mask:{int(task['mask_prob']*100):3}% (run {task['run']}) → FAILED")
@@ -268,10 +277,12 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
     
     lookup.to_csv(f"{results_dir}/parameter_lookup_table.csv")
     
-    # Show ranges
-    print(f"\nInfection rate range: {df['infection_rate'].min():.1f}% - {df['infection_rate'].max():.1f}%")
-    print(f"Go-out rate range: {df['go_out_rate'].min():.1f}% - {df['go_out_rate'].max():.1f}%")
-    print(f"Mask rate range: {df['mask_rate'].min():.1f}% - {df['mask_rate'].max():.1f}%")
+    # Show ranges and statistics
+    print(f"\n📊 FINAL STATISTICS:")
+    print(f"Infection rate: {df['infection_rate'].mean():.1f}% ± {df['infection_rate'].std():.1f}% (range: {df['infection_rate'].min():.1f}% - {df['infection_rate'].max():.1f}%)")
+    print(f"   Variance: {df['infection_rate'].var():.2f}")
+    print(f"Go-out rate: {df['go_out_rate'].mean():.1f}% ± {df['go_out_rate'].std():.1f}% (range: {df['go_out_rate'].min():.1f}% - {df['go_out_rate'].max():.1f}%)")
+    print(f"Mask rate: {df['mask_rate'].mean():.1f}% ± {df['mask_rate'].std():.1f}% (range: {df['mask_rate'].min():.1f}% - {df['mask_rate'].max():.1f}%)")
     
     # Save configuration
     config = {
@@ -370,8 +381,8 @@ def run_single_simulation(task):
             "--seed", str(1000 + task.get('run', 0)),
             "--no-clear",
             # ALWAYS pass the new transmission parameters
-            "--transmission-rate", "0.25",
-            "--household-transmission-rate", "0.025"
+            "--transmission-rate", "0.05",
+            "--household-transmission-rate", "0.005"
         ]
     elif task['model'] == 'rule_based':
         cmd = [
@@ -383,8 +394,8 @@ def run_single_simulation(task):
             "--seed", str(1000 + task.get('run', 0)),
             "--no-clear",
             # ALWAYS pass the new transmission parameters
-            "--transmission-rate", "0.25",
-            "--household-transmission-rate", "0.025"
+            "--transmission-rate", "0.05",
+            "--household-transmission-rate", "0.005"
         ]
         # Add probability parameters if specified (for parameter sweep)
         if 'go_out_prob' in task:

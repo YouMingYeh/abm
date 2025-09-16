@@ -205,9 +205,18 @@ class ABMSimulation:
         # Use interaction service for social dynamics
         self.interaction_service.detect_and_process_interactions(
             self.agents, self.current_hour, self.current_day)
-        
+
         # Handle epidemic transmission separately
         if self.epidemic_config.enabled and self.transmission_engine:
+            # Process household transmission for agents at home
+            for agent in self.agents:
+                if agent.state == AgentState.AT_HOME and agent.health_state == HealthState.SUSCEPTIBLE:
+                    event = self.transmission_engine.attempt_household_transmission(
+                        agent, self.agents, self.current_hour, self.current_day)
+                    if event:
+                        self.metrics.epidemic_metrics.transmission_events.append(event)
+
+            # Process disease state transitions (SEIRD)
             self.transmission_engine.process_disease_progression(
                 self.agents, self.current_day, self.current_hour)
 

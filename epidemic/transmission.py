@@ -16,8 +16,8 @@ class TransmissionEngine:
     """Handles all epidemic transmission logic separately from agent behavior"""
     
     def __init__(self,
-                 base_transmission_rate: float = 0.25,
-                 household_transmission_rate: float = 0.025,  # 0.1x base rate per professor
+                 base_transmission_rate: float = 0.05,  # 5% per hour contact
+                 household_transmission_rate: float = 0.005,  # 0.5% per hour at home
                  incubation_period: int = 96,  # 4 days (middle of 3-5 day range)
                  infectious_period: int = 144,  # 6 days (middle of 5-7 day range)
                  mortality_rate: float = 0.02,

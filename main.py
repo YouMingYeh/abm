@@ -158,10 +158,10 @@ Research Features:
                        help='Number of initially infected agents (default: 3)')
     parser.add_argument('--initial-exposed', type=int, default=5,
                        help='Number of initially exposed agents (default: 5)')
-    parser.add_argument('--transmission-rate', type=float, default=0.25,
-                       help='Base transmission rate (default: 0.25)')
-    parser.add_argument('--household-transmission-rate', type=float, default=0.025,
-                       help='Household transmission rate (default: 0.025, should be ~0.1x base rate)')
+    parser.add_argument('--transmission-rate', type=float, default=0.05,
+                       help='Base transmission rate (default: 0.05)')
+    parser.add_argument('--household-transmission-rate', type=float, default=0.005,
+                       help='Household transmission rate (default: 0.005, should be ~0.1x base rate)')
     
     # Visualization parameters
     parser.add_argument('--no-colors', action='store_true',
