@@ -550,13 +550,18 @@ class ABMSimulation:
         # Seed initial infection if epidemic is enabled
         if self.epidemic_config.enabled and self.transmission_engine:
             self.transmission_engine.seed_infection(
-                self.agents, 
+                self.agents,
                 self.epidemic_config.initial_infected,
                 self.epidemic_config.initial_exposed,
-                self.current_day, 
+                self.current_day,
                 self.current_hour
             )
-        
+
+        # Initialize daily plans for Day 0 to prevent unprotected transmission hours 0-6
+        # This ensures agents have their masks set from the beginning
+        living_agents = self._get_living_agents()
+        self.decision_service.process_daily_plans(living_agents, self.current_day)
+
         try:
             for step in range(max_hours):
                 self.simulate_hour()
@@ -600,6 +605,11 @@ class ABMSimulation:
                 self.current_day,
                 self.current_hour
             )
+
+            # Initialize daily plans for Day 0 to prevent unprotected transmission hours 0-6
+            # This ensures agents have their masks set from the beginning
+            living_agents = self._get_living_agents()
+            self.decision_service.process_daily_plans(living_agents, self.current_day)
 
         hourly_data = []
         
