@@ -43,10 +43,11 @@ class Agent:
         # Memory and scoring
         self.memory = AgentMemory()
         self.score = 0
-        
+
         # Quality of life is now assessed by LLM (see llm_qol_service.py)
         self.days_since_last_out = 0
         self.is_isolating = False
+        self.infection_count = 0  # Track how many times this agent has been infected
         self.daily_interactions = set()
         # Track unique agents observed with/without masks each day
         self.daily_mask_observations = {"masked": set(), "unmasked": set()}
@@ -107,12 +108,15 @@ class Agent:
             self.daily_plan = {"go_out": False, "wear_mask": False}
             return
 
-        # Infected agents isolate
+        # If agent is isolating (decided by transmission engine), enforce staying home
+        # But let non-isolating infected agents make their own decisions
         if self.should_isolate():
             self.daily_plan = {"go_out": False, "wear_mask": False}
             self._update_daily_memory("behavior", "Staying home due to illness", day, hour)
             return
 
+        # For infected but non-isolating agents, let them decide (LLM or rules)
+        # This includes asymptomatic and non-compliant symptomatic agents
         self.daily_plan = plan
         
         # Store consolidated behavior memory

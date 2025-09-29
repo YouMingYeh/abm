@@ -8,7 +8,7 @@ from dataclasses import dataclass
 @dataclass
 class SimulationConfig:
     """Core simulation parameters"""
-    grid_size: int = 50
+    grid_size: int = 10  # Reduced from 15 to 10 for higher contact density
     num_agents: int = 100
     num_homes: int = 20
     max_hours: int = 3600
@@ -32,14 +32,16 @@ class SimulationConfig:
 class EpidemicConfig:
     """Epidemic-specific parameters"""
     enabled: bool = True
-    initial_infected: int = 3
-    initial_exposed: int = 0  # New: start with exposed agents
-    base_transmission_rate: float = 0.08  # Slightly increased for clearer behavior impact
-    household_transmission_rate: float = 0.002  # Reduced to prevent home domination
-    incubation_period: int = 96  # 4 days (96 hours) - middle of 3-5 day range
-    infectious_period: int = 144  # 6 days (144 hours) - middle of 5-7 day range
+    initial_infected: int = 0  # Start with 0 infected (only exposed)
+    initial_exposed: int = 5  # Start with exposed agents for natural variation
+    base_transmission_rate: float = 0.15  # 15% per contact outside (contacts are rare)
+    household_transmission_rate: float = 0.01  # 1% per hour at home (continuous exposure)
+    incubation_period: int = 48  # 2 days - faster turnover
+    infectious_period: int = 72  # 3 days - shorter infectious window
     mortality_rate: float = 0.02
-    immunity_duration: int = 1440  # 60 days immunity waning
+    immunity_duration: int = 168  # 7 days immunity - allows multiple waves in 30 days
+    asymptomatic_rate: float = 0.3  # 30% never develop symptoms
+    isolation_compliance_rate: float = 0.7  # 70% of symptomatic actually isolate
     
     # Scoring system
     timescore_point: int = 1
@@ -89,10 +91,10 @@ DEFAULT_EXPERIMENTAL = ExperimentalConfig()
 # Predefined epidemic scenarios
 COVID_REALISTIC = EpidemicConfig(
     incubation_period=120,      # 5 days
-    infectious_period=240,      # 10 days  
+    infectious_period=240,      # 10 days
     immunity_duration=1440,     # 60 days
     base_transmission_rate=0.1,
-    household_transmission_rate=0.05,
+    household_transmission_rate=0.01,  # 1/10 of outside rate
     mortality_rate=0.02
 )
 
@@ -101,7 +103,7 @@ FLU_SEASONAL = EpidemicConfig(
     infectious_period=120,      # 5 days
     immunity_duration=8760,    # 1 year
     base_transmission_rate=0.1,
-    household_transmission_rate=0.05,
+    household_transmission_rate=0.01,  # 1/10 of outside rate
     mortality_rate=0.001
 )
 
@@ -110,17 +112,17 @@ SEVERE_PANDEMIC = EpidemicConfig(
     infectious_period=336,      # 14 days
     immunity_duration=720,     # 30 days
     base_transmission_rate=0.1,
-    household_transmission_rate=0.05,
+    household_transmission_rate=0.01,  # 1/10 of outside rate
     mortality_rate=0.05
 )
 
 # Configuration utility functions
 def create_custom_epidemic(
     incubation_days: float = 5.0,
-    infectious_days: float = 10.0, 
+    infectious_days: float = 10.0,
     immunity_days: float = 60.0,
     transmission_rate: float = 0.1,
-    household_transmission_rate: float = 0.05,
+    household_transmission_rate: float = 0.01,  # Default 1/10 of outside
     mortality_rate: float = 0.02
 ) -> EpidemicConfig:
     """Create custom epidemic configuration with day-based parameters"""

@@ -43,7 +43,9 @@ def create_configs_from_args(args) -> tuple[SimulationConfig, EpidemicConfig, Vi
         initial_infected=args.initial_infected,
         initial_exposed=args.initial_exposed,
         base_transmission_rate=args.transmission_rate,
-        household_transmission_rate=args.household_transmission_rate
+        household_transmission_rate=args.household_transmission_rate,
+        asymptomatic_rate=args.asymptomatic_rate,
+        isolation_compliance_rate=args.isolation_compliance
     )
     
     # Visualization configuration
@@ -75,9 +77,9 @@ def create_configs_from_args(args) -> tuple[SimulationConfig, EpidemicConfig, Vi
 def validate_arguments(args) -> bool:
     """Validate command line arguments"""
     errors = []
-    
-    if args.grid < 10:
-        errors.append("Grid size must be at least 10")
+
+    if args.grid < 5:
+        errors.append("Grid size must be at least 5")
     
     if args.agents > args.grid * args.grid:
         errors.append("Too many agents for grid size")
@@ -140,8 +142,8 @@ Research Features:
     )
     
     # Core simulation parameters
-    parser.add_argument('--grid', type=int, default=25,
-                       help='Grid size (default: 25)')
+    parser.add_argument('--grid', type=int, default=10,
+                       help='Grid size (default: 10, reduced for higher contact density)')
     parser.add_argument('--agents', type=int, default=100,
                        help='Number of agents (default: 100)')
     parser.add_argument('--homes', type=int, default=20,
@@ -154,14 +156,18 @@ Research Features:
     # Epidemic parameters
     parser.add_argument('--no-epidemic', action='store_true',
                        help='Disable epidemic simulation')
-    parser.add_argument('--initial-infected', type=int, default=3,
-                       help='Number of initially infected agents (default: 3)')
+    parser.add_argument('--initial-infected', type=int, default=0,
+                       help='Number of initially infected agents (default: 0)')
     parser.add_argument('--initial-exposed', type=int, default=5,
                        help='Number of initially exposed agents (default: 5)')
-    parser.add_argument('--transmission-rate', type=float, default=0.08,
-                       help='Base transmission rate (default: 0.08)')
-    parser.add_argument('--household-transmission-rate', type=float, default=0.002,
-                       help='Household transmission rate (default: 0.002, should be ~0.025x base rate)')
+    parser.add_argument('--transmission-rate', type=float, default=0.15,
+                       help='Base transmission rate per contact outside (default: 0.15)')
+    parser.add_argument('--household-transmission-rate', type=float, default=0.01,
+                       help='Household transmission rate per hour (default: 0.01)')
+    parser.add_argument('--asymptomatic-rate', type=float, default=0.3,
+                       help='Fraction of infected who are asymptomatic (default: 0.3)')
+    parser.add_argument('--isolation-compliance', type=float, default=0.7,
+                       help='Fraction of symptomatic who self-isolate (default: 0.7)')
     
     # Visualization parameters
     parser.add_argument('--no-colors', action='store_true',

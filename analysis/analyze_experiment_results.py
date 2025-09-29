@@ -109,6 +109,46 @@ def load_experiment_data():
     
     return all_data
 
+def analyze_peak_metrics(all_data):
+    """Analyze and display peak infection metrics as requested by professor."""
+    print("\n" + "="*60)
+    print("📊 PEAK INFECTION METRICS ANALYSIS")
+    print("="*60)
+
+    peak_results = {}
+
+    for policy, label in POLICIES.items():
+        if policy in all_data and isinstance(all_data[policy]['epidemic'], pd.DataFrame):
+            df = all_data[policy]['epidemic']
+
+            # Calculate peak metrics
+            peak_infected = df.groupby('day')['infected'].max().max()
+            peak_day = df.groupby('day')['infected'].max().idxmax()
+
+            # Calculate daily incidence (new infections)
+            daily_new = df.groupby('day')['infected'].first().diff().fillna(0)
+            daily_new[daily_new < 0] = 0
+            max_incidence = daily_new.max()
+
+            # Final attack rate
+            final_recovered = df.groupby('day')['recovered'].max().max()
+
+            peak_results[policy] = {
+                'peak_infected': peak_infected,
+                'peak_day': peak_day,
+                'peak_rate': (peak_infected / 100) * 100,
+                'max_incidence': max_incidence,
+                'final_attack_rate': (final_recovered / 100) * 100
+            }
+
+            print(f"\n{label}:")
+            print(f"  • Peak infection: {peak_infected:.0f} agents ({peak_results[policy]['peak_rate']:.1f}%)")
+            print(f"  • Peak day: Day {peak_day}")
+            print(f"  • Max daily incidence: {max_incidence:.1f} new cases")
+            print(f"  • Final attack rate: {peak_results[policy]['final_attack_rate']:.1f}%")
+
+    return peak_results
+
 def plot_time_series_comparison(all_data):
     """Create time series comparison plots with confidence intervals."""
     fig, axes = plt.subplots(3, 1, figsize=(14, 12))
@@ -625,7 +665,10 @@ def main():
     """Main analysis pipeline."""
     print("載入實驗數據 / Loading experiment data...")
     all_data = load_experiment_data()
-    
+
+    # Analyze peak metrics first (as requested by professor)
+    peak_results = analyze_peak_metrics(all_data)
+
     print("\n生成時間序列比較圖 / Generating time series comparisons...")
     plot_time_series_comparison(all_data)
     

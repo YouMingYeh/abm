@@ -190,12 +190,15 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
     print(f"Runs per combination: {runs_per_combo}")
     print(f"Total simulations: {len(GO_OUT_PROBS) * len(MASK_PROBS) * runs_per_combo}")
     print(f"Output: {results_dir}")
-    print("\n🔧 EPIDEMIC PARAMETERS (REVISED):")
-    print(f"  • Transmission rate (β_outside): 0.05 (5% per hour)")
-    print(f"  • Household transmission (β_home): 0.005 (0.5% per hour)")
-    print(f"  • Incubation period: 96 hours (4 days)")
-    print(f"  • Infectious period: 144 hours (6 days)")
-    print(f"  • Home transmission: SEPARATED from outside transmission")
+    print("\n🔧 EPIDEMIC PARAMETERS:")
+    print(f"  • Transmission rate (β_outside): 0.15 (15% per contact - contacts are rare)")
+    print(f"  • Household transmission (β_home): 0.01 (1% per hour - continuous exposure)")
+    print(f"  • Initial infected: 0 agents (start with exposed only)")
+    print(f"  • Initial exposed: 5 agents (with variable incubation)")
+    print(f"  • Incubation: 1.5-2.5 days (variable) | Infectious: 2-4 days (variable)")
+    print(f"  • Immunity: 7 days (allows multiple waves)")
+    print(f"  • Asymptomatic rate: 30% | Isolation compliance: 70%")
+    print(f"  • Mask effectiveness: 50% source, 40% target reduction")
     print("="*60 + "\n")
     
     # Create ALL parameter combinations
@@ -250,7 +253,37 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
                     variance = 0
                     std_dev = 0
 
-                print(f"{status} [{completed}/{len(tasks)}] Go:{int(task['go_out_prob']*100):3}% Mask:{int(task['mask_prob']*100):3}% (run {task['run']}) → Infection:{result['infection_rate']:5.1f}% | Avg:{avg_infection:5.1f}% | Std:{std_dev:5.1f}%")
+                # Display comprehensive metrics
+                info_parts = []
+
+                # Total infected (attack rate)
+                if 'infection_rate' in result:
+                    info_parts.append(f"Attack:{result['infection_rate']:4.1f}%")
+
+                # Show ALL peaks, not just the highest
+                if 'all_peaks' in result and result['all_peaks']:
+                    all_peaks = result.get('all_peaks', [])
+
+                    if len(all_peaks) == 1:
+                        # Single peak - show it simply
+                        peak = all_peaks[0]
+                        info_parts.append(f"Peak:{peak['rate']:4.1f}% (d{peak['day']:2.0f})")
+                    else:
+                        # Multiple peaks - show all of them
+                        peak_strs = [f"{p['rate']:.0f}%(d{p['day']})" for p in all_peaks[:3]]  # Show max 3 peaks
+                        if len(all_peaks) > 3:
+                            peak_strs.append(f"+{len(all_peaks)-3}more")
+                        info_parts.append(f"Peaks[{len(all_peaks)}]: {','.join(peak_strs)}")
+
+                # Show wave count separately
+                if 'num_peaks' in result:
+                    if result['num_peaks'] > 1:
+                        info_parts.append(f"Waves:{result['num_peaks']}")
+                    # Don't show "Waves:1" as it's redundant
+
+                info_str = " | ".join(info_parts) if info_parts else "No data"
+
+                print(f"{status} [{completed}/{len(tasks)}] Go:{int(task['go_out_prob']*100):3}% Mask:{int(task['mask_prob']*100):3}% (r{task['run']}) → {info_str}")
 
                 # Show summary every 50 simulations
                 if completed % 50 == 0:
@@ -269,21 +302,47 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
     df = create_parameter_dataframe(results)
     df.to_csv(f"{results_dir}/all_results.csv", index=False)
     
-    # Group by parameters to create lookup table
-    lookup = df.groupby(['go_out_prob', 'mask_prob']).agg({
+    # Group by parameters to create comprehensive lookup table
+    agg_dict = {
         'infection_rate': ['mean', 'std', 'min', 'max'],
         'go_out_rate': ['mean', 'std'],
         'mask_rate': ['mean', 'std']
-    }).round(2)
+    }
+
+    # Add peak metrics if available
+    if 'peak_infection_rate' in df.columns:
+        agg_dict['peak_infection_rate'] = ['mean', 'std', 'min', 'max']
+        agg_dict['peak_day'] = ['mean', 'std', 'min', 'max']
+
+    if 'num_peaks' in df.columns:
+        agg_dict['num_peaks'] = ['mean', 'std', 'min', 'max']
+
+    lookup = df.groupby(['go_out_prob', 'mask_prob']).agg(agg_dict).round(2)
     
     lookup.to_csv(f"{results_dir}/parameter_lookup_table.csv")
     
     # Show ranges and statistics
     print(f"\n📊 FINAL STATISTICS:")
-    print(f"Infection rate: {df['infection_rate'].mean():.1f}% ± {df['infection_rate'].std():.1f}% (range: {df['infection_rate'].min():.1f}% - {df['infection_rate'].max():.1f}%)")
+
+    # Peak infection metrics if available
+    if 'peak_infection_rate' in df.columns:
+        print(f"🔺 Peak infection: {df['peak_infection_rate'].mean():.1f}% ± {df['peak_infection_rate'].std():.1f}%")
+        print(f"   Range: {df['peak_infection_rate'].min():.1f}% - {df['peak_infection_rate'].max():.1f}%")
+        print(f"   Peak day: {df['peak_day'].mean():.1f} ± {df['peak_day'].std():.1f}")
+
+    # Multiple waves analysis
+    if 'num_peaks' in df.columns:
+        avg_peaks = df['num_peaks'].mean()
+        multi_wave_pct = (df['num_peaks'] > 1).sum() / len(df) * 100
+        print(f"🌊 Epidemic waves: {avg_peaks:.1f} average peaks")
+        print(f"   Multi-wave scenarios: {multi_wave_pct:.1f}% of simulations")
+
+    print(f"📈 Attack rate (total infected): {df['infection_rate'].mean():.1f}% ± {df['infection_rate'].std():.1f}%")
+    print(f"   Range: {df['infection_rate'].min():.1f}% - {df['infection_rate'].max():.1f}%")
     print(f"   Variance: {df['infection_rate'].var():.2f}")
-    print(f"Go-out rate: {df['go_out_rate'].mean():.1f}% ± {df['go_out_rate'].std():.1f}% (range: {df['go_out_rate'].min():.1f}% - {df['go_out_rate'].max():.1f}%)")
-    print(f"Mask rate: {df['mask_rate'].mean():.1f}% ± {df['mask_rate'].std():.1f}% (range: {df['mask_rate'].min():.1f}% - {df['mask_rate'].max():.1f}%)")
+
+    print(f"🚶 Go-out rate: {df['go_out_rate'].mean():.1f}% ± {df['go_out_rate'].std():.1f}%")
+    print(f"😷 Mask rate: {df['mask_rate'].mean():.1f}% ± {df['mask_rate'].std():.1f}%")
     
     # Save configuration
     config = {
@@ -299,6 +358,23 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
         json.dump(config, f, indent=2)
     
     print(f"\n✅ Lookup table saved to: {results_dir}/parameter_lookup_table.csv")
+
+    # Show example of variability across runs
+    print("\n📊 PARAMETER COMBINATION ANALYSIS (Sample):")
+    print("Showing mean ± std across runs for selected combinations:")
+
+    sample_params = [(0.1, 0.1), (0.5, 0.5), (0.9, 0.9)]
+    for go_prob, mask_prob in sample_params:
+        if (go_prob, mask_prob) in lookup.index:
+            stats = lookup.loc[(go_prob, mask_prob)]
+            print(f"\nGo-out: {go_prob:.0%}, Mask: {mask_prob:.0%}:")
+            print(f"  Attack rate: {stats[('infection_rate', 'mean')]:.1f}% ± {stats[('infection_rate', 'std')]:.1f}%")
+            if ('peak_infection_rate', 'mean') in stats:
+                print(f"  Peak rate: {stats[('peak_infection_rate', 'mean')]:.1f}% ± {stats[('peak_infection_rate', 'std')]:.1f}%")
+                print(f"  Peak day: {stats[('peak_day', 'mean')]:.1f} ± {stats[('peak_day', 'std')]:.1f}")
+            if ('num_peaks', 'mean') in stats:
+                print(f"  Avg waves: {stats[('num_peaks', 'mean')]:.1f} ± {stats[('num_peaks', 'std')]:.1f}")
+
     return results_dir
 
 
@@ -381,9 +457,11 @@ def run_single_simulation(task):
             "--output-dir", task['output_dir'],
             "--seed", str(1000 + task.get('run', 0)),
             "--no-clear",
-            # ALWAYS pass the new transmission parameters
-            "--transmission-rate", "0.08",
-            "--household-transmission-rate", "0.002"
+            # Realistic parameters: outside high per contact (but rare), household low (but continuous)
+            "--transmission-rate", "0.15",
+            "--household-transmission-rate", "0.01",
+            "--initial-infected", "0",
+            "--initial-exposed", "5"
         ]
     elif task['model'] == 'rule_based':
         cmd = [
@@ -394,9 +472,11 @@ def run_single_simulation(task):
             "--output-dir", task['output_dir'],
             "--seed", str(1000 + task.get('run', 0)),
             "--no-clear",
-            # ALWAYS pass the new transmission parameters
-            "--transmission-rate", "0.08",
-            "--household-transmission-rate", "0.002"
+            # Realistic parameters: outside high per contact (but rare), household low (but continuous)
+            "--transmission-rate", "0.15",
+            "--household-transmission-rate", "0.01",
+            "--initial-infected", "0",
+            "--initial-exposed", "5"
         ]
         # Add probability parameters if specified (for parameter sweep)
         if 'go_out_prob' in task:
@@ -427,6 +507,11 @@ def run_single_simulation(task):
             'run': task.get('run', 0),
             'success': success,
             'infection_rate': metrics.get('infection_rate', 0),
+            'total_infected_rate': metrics.get('total_infected_rate', 0),
+            'peak_infection_rate': metrics.get('peak_infection_rate', 0),
+            'peak_day': metrics.get('peak_day', 0),
+            'num_peaks': metrics.get('num_peaks', 0),
+            'all_peaks': metrics.get('all_peaks', []),
             'go_out_rate': metrics.get('go_out_rate', 0),
             'mask_rate': metrics.get('mask_rate', 0),
             'qol_score': metrics.get('qol_score', None),
@@ -443,27 +528,116 @@ def run_single_simulation(task):
 def extract_metrics(output_dir):
     """
     Extract key metrics from simulation output files.
-    
+
     Args:
         output_dir: Directory containing simulation results
-    
+
     Returns:
         Dictionary with extracted metrics
     """
     metrics = {}
-    
+
+    # Try to read epidemic dynamics for peak metrics
+    dynamics_file = f"{output_dir}/epidemic_seird_dynamics.csv"
+    if not os.path.exists(dynamics_file):
+        # Try alternative name
+        dynamics_file = f"{output_dir}/epidemic_dynamics.csv"
+
+    if os.path.exists(dynamics_file):
+        try:
+            df = pd.read_csv(dynamics_file)
+            if len(df) > 0:
+                # Find ALL peaks (not just the highest)
+                if 'infected' in df.columns:
+                    infected_col = 'infected'
+                elif 'I' in df.columns:
+                    infected_col = 'I'
+                else:
+                    infected_col = None
+
+                if infected_col:
+                    # Group by day and get max infected per day
+                    df['day'] = df['hour'] // 24
+                    daily_max = df.groupby('day')[infected_col].max()
+
+                    # Find peaks (local maxima) with better detection
+                    peaks = []
+                    min_peak_height = 5  # Minimum 5 infected to count as a peak
+                    min_peak_distance = 3  # Peaks must be at least 3 days apart
+
+                    for i in range(1, len(daily_max) - 1):
+                        # Check if it's a local maximum
+                        if daily_max.iloc[i] > daily_max.iloc[i-1] and daily_max.iloc[i] > daily_max.iloc[i+1]:
+                            # Check if it's high enough to be meaningful
+                            if daily_max.iloc[i] >= min_peak_height:
+                                # Check if it's far enough from previous peak
+                                current_day = daily_max.index[i]
+                                if not peaks or (current_day - peaks[-1]['day']) >= min_peak_distance:
+                                    peaks.append({
+                                        'day': current_day,
+                                        'value': daily_max.iloc[i],
+                                        'rate': (daily_max.iloc[i] / 100.0) * 100
+                                    })
+
+                    # Sort peaks by value (highest first) for display
+                    peaks_sorted = sorted(peaks, key=lambda x: x['value'], reverse=True)
+
+                    # Store peak information
+                    if peaks:
+                        metrics['num_peaks'] = len(peaks)
+                        # Primary peak (highest)
+                        primary_peak = peaks_sorted[0]  # Already sorted by value
+                        metrics['peak_infection_rate'] = primary_peak['rate']
+                        metrics['peak_day'] = primary_peak['day']
+                        # All peaks for display (keep chronological order)
+                        metrics['all_peaks'] = sorted(peaks, key=lambda x: x['day'])  # Sort by day for display
+                    else:
+                        # No clear local maxima peaks, use global maximum
+                        metrics['num_peaks'] = 1  # At least one peak (the maximum)
+                        metrics['peak_infected'] = df[infected_col].max()
+                        metrics['peak_infection_rate'] = (df[infected_col].max() / 100.0) * 100
+                        metrics['peak_day'] = df[infected_col].idxmax() // 24
+                        metrics['all_peaks'] = [{
+                            'day': metrics['peak_day'],
+                            'value': metrics['peak_infected'],
+                            'rate': metrics['peak_infection_rate']
+                        }]
+
+                # Calculate total ever infected (cumulative)
+                if 'recovered' in df.columns and 'dead' in df.columns:
+                    metrics['total_infected'] = df[['recovered', 'dead']].sum(axis=1).max()
+                    metrics['total_infected_rate'] = (metrics['total_infected'] / 100.0) * 100
+
+                # Calculate daily incidence (new infections)
+                if 'exposed' in df.columns:
+                    daily_new = df['exposed'].diff().fillna(0)
+                    daily_new[daily_new < 0] = 0
+                    metrics['max_daily_incidence'] = daily_new.max()
+                    metrics['mean_daily_incidence'] = daily_new.mean()
+
+                # Epidemic duration
+                if infected_col:
+                    metrics['epidemic_duration_days'] = (df[infected_col] > 0).sum() / 24
+        except:
+            pass
+
     # Try to read epidemic summary
     summary_file = f"{output_dir}/epidemic_summary.csv"
     if os.path.exists(summary_file):
         try:
             df = pd.read_csv(summary_file)
             if len(df) > 0:
-                metrics['infection_rate'] = float(df.iloc[0]['attack_rate'])
-                # Parameters have been updated to more realistic values
-                # No warnings needed - 0.05 and 0.005 are the correct new rates
+                # Use total_infections for true attack rate (people who lost immunity still count)
+                if 'total_infections' in df.columns:
+                    total_infections = df.iloc[0]['total_infections']
+                    total_agents = df.iloc[0]['total_agents'] if 'total_agents' in df.columns else 100
+                    metrics['infection_rate'] = (total_infections / total_agents) * 100
+                else:
+                    # Fallback to attack_rate field (may be wrong with short immunity)
+                    metrics['infection_rate'] = float(df.iloc[0]['attack_rate'])
         except:
             pass
-    
+
     # Try to read behavior metrics
     behavior_file = f"{output_dir}/daily_behavior_metrics.csv"
     if os.path.exists(behavior_file):
@@ -472,9 +646,13 @@ def extract_metrics(output_dir):
             if len(df) > 0:
                 metrics['go_out_rate'] = df['go_out_rate'].mean()
                 metrics['mask_rate'] = df['mask_wearing_rate'].mean()
+                metrics['min_go_out_rate'] = df['go_out_rate'].min()
+                metrics['max_mask_rate'] = df['mask_wearing_rate'].max()
+                metrics['go_out_variance'] = df['go_out_rate'].var()
+                metrics['mask_variance'] = df['mask_wearing_rate'].var()
         except:
             pass
-    
+
     # Try to read QoL summary
     qol_file = f"{output_dir}/quality_of_life_summary.csv"
     if os.path.exists(qol_file):
@@ -484,7 +662,7 @@ def extract_metrics(output_dir):
                 metrics['qol_score'] = float(df.iloc[0]['recent_total_avg'])
         except:
             pass
-    
+
     return metrics
 
 

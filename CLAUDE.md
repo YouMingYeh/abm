@@ -44,23 +44,28 @@ This is an Agent-Based Model (ABM) epidemic simulation with Language Model (LLM)
 
 ### Project Organization
 
-- **experiments/**: Core experiment runners
-  - `run_ablation_experiment.py`: Compare rule-based vs LLM across policy contexts
-  - `run_rule_based_parameter_sweep.py`: Comprehensive rule-based parameter mapping
-- **analysis/**: Statistical analysis and visualization tools  
-- **examples/**: Example runs and demos
-  - `llm_qol_demo/`: Demonstration of LLM-based QoL system
-- **archived_results/**: Archived experiment results
-- **archived_experiments/**: Legacy experimental code
-  - `run_fair_comparison.py`: Direct comparison between rule-based and LLM approaches
-  - `run_ablation_experiment.py`: Component ablation study (baseline vs memory vs reflection)
-  - `run_rule_based_experiment.py`: Pure rule-based baseline experiments
+- **run_experiment.py**: Universal experiment runner (MAIN ENTRY POINT FOR EXPERIMENTS)
+  - Three modes: `compare_models`, `parameter_sweep`, `single_run`
+  - Handles all experimental conditions and comparisons
 
-- **analysis/**: Statistical analysis and visualization
+- **analysis/**: Statistical analysis and visualization tools
   - `analyze_experiment_results.py`: Main results analysis with significance testing
   - `analyze_statistical_significance.py`: ANOVA and p-value calculations
   - `create_professor_plots.py`: Academic-quality visualizations
   - `create_professor_final_report.py`: Comprehensive research reports
+  - `analyze_dynamics.py`: Analyze epidemic dynamics patterns
+  - `analyze_parameter_sweep.py`: Analyze parameter sweep results
+
+- **tests/**: Testing utilities
+  - `quick_test.py`: Test transmission parameters and epidemic dynamics
+  - `test_transmission.py`: Test transmission logic specifically
+
+- **examples/**: Example runs and demos
+  - `llm_qol_demo/`: Demonstration of LLM-based QoL system
+
+- **archived_results/**: Archived experiment results
+- **archived_experiments/**: Legacy experimental code
+  - Contains older versions of experiment runners (now consolidated into run_experiment.py)
 
 ## Development Commands
 
@@ -94,33 +99,45 @@ python3 main.py --report
 python3 main.py --no-epidemic
 ```
 
-### Fair Comparison Experiments (Primary Focus)
+### Running Experiments (Primary Focus)
 
 ```bash
-# Run fair comparison between rule-based and LLM approaches
-python3 experiments/run_fair_comparison.py --runs 5 --days 30
+# Main experiment runner - THREE MODES:
 
-# Ablation study: baseline vs memory vs reflection
-python3 experiments/run_ablation_experiment.py --runs 3 --days 30
+# 1. Model Comparison: Rule-based vs LLM across policy contexts
+python3 run_experiment.py compare_models --days 14 --runs 5
+# This runs both rule-based and LLM models with all policy types (authoritative, advisory, fear_based)
 
-# Pure rule-based baseline with different parameters
-python3 experiments/run_rule_based_experiment.py --runs 5 --days 30
+# 2. Parameter Sweep: Establish rule-based baseline
+python3 run_experiment.py parameter_sweep --days 7
+# Tests 100 parameter combinations (10×10 grid) to map rule-based parameter space
 
-# Analyze comparison results
-python3 analysis/analyze_experiment_results.py --input-dir fair_comparison
+# 3. Single Run: Test specific configuration
+python3 run_experiment.py single_run --model llm --policy advisory --days 7
+python3 run_experiment.py single_run --model rule --policy authoritative --days 7
 
-# Generate statistical significance tests
-python3 analysis/analyze_statistical_significance.py --data-dir fair_comparison
+# Analysis commands (run after experiments):
+python3 analysis/analyze_experiment_results.py --input-dir test_llm_with_ref
+python3 analysis/analyze_statistical_significance.py --data-dir test_llm_with_ref
+python3 analysis/create_professor_plots.py --data-dir test_llm_with_ref
+python3 analysis/create_professor_final_report.py --data-dir test_llm_with_ref
 
-# Create academic visualizations
-python3 analysis/create_professor_plots.py --data-dir fair_comparison
+# Analyze parameter sweep results
+python3 analyze_parameter_sweep.py --input-dir test_rule_based
+```
 
-# Generate comprehensive report
-python3 analysis/create_professor_final_report.py --data-dir fair_comparison
+### Testing Commands
+
+```bash
+# Test transmission parameters
+python3 tests/quick_test.py
+
+# Test specific transmission logic
+python3 tests/test_transmission.py
 ```
 
 ### Key Research Focus
-The experiments are designed to demonstrate that when infection rates are similar (~25%), 
+The experiments are designed to demonstrate that when infection rates are similar (~25%),
 LLM-based ABM reveals QoL and behavioral differences that traditional ABM cannot capture.
 
 
@@ -193,16 +210,29 @@ The simulation automatically collects:
 - Summary statistics
 - Cost tracking data (when using cost-optimized modes)
 
-## File Structure Notes
+## Important Files and Scripts
 
-- `main.py`: Entry point with comprehensive argument parsing
-- `run_experiment_parallel.py`: Parallel experiment runner for multiple policy styles
-- `run_10runs_experiment.sh`: Shell script for true parallel execution
-- `requirements.txt`: Core Python dependencies
-- `analysis_requirements.txt`: Additional dependencies for analysis modules
-- `results_10runs_30days/`: Sample experimental results directory
-- `parallel_30day_experiment/`: Another experimental results directory
-- `.env`: Environment variables (GOOGLE_API_KEY)
+### Core Entry Points
+- **`main.py`**: Primary simulation runner with comprehensive CLI arguments
+- **`run_experiment.py`**: Universal experiment runner (use this for research experiments)
+
+### Configuration and Dependencies
+- **`requirements.txt`**: Core Python dependencies (pydantic, google-genai, pandas, etc.)
+- **`analysis_requirements.txt`**: Additional analysis dependencies (matplotlib, scipy, seaborn)
+- **`.env`**: Environment variables (MUST contain `GOOGLE_API_KEY` for LLM functionality)
+
+### Data Output Directories
+- **`results/`**: Default output directory for single runs
+- **`test_llm_with_ref/`**: LLM experiment results with reflection
+- **`test_llm_no_ref/`**: LLM experiment results without reflection
+- **`test_rule_based/`**: Rule-based parameter sweep results
+- Each experiment creates subdirectories with CSV files for memories, metrics, QoL assessments
+
+### Utility Scripts
+- **`DIAGNOSIS.md`**: Diagnostic notes and troubleshooting
+- **`visualize_professor_metrics.py`**: Create professor-requested visualizations
+- **`analyze_dynamics.py`**: Analyze epidemic dynamics from results
+- **`analyze_parameter_sweep.py`**: Analyze rule-based parameter sweep outcomes
 
 ## Research Context
 
@@ -248,6 +278,37 @@ The codebase includes:
 - Parallel experiment execution capabilities
 - Statistical analysis and visualization tools
 - Academic report generation
+
+## Common Development Tasks
+
+### Adding New Policy Types
+To add a new government communication style:
+1. Update `config/settings.py`: Add to `GovernmentConfig.communication_style`
+2. Update `models/government.py`: Add policy generation logic in `generate_policy_message()`
+3. Update `llm/sampled_decision_maker.py`: Add policy-specific rule-based modifiers if needed
+
+### Modifying Epidemic Parameters
+Key files to modify:
+- `config/settings.py`: Update `EpidemicConfig` dataclass
+- `epidemic/transmission.py`: Modify transmission logic in `calculate_transmission_probability()`
+- Use predefined scenarios (COVID, FLU, SEVERE) or create custom configs
+
+### Adding New Metrics
+1. Update `models/enhanced_metrics.py`: Add new metric collection
+2. Update `simulation/simulation.py`: Integrate metric collection in simulation loop
+3. Update analysis scripts to process new metrics
+
+### Debugging LLM Decisions
+- Check agent memories: `results/memory/agent_memories_day_X.csv`
+- Review QoL assessments: `results/qol/qol_assessments_day_X.csv`
+- Monitor LLM API usage in console output
+- Use `--seed` flag for reproducible runs
+
+### Performance Optimization
+- Adjust sampling rate in `run_experiment.py` (default 10 agents/day)
+- Use `--no-visualization` flag to skip terminal rendering
+- Run parameter sweeps with shorter durations first
+- Use parallel execution for multiple runs
 
 ## Recent Critical Updates
 

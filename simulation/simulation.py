@@ -69,7 +69,9 @@ class ABMSimulation:
                 incubation_period=self.epidemic_config.incubation_period,
                 infectious_period=self.epidemic_config.infectious_period,
                 mortality_rate=self.epidemic_config.mortality_rate,
-                immunity_duration=self.epidemic_config.immunity_duration
+                immunity_duration=self.epidemic_config.immunity_duration,
+                asymptomatic_rate=getattr(self.epidemic_config, 'asymptomatic_rate', 0.3),
+                isolation_compliance_rate=getattr(self.epidemic_config, 'isolation_compliance_rate', 0.7)
             )
         
         # Service layer (initialized after transmission engine)

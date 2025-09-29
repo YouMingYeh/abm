@@ -95,13 +95,15 @@ class EpidemicMetrics:
         self.infected = sum(1 for a in agents if a.health_state == HealthState.INFECTED)
         self.recovered = sum(1 for a in agents if a.health_state == HealthState.RECOVERED)
         self.dead = sum(1 for a in agents if a.health_state == HealthState.DEAD)
-        
-        # Update cumulative totals based on changes
-        new_infections = max(0, self.infected - prev_infected)
+
+        # Update cumulative totals - properly track total infections including reinfections
+        # Count total number of infections across all agents (handles reinfections)
+        self.total_infections = sum(getattr(a, 'infection_count', 0) for a in agents)
+
+        # Update recoveries and deaths based on changes
         new_recoveries = max(0, self.recovered - prev_recovered)
         new_deaths = max(0, self.dead - prev_dead)
-        
-        self.total_infections += new_infections
+
         self.total_recoveries += new_recoveries
         self.total_deaths += new_deaths
     
