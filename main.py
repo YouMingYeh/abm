@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from config.settings import SimulationConfig, EpidemicConfig, VisualizationConfig, GovernmentConfig, ExperimentalConfig
 from simulation.simulation import ABMSimulation
-from llm.sampled_decision_maker import SampledDecisionMaker
+from llm.interval_decision_maker import IntervalDecisionMaker
 
 
 def create_configs_from_args(args) -> tuple[SimulationConfig, EpidemicConfig, VisualizationConfig, GovernmentConfig]:
@@ -184,6 +184,8 @@ Research Features:
     # Execution modes
     parser.add_argument('--report', action='store_true',
                        help='Generate report instead of real-time simulation')
+    parser.add_argument('--dry-run', action='store_true',
+                       help='Mock LLM calls for testing (no API calls, detailed logging)')
     
     # Experimental parameters
     parser.add_argument('--experiment', choices=['baseline', 'informational', 'authoritative', 'advisory', 'fear_based'], 
@@ -208,6 +210,8 @@ Research Features:
                        help='Probability of going out for rule-based (0.0-1.0, default: 0.6)')
     parser.add_argument('--mask-prob', type=float, default=0.3,
                        help='Probability of wearing mask for rule-based (0.0-1.0, default: 0.3)')
+    parser.add_argument('--sampling-interval', type=int, default=5,
+                       help='Days between full LLM sampling (default: 5, means Day 0, 5, 10, ...)')
     
     # Ablation study support
     parser.add_argument('--ablation-mode', choices=['rule_based', 'llm_with_reflection'],
@@ -256,8 +260,18 @@ Research Features:
     try:
         # Initialize Decision Maker based on ablation mode or default
         llm_decision_maker = None
-        
-        if args.ablation_mode:
+
+        # DRY RUN MODE - Mock LLM for testing
+        if args.dry_run:
+            from llm.mock_decision_maker import create_mock_decision_maker
+            llm_decision_maker = create_mock_decision_maker(
+                sampling_interval=args.sampling_interval,
+                enable_reflection=True,
+                random_seed=args.seed
+            )
+            print(f"🧪 Dry run mode will show detailed timing logs")
+
+        elif args.ablation_mode:
             # Ablation study mode - use specific decision maker
             print(f"🧪 Ablation Mode: {args.ablation_mode}")
             
@@ -273,14 +287,16 @@ Research Features:
                 api_key = os.getenv('GOOGLE_API_KEY', 'YOUR_API_KEY_HERE')
                 if api_key and api_key != 'YOUR_API_KEY_HERE':
                     sample_size = int(args.agents * args.sample_rate)
-                    llm_decision_maker = SampledDecisionMaker(
-                        api_key=api_key, 
-                        sample_size=sample_size, 
+                    llm_decision_maker = IntervalDecisionMaker(
+                        api_key=api_key,
+                        sample_size=sample_size,
                         enable_reflection=True,
                         go_out_prob=args.go_out_prob,
-                        mask_prob=args.mask_prob
+                        mask_prob=args.mask_prob,
+                        random_seed=args.seed,
+                        sampling_interval=args.sampling_interval
                     )
-                    print(f"🤖 Decision Making: LLM with reflection ({sample_size}/{args.agents} agents)")
+                    print(f"🤖 Decision Making: LLM with reflection (ALL {args.agents} agents every {args.sampling_interval} days)")
                 else:
                     print("❌ LLM conditions require GOOGLE_API_KEY")
                     return 1
@@ -297,15 +313,17 @@ Research Features:
             
             if api_key and api_key != 'YOUR_API_KEY_HERE':
                 try:
-                    # Use SampledDecisionMaker with configurable sample rate
-                    sample_size = int(args.agents * args.sample_rate)
-                    llm_decision_maker = SampledDecisionMaker(
-                        api_key=api_key, 
+                    # Use IntervalDecisionMaker with sampling interval strategy
+                    sample_size = int(args.agents * args.sample_rate)  # Legacy parameter
+                    llm_decision_maker = IntervalDecisionMaker(
+                        api_key=api_key,
                         sample_size=sample_size,
                         go_out_prob=args.go_out_prob,
-                        mask_prob=args.mask_prob
+                        mask_prob=args.mask_prob,
+                        random_seed=args.seed,
+                        sampling_interval=args.sampling_interval
                     )
-                    print(f"🤖 LLM Decision Making: ✅ Enabled ({sample_size}/{args.agents} agents, {args.sample_rate:.0%} sample rate)")
+                    print(f"🤖 LLM Decision Making: ✅ Enabled (ALL {args.agents} agents every {args.sampling_interval} days)")
                 except Exception as e:
                     print(f"⚠️  LLM Decision Making: ❌ Failed to initialize ({e})")
                     print("   Falling back to simple rule-based decisions")

@@ -8,6 +8,7 @@ import pandas as pd
 from typing import List, Dict, Optional
 from models.agent import Agent
 from llm.qol_self_assessment import QoLSelfAssessment
+from config.constants import LLM_COST_PER_CALL
 
 
 class LLMQoLService:
@@ -20,63 +21,70 @@ class LLMQoLService:
         self.daily_qol_data = []  # Store daily QoL assessments
         
         # Initialize QoL assessor if LLM is available
-        if llm_decision_maker and hasattr(llm_decision_maker, '_get_client'):
+        if llm_decision_maker and hasattr(llm_decision_maker, 'client'):
             try:
-                client = llm_decision_maker._get_client()
+                client = llm_decision_maker.client
                 self.qol_assessor = QoLSelfAssessment(client)
                 print("✅ LLM QoL Self-Assessment initialized")
             except Exception as e:
                 print(f"⚠️ LLM QoL Assessment failed to initialize: {e}")
                 self.qol_assessor = None
     
-    def collect_daily_qol(self, agents: List[Agent], current_day: int):
-        """Collect QoL assessments from LLM agents only"""
+    def collect_final_qol(self, agents: List[Agent], final_day: int):
+        """
+        Collect QoL assessments at end of simulation.
+        Each LLM agent reflects on their ENTIRE experience (all memories from 30 days).
+        """
         if not self.qol_assessor:
-            print("⚠️ No LLM QoL assessor - skipping assessment")
+            print("⚠️ No LLM QoL assessor - skipping final assessment")
             return
-        
-        day_assessments = []
-        llm_agent_count = 0
-        
-        for agent in agents:
-            # Only assess LLM agents (check if they have been sampled for LLM decisions)
-            if self._is_llm_agent(agent, current_day):
-                llm_agent_count += 1
-                
-                # Get agent's memories
-                memories = agent.memory.get_recent_memories(15)  # Last ~5 days
-                
-                if memories:  # Only assess if agent has memories
-                    qol_scores = self.qol_assessor.assess_quality_of_life(
-                        agent.agent_id, memories, current_day
-                    )
-                    
-                    # Add metadata
-                    qol_scores['agent_id'] = agent.agent_id
-                    qol_scores['day'] = current_day
-                    qol_scores['agent_type'] = 'llm'
-                    
-                    day_assessments.append(qol_scores)
-                    
-                    # Track API cost
-                    if self.llm_decision_maker and hasattr(self.llm_decision_maker, 'cost_tracker'):
-                        self.llm_decision_maker.cost_tracker.track_call("qol_assessment", tokens_used=200)
-        
-        # Store daily data
-        if day_assessments:
-            self.daily_qol_data.extend(day_assessments)
-            print(f"📊 Day {current_day}: Collected QoL from {len(day_assessments)}/{llm_agent_count} LLM agents")
+
+        # Find all agents that were EVER sampled for LLM during simulation
+        llm_agents = self._get_all_llm_agents(agents)
+
+        if not llm_agents:
+            print("📊 No LLM agents found - skipping final QoL assessment")
+            return
+
+        print(f"\n📊 Final QoL Assessment: Evaluating {len(llm_agents)} LLM agents' full 30-day experience...")
+
+        final_assessments = []
+        for agent in llm_agents:
+            # Get ALL memories (full simulation history)
+            all_memories = agent.memory.history if hasattr(agent.memory, 'history') else []
+
+            if all_memories:
+                # Generate comprehensive QoL assessment based on entire experience
+                qol_scores = self.qol_assessor.assess_quality_of_life(
+                    agent.agent_id, all_memories, final_day
+                )
+
+                # Add metadata
+                qol_scores['agent_id'] = agent.agent_id
+                qol_scores['day'] = final_day
+                qol_scores['agent_type'] = 'llm'
+                qol_scores['total_memories'] = len(all_memories)
+
+                final_assessments.append(qol_scores)
+
+        # Store final assessments
+        self.daily_qol_data = final_assessments  # Replace any existing data with final assessment
+
+        if final_assessments:
+            avg_overall = sum(a['overall'] for a in final_assessments) / len(final_assessments)
+            print(f"✅ Final QoL collected from {len(final_assessments)} agents (avg overall: {avg_overall:.2f})")
         else:
-            print(f"📊 Day {current_day}: No QoL assessments (no memories or no LLM agents)")
-    
-    def _is_llm_agent(self, agent: Agent, current_day: int) -> bool:
-        """Check if agent is using LLM decisions"""
+            print(f"⚠️ No QoL assessments generated (agents have no memories)")
+
+    def _get_all_llm_agents(self, agents: List[Agent]) -> List[Agent]:
+        """Get all agents that were ever sampled for LLM during simulation"""
         if not self.llm_decision_maker or not hasattr(self.llm_decision_maker, 'daily_sampled_agents'):
-            return False
-        
-        sampled_agents = self.llm_decision_maker.daily_sampled_agents.get(current_day, set())
-        return agent.agent_id in sampled_agents
-    
+            return []
+
+        # Flatten all sampled IDs across all days
+        all_sampled_ids = set().union(*self.llm_decision_maker.daily_sampled_agents.values())
+        return [agent for agent in agents if agent.agent_id in all_sampled_ids]
+
     def get_qol_summary(self) -> Dict:
         """Get summary of QoL assessments"""
         if not self.daily_qol_data:
@@ -114,9 +122,9 @@ class LLMQoLService:
         return summary
     
     def save_qol_data(self, output_dir: str):
-        """Save QoL data to CSV files"""
+        """Save QoL data to CSV files including qualitative descriptions"""
         os.makedirs(output_dir, exist_ok=True)
-        
+
         if not self.daily_qol_data:
             # Save empty summary for rule-based agents
             summary = self.get_qol_summary()
@@ -125,27 +133,38 @@ class LLMQoLService:
             summary_df.to_csv(summary_path, index=False)
             print(f"📊 Empty QoL summary saved (no LLM assessments)")
             return
-        
-        # Save individual assessments
+
+        # Save individual assessments (includes both scores and descriptions)
         individual_df = pd.DataFrame(self.daily_qol_data)
         individual_path = os.path.join(output_dir, "quality_of_life_individual.csv")
         individual_df.to_csv(individual_path, index=False)
         print(f"📊 LLM QoL assessments saved to {individual_path}")
-        
+
+        # Save qualitative descriptions separately for easier analysis
+        if len(individual_df) > 0 and 'economic_description' in individual_df.columns:
+            descriptions_df = individual_df[['agent_id', 'day',
+                                             'economic_description',
+                                             'psychological_description',
+                                             'social_description',
+                                             'health_description']].copy()
+            descriptions_path = os.path.join(output_dir, "quality_of_life_descriptions.csv")
+            descriptions_df.to_csv(descriptions_path, index=False)
+            print(f"📊 Qualitative QoL descriptions saved to {descriptions_path}")
+
         # Save summary
         summary = self.get_qol_summary()
         summary_df = pd.DataFrame([summary])
         summary_path = os.path.join(output_dir, "quality_of_life_summary.csv")
         summary_df.to_csv(summary_path, index=False)
         print(f"📊 LLM QoL summary saved to {summary_path}")
-        
-        # Save daily aggregates
+
+        # Save daily aggregates (scores only)
         if len(individual_df) > 0:
             daily_agg = individual_df.groupby('day').agg({
                 'economic': 'mean',
                 'psychological': 'mean',
                 'social': 'mean',
-                'health': 'mean', 
+                'health': 'mean',
                 'overall': 'mean'
             }).reset_index()
             daily_path = os.path.join(output_dir, "quality_of_life_population.csv")
@@ -154,14 +173,9 @@ class LLMQoLService:
     
     def get_cost_impact(self) -> Dict:
         """Get cost impact of QoL assessments"""
-        if not self.llm_decision_maker or not hasattr(self.llm_decision_maker, 'cost_tracker') or not self.llm_decision_maker.cost_tracker:
-            return {'qol_calls': 0, 'estimated_cost': 0.0}
-        
-        cost_summary = self.llm_decision_maker.cost_tracker.get_summary()
-        qol_calls = cost_summary.get('calls_by_type', {}).get('qol_assessment', 0)
-        
+        qol_calls = len(self.daily_qol_data)
         return {
             'qol_calls': qol_calls,
-            'estimated_cost': qol_calls * 0.0004,  # Rough estimate
-            'total_assessments': len(self.daily_qol_data)
+            'estimated_cost': qol_calls * LLM_COST_PER_CALL,
+            'total_assessments': qol_calls
         }

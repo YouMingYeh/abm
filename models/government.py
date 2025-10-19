@@ -21,38 +21,108 @@ class Government:
 
     def _construct_news_prompt(self, day: int, infected: int, deaths: int) -> str:
         """Create a prompt for the LLM to craft a news bulletin based on policy style."""
+
+        # Calculate epidemic trend
+        trend = self._get_epidemic_trend()
+
         base_context = (
-            f"You are communicating on behalf of the city government. "
-            f"It is Day {day} of an epidemic situation. "
-            f"Current statistics: {infected} active cases, {deaths} total deaths. "
+            f"You are the government spokesperson on Day {day} of the epidemic. "
+            f"Current situation: {infected} active cases, {deaths} total deaths. "
+            f"Trend: Cases are {trend}. "
         )
-        
+
         if self.government_config.policy_style == "authoritative":
-            style_instruction = (
-                "Compose a firm, official announcement about balancing work and health safety. "
-                "Acknowledge economic necessity while giving clear safety rules. "
-                "Max 2 sentences."
-            )
+            style_instruction = """
+You are using AUTHORITATIVE government communication style.
+
+Communication guidelines:
+- Tone: Commanding, official, non-negotiable, formal
+- Language: Use "MUST", "REQUIRED", "MANDATORY", "ORDERED", "violation will be punished"
+- Frame: Public order, collective responsibility, rule of law
+- Example: "All citizens MUST wear masks in public spaces. Non-compliance will result in immediate fines."
+
+Generate a 3-4 sentence announcement that:
+1. Reports current epidemic statistics and trend
+2. Commands specific protective behaviors with authority
+3. Emphasizes legal consequences of non-compliance
+4. Balances economic activity with strict safety requirements
+"""
         elif self.government_config.policy_style == "advisory":
-            style_instruction = (
-                "Compose an advisory message that understands people need to work for income. "
-                "Suggest practical ways to work safely during the epidemic. "
-                "Max 2 sentences."
-            )
+            style_instruction = """
+You are using ADVISORY government communication style.
+
+Communication guidelines:
+- Tone: Supportive, understanding, empathetic, gentle
+- Language: Use "We suggest", "Please consider", "It would be wise to", "We recommend"
+- Frame: Personal choice, community care, mutual support
+- Example: "We understand many need to work. Please consider wearing masks to protect yourself and loved ones."
+
+Generate a 3-4 sentence announcement that:
+1. Reports current epidemic statistics with empathy
+2. Acknowledges economic pressures and personal circumstances
+3. Gently suggests safety measures as beneficial personal choices
+4. Expresses trust in citizens' judgment and care for community
+"""
         elif self.government_config.policy_style == "fear_based":
-            style_instruction = (
-                "Compose a warning about epidemic risks but acknowledge work necessity. "
-                "Emphasize dangers while recognizing economic pressures. "
-                "Max 2 sentences."
-            )
+            style_instruction = """
+You are using FEAR-BASED government communication style.
+
+Communication guidelines:
+- Tone: Urgent, alarming, emphasizing danger, creating anxiety
+- Language: Use "CRITICAL", "DEADLY", "SEVERE RISK", "lives at stake", "DANGEROUS"
+- Frame: Immediate threat, catastrophic consequences, life-or-death situation
+- Example: "The virus is DEADLY. Going out without protection puts YOUR LIFE and your FAMILY'S LIVES in SEVERE DANGER."
+
+Generate a 3-4 sentence announcement that:
+1. Reports statistics with alarming emphasis on severity
+2. Emphasizes immediate and catastrophic health threats
+3. Warns of dire personal consequences of unsafe behavior
+4. Creates urgency while acknowledging work necessity
+"""
         else:  # informational
-            style_instruction = (
-                "Compose a factual update that includes both health status and economic guidance. "
-                "Present information about safe work practices during the epidemic. "
-                "Max 2 sentences."
-            )
-        
+            style_instruction = """
+You are using INFORMATIONAL government communication style.
+
+Communication guidelines:
+- Tone: Neutral, factual, objective, educational
+- Language: Use "Current data shows", "Research indicates", "Statistics suggest"
+- Frame: Evidence-based information, rational decision-making
+- Example: "Data shows mask-wearing reduces transmission by 50%. Current infection rate is 28%."
+
+Generate a 3-4 sentence announcement that:
+1. Reports current epidemic statistics objectively
+2. Presents evidence-based safety guidance
+3. Provides practical information for safe work practices
+4. Maintains neutral tone without emotional appeal
+"""
+
         return base_context + style_instruction
+
+    def _get_epidemic_trend(self) -> str:
+        """Determine if epidemic is worsening, improving, or stable."""
+        epidemic_metrics = self.metrics.epidemic_metrics
+        if not epidemic_metrics or not hasattr(epidemic_metrics, 'daily_behavior_metrics'):
+            return "being monitored"
+
+        # Look at recent days to determine trend
+        if len(epidemic_metrics.daily_behavior_metrics) < 3:
+            return "being monitored"
+
+        recent_days = epidemic_metrics.daily_behavior_metrics[-3:]
+        infected_counts = [self.metrics.epidemic_metrics.infected for _ in recent_days]
+
+        # Simple trend detection
+        if len(infected_counts) >= 2:
+            if infected_counts[-1] > infected_counts[0] * 1.2:
+                return "increasing rapidly"
+            elif infected_counts[-1] > infected_counts[0] * 1.05:
+                return "rising"
+            elif infected_counts[-1] < infected_counts[0] * 0.8:
+                return "declining significantly"
+            elif infected_counts[-1] < infected_counts[0] * 0.95:
+                return "decreasing"
+
+        return "stable"
 
     def generate_daily_news(self) -> str:
         """Generate a daily news bulletin using the configured policy style."""
@@ -96,12 +166,13 @@ class Government:
         day = self.metrics.current_day
         infected = epidemic_metrics.infected
         deaths = epidemic_metrics.total_deaths
-        
-        if self.government_config.policy_style == "authoritative":
-            return f"Day {day}: {infected} cases, {deaths} deaths. Citizens MUST work with protective measures - economy and health both critical."
-        elif self.government_config.policy_style == "advisory":
-            return f"Day {day}: {infected} cases, {deaths} deaths. We understand work is necessary - please consider safety precautions when earning income."
-        elif self.government_config.policy_style == "fear_based":
-            return f"Day {day} ALERT: {infected} cases, {deaths} deaths. Work if you must but the risks are severe - protect yourself!"
-        else:  # informational
-            return f"Day {day}: {infected} cases, {deaths} deaths. Current guidance: work safely with appropriate health measures."
+
+        # Style-specific message templates
+        templates = {
+            "authoritative": f"Day {day}: {infected} cases, {deaths} deaths. Citizens MUST work with protective measures - economy and health both critical.",
+            "advisory": f"Day {day}: {infected} cases, {deaths} deaths. We understand work is necessary - please consider safety precautions when earning income.",
+            "fear_based": f"Day {day} ALERT: {infected} cases, {deaths} deaths. Work if you must but the risks are severe - protect yourself!",
+            "informational": f"Day {day}: {infected} cases, {deaths} deaths. Current guidance: work safely with appropriate health measures."
+        }
+
+        return templates.get(self.government_config.policy_style, templates["informational"])

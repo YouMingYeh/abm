@@ -1,132 +1,156 @@
 """
-Quality of Life Self-Assessment for LLM Agents
-Agents evaluate their own well-being based on their memories and experiences.
+Quality of Life Self-Assessment for LLM Agents.
+Simplified using constants.
 """
 
-import google.genai as genai
-from typing import List, Dict, Optional
+import json
+import re
+from typing import List, Dict
+
 from models.memory import MemoryItem
+from config.constants import (
+    LLM_MODEL_NAME,
+    LLM_QOL_TEMPERATURE,
+    LLM_QOL_MAX_TOKENS,
+    QOL_SCORE_MIN,
+    QOL_SCORE_MAX,
+    QOL_DIMENSIONS,
+    MAX_RECENT_MEMORIES,
+)
 
 
 class QoLSelfAssessment:
-    """LLM-based Quality of Life self-assessment"""
-    
+    """LLM-based Quality of Life self-assessment."""
+
     def __init__(self, llm_client):
-        """Initialize with LLM client"""
+        """Initialize with LLM client."""
         self.llm = llm_client
-        
-    def assess_quality_of_life(self, agent_id: int, memories: List[MemoryItem], 
+
+    def assess_quality_of_life(self, agent_id: int, memories: List[MemoryItem],
                                current_day: int) -> Dict[str, float]:
         """
-        Ask agent to self-assess their quality of life based on memories.
-        Returns scores for different dimensions and overall QoL.
+        Two-stage QoL assessment:
+        Stage 1: Generate qualitative feelings description
+        Stage 2: Rate based on feelings (Follow-up Likert Rating)
         """
-        
-        if not memories:
-            return {
-                'economic': 0.0,
-                'psychological': 0.0,
-                'social': 0.0,
-                'health': 0.0,
-                'overall': 0.0,
-                'explanation': "No memories to assess"
-            }
-        
-        # Format recent memories (last 5 days)
-        recent_memories = memories[-15:]  # About 3 memories per day × 5 days
-        memory_text = "\n".join([
-            f"[{m.memory_type}] {m.content}" 
-            for m in recent_memories
-        ])
-        
-        prompt = f"""You are Agent {agent_id} reflecting on your recent experiences during the epidemic.
 
-Based on these memories from the past few days:
+        if not memories:
+            return self._empty_result("No memories to assess")
+
+        # Format recent memories
+        recent_memories = memories[-MAX_RECENT_MEMORIES:]
+        memory_text = "\n".join([f"[{m.memory_type}] {m.content}" for m in recent_memories])
+
+        # Determine if this is final assessment (many memories) or daily (fewer memories)
+        is_final = len(memories) > MAX_RECENT_MEMORIES
+        time_context = "entire experience during the epidemic" if is_final else "recent experiences"
+
+        # ========== STAGE 1: Qualitative Feelings ==========
+        stage1_prompt = f"""You are Agent {agent_id} reflecting on your {time_context}.
+
+Based on these memories:
 {memory_text}
 
-Please evaluate your quality of life on a scale from -10 (terrible) to +10 (excellent) for each dimension:
+Describe your feelings about each aspect of your life. Write 2-3 sentences for each:
 
-1. Economic well-being: How is your work/income situation?
-2. Psychological well-being: How is your mental health and stress level?
-3. Social well-being: How are your social connections and relationships?
-4. Health well-being: How is your physical health and safety?
+1. Economic situation: How did work/income/financial aspects affect you?
+2. Mental health: How did you feel emotionally? What caused stress or relief?
+3. Social life: How were your relationships and social connections?
+4. Physical health: How did your health and safety concerns affect you?
 
-Respond in this exact JSON format:
+Respond in JSON format with descriptive text:
 {{
-    "economic": <score from -10 to +10>,
-    "psychological": <score from -10 to +10>,
-    "social": <score from -10 to +10>,
-    "health": <score from -10 to +10>,
-    "overall": <average of the 4 scores>,
-    "explanation": "<brief 1-2 sentence explanation of your overall state>"
-}}
-
-Consider:
-- Going out provides income and social connection but risks health
-- Staying home protects health but may cause isolation and lost income
-- Your actual experiences matter more than general rules
-"""
+    "economic_feelings": "...",
+    "psychological_feelings": "...",
+    "social_feelings": "...",
+    "health_feelings": "..."
+}}"""
 
         try:
-            response = self.llm.models.generate_content(
-                model='gemini-2.0-flash-thinking-exp-1219',  # Default model
-                contents=prompt,
-                config={'temperature': 0.3}  # Lower temperature for consistent scoring
+            # Stage 1: Get feelings
+            stage1_response = self.llm.models.generate_content(
+                model=LLM_MODEL_NAME,
+                contents=stage1_prompt,
+                config={'temperature': LLM_QOL_TEMPERATURE, 'max_output_tokens': LLM_QOL_MAX_TOKENS}
             )
-            
-            # Parse JSON response
-            import json
-            import re
-            
-            # Extract JSON from response
-            text = response.text
-            json_match = re.search(r'\{.*\}', text, re.DOTALL)
-            
-            if json_match:
-                result = json.loads(json_match.group())
-                
-                # Validate and normalize scores
-                for key in ['economic', 'psychological', 'social', 'health']:
-                    if key in result:
-                        # Ensure score is between -10 and +10
-                        result[key] = max(-10, min(10, float(result[key])))
-                    else:
-                        result[key] = 0.0
-                
-                # Calculate overall if not provided
-                if 'overall' not in result:
-                    scores = [result['economic'], result['psychological'], 
-                             result['social'], result['health']]
-                    result['overall'] = sum(scores) / len(scores)
+
+            # Parse Stage 1 JSON
+            feelings_match = re.search(r'\{.*\}', stage1_response.text, re.DOTALL)
+            if not feelings_match:
+                return self._empty_result("Could not parse feelings from Stage 1")
+
+            feelings = json.loads(feelings_match.group())
+
+            # ========== STAGE 2: Rate Based on Feelings ==========
+            stage2_prompt = f"""Based on your own reflections:
+
+Economic: "{feelings.get('economic_feelings', 'No reflection')}"
+Psychological: "{feelings.get('psychological_feelings', 'No reflection')}"
+Social: "{feelings.get('social_feelings', 'No reflection')}"
+Health: "{feelings.get('health_feelings', 'No reflection')}"
+
+Now rate each dimension from {QOL_SCORE_MIN} (terrible) to {QOL_SCORE_MAX} (excellent).
+Consider your actual feelings above when scoring.
+
+Respond in JSON:
+{{
+    "economic": <score>,
+    "psychological": <score>,
+    "social": <score>,
+    "health": <score>
+}}"""
+
+            # Stage 2: Get ratings
+            stage2_response = self.llm.models.generate_content(
+                model=LLM_MODEL_NAME,
+                contents=stage2_prompt,
+                config={'temperature': LLM_QOL_TEMPERATURE, 'max_output_tokens': 100}
+            )
+
+            # Parse Stage 2 JSON
+            ratings_match = re.search(r'\{.*\}', stage2_response.text, re.DOTALL)
+            if not ratings_match:
+                return self._empty_result("Could not parse ratings from Stage 2")
+
+            result = json.loads(ratings_match.group())
+
+            # Validate and normalize scores
+            for dim in QOL_DIMENSIONS:
+                if dim in result:
+                    result[dim] = self._clamp_score(float(result[dim]))
                 else:
-                    result['overall'] = max(-10, min(10, float(result['overall'])))
-                
-                if 'explanation' not in result:
-                    result['explanation'] = "Self-assessment completed"
-                    
-                return result
-                
-            else:
-                # Fallback if parsing fails
-                return {
-                    'economic': 0.0,
-                    'psychological': 0.0,
-                    'social': 0.0,
-                    'health': 0.0,
-                    'overall': 0.0,
-                    'explanation': "Could not parse self-assessment"
-                }
-                
+                    result[dim] = 0.0
+
+            # Calculate overall
+            scores = [result[dim] for dim in QOL_DIMENSIONS]
+            result['overall'] = sum(scores) / len(scores)
+
+            # Add qualitative descriptions for analysis
+            result['economic_description'] = feelings.get('economic_feelings', '')
+            result['psychological_description'] = feelings.get('psychological_feelings', '')
+            result['social_description'] = feelings.get('social_feelings', '')
+            result['health_description'] = feelings.get('health_feelings', '')
+            result['explanation'] = "Two-stage assessment completed"
+
+            return result
+
         except Exception as e:
-            print(f"QoL assessment error: {e}")
-            return {
-                'economic': 0.0,
-                'psychological': 0.0,
-                'social': 0.0,
-                'health': 0.0,
-                'overall': 0.0,
-                'explanation': f"Assessment failed: {str(e)}"
-            }
+            return self._empty_result(f"Assessment failed: {str(e)}")
+
+    def _clamp_score(self, score: float) -> float:
+        """Ensure score is within valid range."""
+        return max(QOL_SCORE_MIN, min(QOL_SCORE_MAX, score))
+
+    def _empty_result(self, explanation: str) -> Dict[str, float]:
+        """Return empty result with explanation."""
+        return {
+            'economic': 0.0,
+            'psychological': 0.0,
+            'social': 0.0,
+            'health': 0.0,
+            'overall': 0.0,
+            'explanation': explanation
+        }
     
     def batch_assess_qol(self, agents_data: List[Dict]) -> List[Dict[str, float]]:
         """

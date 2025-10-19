@@ -32,23 +32,43 @@ import argparse
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import itertools
+from typing import Dict, List, Optional
+
+# Import centralized constants
+from config.constants import (
+    BASE_TRANSMISSION_RATE,
+    HOUSEHOLD_TRANSMISSION_RATE,
+    INITIAL_INFECTED,
+    INITIAL_EXPOSED,
+    SEED_BASE,
+    DEFAULT_GO_OUT_PROBABILITY,
+    DEFAULT_MASK_PROBABILITY,
+    DEFAULT_SAMPLE_SIZE,
+    LLM_MODEL_NAME,
+    SIMULATION_TIMEOUT_SECONDS,
+    GO_OUT_PROB_RANGE,
+    MASK_PROB_RANGE,
+)
 
 
 # ============================================================================
-# EXPERIMENT 1: LLM POLICY EXPERIMENT (Test different policies)
+# EXPERIMENT 1: MODEL COMPARISON EXPERIMENT (Rule-based vs LLM)
 # ============================================================================
 
-def llm_policy_experiment(days=14, runs_per_condition=3, output_dir="results", max_workers=4):
+def compare_models_experiment(days=14, runs_per_condition=3, output_dir="results",
+                              max_workers=4, models="both", policies=None):
     """
-    Test LLM-based model with different policy types.
+    Compare Rule-based vs LLM models with different policy types.
 
-    This answers: "How do different policies affect LLM decisions and QoL?"
+    This answers: "How do LLM and rule-based models differ in outcomes and QoL?"
 
     Args:
         days: How many days to simulate
         runs_per_condition: How many times to repeat each condition
         output_dir: Where to save results
         max_workers: How many parallel simulations
+        models: "both", "llm", or "rule_based"
+        policies: List of policies or None for default ["advisory"]
 
     Returns:
         Path to results directory
@@ -56,99 +76,241 @@ def llm_policy_experiment(days=14, runs_per_condition=3, output_dir="results", m
 
     # Setup
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    results_dir = f"{output_dir}/llm_policy_experiment_{timestamp}"
+    results_dir = f"{output_dir}/model_comparison_{timestamp}"
     os.makedirs(results_dir, exist_ok=True)
 
-    # What we're testing - ONLY LLM with different policies
-    POLICIES = ["authoritative", "advisory", "fear_based"]
-    
+    # Default to single policy for fair comparison
+    if policies is None:
+        policies = ["advisory"]
+
+    # Determine which models to test
+    if models == "both":
+        test_models = ["rule_based", "llm"]
+    elif models == "llm":
+        test_models = ["llm"]
+    elif models == "rule_based":
+        test_models = ["rule_based"]
+    else:
+        raise ValueError(f"Invalid models argument: {models}")
+
     print("\n" + "="*60)
-    print("🤖 LLM POLICY EXPERIMENT")
+    print("🔬 MODEL COMPARISON EXPERIMENT")
     print("="*60)
-    print(f"Model: LLM with reflection")
-    print(f"Policies: {', '.join(POLICIES)}")
+    print(f"Models: {', '.join(test_models)}")
+    print(f"Policies: {', '.join(policies)}")
     print(f"Runs per condition: {runs_per_condition}")
     print(f"Simulation days: {days}")
     print(f"Output: {results_dir}")
+
+    if 'rule_based' in test_models:
+        print("\n📊 Rule-based parameters:")
+        print(f"  • Go-out probability: {DEFAULT_GO_OUT_PROBABILITY:.0%} (fixed)")
+        print(f"  • Mask probability: {DEFAULT_MASK_PROBABILITY:.0%} (fixed)")
+        print(f"  • Expected attack rate: ~46% ± 21% (from parameter sweep)")
+
+    if 'llm' in test_models:
+        print("\n🤖 LLM parameters:")
+        print(f"  • Model: {LLM_MODEL_NAME}")
+        print(f"  • Sampling strategy: ALL 100 agents every 5 days (Day 0, 5, 10, 15, 20, 25)")
+        print(f"  • Total sampling days: 6 days over 30-day simulation")
+        print(f"  • Between sampling: Agents maintain previous decisions")
+
     print("="*60 + "\n")
 
-    # Create all simulation tasks - ONLY LLM
+    # Create all simulation tasks
     tasks = []
     task_id = 0
-    for policy in POLICIES:
-        for run in range(runs_per_condition):
-            task = {
-                'id': task_id,
-                'model': 'llm',
-                'policy': policy,
-                'run': run,
-                'days': days,
-                'output_dir': f"{results_dir}/llm_{policy}_run{run}"
-            }
-            tasks.append(task)
-            task_id += 1
-    
+
+    for model in test_models:
+        if model == 'rule_based':
+            # Rule-based: Policy doesn't matter, run ONCE per run_number
+            # This is the control - showing policy language doesn't affect mechanical decisions
+            print(f"📊 Rule-based: Creating {runs_per_condition} baseline runs (policy-independent)")
+            for run in range(runs_per_condition):
+                task = {
+                    'id': task_id,
+                    'model': model,
+                    'policy': 'informational',  # Policy doesn't affect rule-based, but need valid value
+                    'run': run,
+                    'days': days,
+                    'output_dir': f"{results_dir}/rule_based_run{run}",
+                    'go_out_prob': DEFAULT_GO_OUT_PROBABILITY,
+                    'mask_prob': DEFAULT_MASK_PROBABILITY
+                }
+                tasks.append(task)
+                task_id += 1
+
+        elif model == 'llm':
+            # LLM: Test each policy - showing policy language DOES matter
+            print(f"🤖 LLM: Creating {len(policies)} × {runs_per_condition} = {len(policies) * runs_per_condition} runs across policies")
+            for policy in policies:
+                for run in range(runs_per_condition):
+                    task = {
+                        'id': task_id,
+                        'model': model,
+                        'policy': policy,
+                        'run': run,
+                        'days': days,
+                        'output_dir': f"{results_dir}/llm_{policy}_run{run}"
+                    }
+                    tasks.append(task)
+                    task_id += 1
+
     print(f"📊 Running {len(tasks)} simulations...\n")
-    
+
     # Run simulations in parallel
     results = []
     with ProcessPoolExecutor(max_workers=max_workers) as executor:
         future_to_task = {
-            executor.submit(run_single_simulation, task): task 
+            executor.submit(run_single_simulation, task): task
             for task in tasks
         }
-        
+
         completed = 0
         for future in as_completed(future_to_task):
             task = future_to_task[future]
             result = future.result()
             results.append(result)
             completed += 1
-            
+
             status = "✅" if result['success'] else "❌"
-            # Show detailed statistics for each completed run
             if result['success']:
-                print(f"{status} [{completed}/{len(tasks)}] Go:{task['go_out_prob']*100:.0f}% Mask:{task['mask_prob']*100:.0f}% (run {task['run']}) → Infection:{result['infection_rate']:.1f}% GoOut:{result['go_out_rate']:.1f}% Mask:{result['mask_rate']:.1f}%")
+                model_label = f"{task['model']:12}"
+                policy_label = f"{task['policy']:12}"
+
+                # Build comprehensive metrics display
+                metrics_parts = []
+                metrics_parts.append(f"Attack:{result['infection_rate']:5.1f}%")
+
+                # Peak metrics (infection rate and timing)
+                if result.get('peak_infection_rate', 0) > 0:
+                    metrics_parts.append(f"Peak:{result['peak_infection_rate']:5.1f}% (d{result['peak_day']:.0f})")
+
+                # Behavioral volatility
+                if result.get('behavioral_volatility', 0) > 0:
+                    metrics_parts.append(f"Volatility:{result['behavioral_volatility']:4.2f}")
+
+                # QoL
+                if result['qol_score'] is not None:
+                    metrics_parts.append(f"QoL:{result['qol_score']:5.1f}")
+
+                metrics_str = " | ".join(metrics_parts)
+                print(f"{status} [{completed}/{len(tasks)}] {model_label} {policy_label} (run{task['run']}) → {metrics_str}")
             else:
-                print(f"{status} [{completed}/{len(tasks)}] Go:{task['go_out_prob']*100:.0f}% Mask:{task['mask_prob']*100:.0f}% (run {task['run']}) → FAILED")
-    
+                error_msg = result.get('error', 'Unknown error')
+                print(f"{status} [{completed}/{len(tasks)}] {task['model']} {task['policy']} (run {task['run']}) → FAILED: {error_msg}")
+
     # Analyze results
     print("\n" + "="*60)
-    print("📊 RESULTS SUMMARY")
+    print("📊 COMPARATIVE RESULTS")
     print("="*60)
-    
+
     df = create_comparison_dataframe(results)
     df.to_csv(f"{results_dir}/comparison_results.csv", index=False)
-    
+
     # Show summary by model and policy
     summary = df.groupby(['model', 'policy']).agg({
         'infection_rate': ['mean', 'std'],
+        'peak_infection_rate': ['mean', 'std'],
+        'peak_day': ['mean', 'std'],
+        'behavioral_volatility': ['mean', 'std'],
         'go_out_rate': ['mean', 'std'],
         'mask_rate': ['mean', 'std'],
-        'qol_score': ['mean', 'std']
+        'qol_score': ['mean', 'std', 'count']
     }).round(2)
-    
-    print("\nInfection Rates (%):")
+
+    print("\n📈 Attack Rate (Total Infected %):")
     print(summary['infection_rate'])
-    
-    print("\nQuality of Life Scores:")
+
+    print("\n🔺 Peak Infection Rate (%):")
+    print(summary['peak_infection_rate'])
+
+    print("\n⏰ Peak Timing (Day):")
+    print(summary['peak_day'])
+
+    print("\n📊 Behavioral Volatility (Change Magnitude):")
+    print(summary['behavioral_volatility'])
+
+    print("\n😷 Mask Wearing Rates (%):")
+    print(summary['mask_rate'])
+
+    print("\n💚 Quality of Life Scores:")
     print(summary['qol_score'])
-    
+
+    # Statistical comparison if both models tested
+    if len(test_models) == 2:
+        print("\n" + "="*60)
+        print("📊 MODEL COMPARISON (Rule-based vs LLM)")
+        print("="*60)
+
+        for policy in policies:
+            rule_data = df[(df['model'] == 'rule_based') & (df['policy'] == policy)]
+            llm_data = df[(df['model'] == 'llm') & (df['policy'] == policy)]
+
+            if len(rule_data) > 0 and len(llm_data) > 0:
+                print(f"\n📋 Policy: {policy}")
+
+                # Attack rate
+                print(f"  Attack Rate:")
+                print(f"    Rule-based: {rule_data['infection_rate'].mean():.1f}% ± {rule_data['infection_rate'].std():.1f}%")
+                print(f"    LLM:        {llm_data['infection_rate'].mean():.1f}% ± {llm_data['infection_rate'].std():.1f}%")
+
+                # Peak metrics
+                print(f"  Peak Infection:")
+                print(f"    Rule-based: {rule_data['peak_infection_rate'].mean():.1f}% at day {rule_data['peak_day'].mean():.1f}")
+                print(f"    LLM:        {llm_data['peak_infection_rate'].mean():.1f}% at day {llm_data['peak_day'].mean():.1f}")
+
+                # Behavioral volatility
+                print(f"  Behavioral Volatility:")
+                print(f"    Rule-based: {rule_data['behavioral_volatility'].mean():.3f} ± {rule_data['behavioral_volatility'].std():.3f}")
+                print(f"    LLM:        {llm_data['behavioral_volatility'].mean():.3f} ± {llm_data['behavioral_volatility'].std():.3f}")
+
+                # QoL comparison (LLM only)
+                llm_qol = llm_data['qol_score'].dropna()
+                if len(llm_qol) > 0:
+                    print(f"  Quality of Life:")
+                    print(f"    LLM:        {llm_qol.mean():.2f} ± {llm_qol.std():.2f}")
+                    print(f"    Rule-based: N/A (cannot self-assess)")
+                    print(f"  → LLM reveals subjective well-being that rule-based cannot capture")
+
     # Save configuration
     config = {
-        'experiment': 'llm_policy_experiment',
-        'model': 'llm_with_reflection',
-        'policies': POLICIES,
+        'experiment': 'model_comparison',
+        'models': test_models,
+        'policies': policies,
         'runs_per_condition': runs_per_condition,
         'days': days,
+        'rule_based_params': {
+            'go_out_prob': DEFAULT_GO_OUT_PROBABILITY,
+            'mask_prob': DEFAULT_MASK_PROBABILITY
+        },
+        'epidemic_params': {
+            'transmission_rate': BASE_TRANSMISSION_RATE,
+            'household_transmission_rate': HOUSEHOLD_TRANSMISSION_RATE,
+            'initial_infected': INITIAL_INFECTED,
+            'initial_exposed': INITIAL_EXPOSED
+        },
         'timestamp': timestamp
     }
-    
+
     with open(f"{results_dir}/experiment_config.json", 'w') as f:
         json.dump(config, f, indent=2)
-    
+
     print(f"\n✅ Results saved to: {results_dir}")
     return results_dir
+
+
+# Legacy function name for backward compatibility
+def llm_policy_experiment(days=14, runs_per_condition=3, output_dir="results", max_workers=4):
+    """Legacy: Test LLM with different policies (now wraps compare_models_experiment)"""
+    return compare_models_experiment(
+        days=days,
+        runs_per_condition=runs_per_condition,
+        output_dir=output_dir,
+        max_workers=max_workers,
+        models="llm",
+        policies=["authoritative", "advisory", "fear_based"]
+    )
 
 
 # ============================================================================
@@ -176,10 +338,9 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
     results_dir = f"{output_dir}/parameter_sweep_{timestamp}"
     os.makedirs(results_dir, exist_ok=True)
     
-    # Test ALL parameter combinations (10x10 = 100 combinations)
-    # From 10% to 100% in 10% increments (skip 0% as unrealistic)
-    GO_OUT_PROBS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
-    MASK_PROBS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+    # Test ALL parameter combinations (from constants)
+    GO_OUT_PROBS = GO_OUT_PROB_RANGE
+    MASK_PROBS = MASK_PROB_RANGE
     
     print("\n" + "="*60)
     print("🔍 PARAMETER SWEEP EXPERIMENT")
@@ -281,6 +442,10 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
                         info_parts.append(f"Waves:{result['num_peaks']}")
                     # Don't show "Waves:1" as it's redundant
 
+                # Behavioral volatility
+                if result.get('behavioral_volatility', 0) > 0:
+                    info_parts.append(f"Vol:{result['behavioral_volatility']:.3f}")
+
                 info_str = " | ".join(info_parts) if info_parts else "No data"
 
                 print(f"{status} [{completed}/{len(tasks)}] Go:{int(task['go_out_prob']*100):3}% Mask:{int(task['mask_prob']*100):3}% (r{task['run']}) → {info_str}")
@@ -292,7 +457,8 @@ def parameter_sweep_experiment(days=7, runs_per_combo=2, output_dir="results", m
                     print(f"   Average: {avg_infection:.1f}% ± {std_dev:.1f}% (variance: {variance:.1f})")
                     print(f"   Estimated time remaining: {(len(tasks)-completed)*0.5:.0f} seconds\n")
             else:
-                print(f"{status} [{completed}/{len(tasks)}] Go:{int(task['go_out_prob']*100):3}% Mask:{int(task['mask_prob']*100):3}% (run {task['run']}) → FAILED")
+                error_msg = result.get('error', 'Unknown error')
+                print(f"{status} [{completed}/{len(tasks)}] Go:{int(task['go_out_prob']*100):3}% Mask:{int(task['mask_prob']*100):3}% (run {task['run']}) → FAILED: {error_msg}")
     
     # Create lookup table
     print("\n" + "="*60)
@@ -421,11 +587,18 @@ def single_run_experiment(model="llm", policy="advisory", days=7, output_dir="re
     
     if result['success']:
         print("\n✅ Simulation completed successfully!")
-        print(f"Infection rate: {result['infection_rate']:.1f}%")
-        print(f"Go-out rate: {result['go_out_rate']:.1f}%")
-        print(f"Mask rate: {result['mask_rate']:.1f}%")
+        print("\n📊 EPIDEMIC METRICS:")
+        print(f"  Attack Rate (Total Infected): {result['infection_rate']:.1f}%")
+        print(f"  Peak Infection Rate: {result['peak_infection_rate']:.1f}% at day {result['peak_day']:.0f}")
+
+        print("\n👥 BEHAVIORAL METRICS:")
+        print(f"  Go-out rate: {result['go_out_rate']:.1f}%")
+        print(f"  Mask rate: {result['mask_rate']:.1f}%")
+        print(f"  Behavioral Volatility: {result['behavioral_volatility']:.3f}")
+
         if result['qol_score'] is not None:
-            print(f"Quality of Life: {result['qol_score']:.2f}")
+            print("\n💚 QUALITY OF LIFE:")
+            print(f"  QoL Score: {result['qol_score']:.2f}")
     else:
         print(f"\n❌ Simulation failed: {result.get('error', 'Unknown error')}")
     
@@ -436,70 +609,98 @@ def single_run_experiment(model="llm", policy="advisory", days=7, output_dir="re
 # HELPER FUNCTIONS
 # ============================================================================
 
-def run_single_simulation(task):
+def _build_simulation_command(task: Dict) -> List[str]:
     """
-    Run a single simulation based on task parameters.
-    
+    Build command-line arguments for simulation (DRY helper).
+
     Args:
-        task: Dictionary with simulation parameters
-    
+        task: Task configuration dict
+
     Returns:
-        Dictionary with results
+        List of command-line arguments
     """
-    
-    # Build command based on model type
+    # Common epidemic parameters (no duplication!)
+    epidemic_params = [
+        "--transmission-rate", str(BASE_TRANSMISSION_RATE),
+        "--household-transmission-rate", str(HOUSEHOLD_TRANSMISSION_RATE),
+        "--initial-infected", str(INITIAL_INFECTED),
+        "--initial-exposed", str(INITIAL_EXPOSED),
+    ]
+
+    # Generate unique seed based on task_id (ensures every simulation has different seed)
+    # For parameter sweep: different (go_prob, mask_prob, run) → different seed
+    # For model comparison: different (model, policy, run) → different seed
+    seed = SEED_BASE + task.get('id', task.get('run', 0))
+
+    # Base command
+    cmd = [
+        sys.executable, "main.py",
+        "--ablation-mode", "llm_with_reflection" if task['model'] == 'llm' else "rule_based",
+        "--policy-style", task.get('policy', 'informational'),
+        "--hours", str(task['days'] * 24),
+        "--output-dir", task['output_dir'],
+        "--seed", str(seed),
+        "--no-clear",
+    ]
+
+    # Add epidemic parameters
+    cmd.extend(epidemic_params)
+
+    # Add sampling interval for LLM models
     if task['model'] == 'llm':
-        cmd = [
-            sys.executable, "main.py",
-            "--ablation-mode", "llm_with_reflection",
-            "--policy-style", task.get('policy', 'informational'),
-            "--hours", str(task['days'] * 24),
-            "--output-dir", task['output_dir'],
-            "--seed", str(1000 + task.get('run', 0)),
-            "--no-clear",
-            # Realistic parameters: outside high per contact (but rare), household low (but continuous)
-            "--transmission-rate", "0.15",
-            "--household-transmission-rate", "0.01",
-            "--initial-infected", "0",
-            "--initial-exposed", "5"
-        ]
-    elif task['model'] == 'rule_based':
-        cmd = [
-            sys.executable, "main.py",
-            "--ablation-mode", "rule_based",
-            "--policy-style", task.get('policy', 'informational'),
-            "--hours", str(task['days'] * 24),
-            "--output-dir", task['output_dir'],
-            "--seed", str(1000 + task.get('run', 0)),
-            "--no-clear",
-            # Realistic parameters: outside high per contact (but rare), household low (but continuous)
-            "--transmission-rate", "0.15",
-            "--household-transmission-rate", "0.01",
-            "--initial-infected", "0",
-            "--initial-exposed", "5"
-        ]
-        # Add probability parameters if specified (for parameter sweep)
+        sampling_interval = task.get('sampling_interval', 5)  # Default 5 days
+        cmd.extend(["--sampling-interval", str(sampling_interval)])
+
+    # Add rule-based probabilities if specified
+    if task['model'] == 'rule_based':
         if 'go_out_prob' in task:
             cmd.extend(["--go-out-prob", str(task['go_out_prob'])])
         if 'mask_prob' in task:
             cmd.extend(["--mask-prob", str(task['mask_prob'])])
-    else:
-        return {'success': False, 'error': f"Unknown model: {task['model']}"}
-    
+
+    return cmd
+
+
+def run_single_simulation(task: Dict) -> Dict:
+    """
+    Run a single simulation based on task parameters.
+
+    Args:
+        task: Dictionary with simulation parameters
+
+    Returns:
+        Dictionary with results
+    """
+    # Validate model type
+    if task['model'] not in ['llm', 'rule_based']:
+        return {'task_id': task['id'], 'success': False, 'error': f"Unknown model: {task['model']}"}
+
+    # Build command (no duplication!)
+    cmd = _build_simulation_command(task)
+
     # Run simulation
     try:
         result = subprocess.run(
             cmd,
             capture_output=True,
             text=True,
-            timeout=300  # 5 minutes max
+            timeout=SIMULATION_TIMEOUT_SECONDS
         )
-        
+
         success = result.returncode == 0
-        
+
+        # If failed, return error info
+        if not success:
+            error_msg = result.stderr[-500:] if result.stderr else "Unknown error (no stderr)"
+            return {
+                'task_id': task['id'],
+                'success': False,
+                'error': f"Exit code {result.returncode}: {error_msg}"
+            }
+
         # Extract metrics from output files
         metrics = extract_metrics(task['output_dir'])
-        
+
         return {
             'task_id': task['id'],
             'model': task['model'],
@@ -514,11 +715,14 @@ def run_single_simulation(task):
             'all_peaks': metrics.get('all_peaks', []),
             'go_out_rate': metrics.get('go_out_rate', 0),
             'mask_rate': metrics.get('mask_rate', 0),
+            'behavioral_volatility': metrics.get('behavioral_volatility', 0),
+            'go_out_volatility': metrics.get('go_out_volatility', 0),
+            'mask_volatility': metrics.get('mask_volatility', 0),
             'qol_score': metrics.get('qol_score', None),
-            'go_out_prob': task.get('go_out_prob', 0.6),
-            'mask_prob': task.get('mask_prob', 0.3)
+            'go_out_prob': task.get('go_out_prob', DEFAULT_GO_OUT_PROBABILITY),
+            'mask_prob': task.get('mask_prob', DEFAULT_MASK_PROBABILITY)
         }
-        
+
     except subprocess.TimeoutExpired:
         return {'task_id': task['id'], 'success': False, 'error': 'Timeout'}
     except Exception as e:
@@ -650,6 +854,20 @@ def extract_metrics(output_dir):
                 metrics['max_mask_rate'] = df['mask_wearing_rate'].max()
                 metrics['go_out_variance'] = df['go_out_rate'].var()
                 metrics['mask_variance'] = df['mask_wearing_rate'].var()
+
+                # Behavioral Volatility: std of day-to-day changes (measures behavior change magnitude)
+                # Higher volatility = more erratic behavior changes
+                if len(df) > 1:
+                    go_out_changes = df['go_out_rate'].diff().dropna()
+                    mask_changes = df['mask_wearing_rate'].diff().dropna()
+                    metrics['go_out_volatility'] = go_out_changes.std() if len(go_out_changes) > 0 else 0
+                    metrics['mask_volatility'] = mask_changes.std() if len(mask_changes) > 0 else 0
+                    # Combined volatility (average of both)
+                    metrics['behavioral_volatility'] = (metrics['go_out_volatility'] + metrics['mask_volatility']) / 2
+                else:
+                    metrics['go_out_volatility'] = 0
+                    metrics['mask_volatility'] = 0
+                    metrics['behavioral_volatility'] = 0
         except:
             pass
 
@@ -690,26 +908,34 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Compare models:
-  python run_experiment.py compare_models --days 14 --runs 3
-  
-  # Parameter sweep:
+  # Compare both models (recommended):
+  python run_experiment.py compare_models --days 30 --runs 5 --models both
+
+  # Test LLM only with all policies:
+  python run_experiment.py compare_models --models llm --policy all --runs 3
+
+  # Parameter sweep (rule-based baseline):
   python run_experiment.py parameter_sweep --days 7
-  
-  # Single run:
+
+  # Single run for testing:
   python run_experiment.py single_run --model llm --policy advisory
         """
     )
     
     subparsers = parser.add_subparsers(dest='experiment', help='Experiment type')
     
-    # LLM policy experiment
+    # Model comparison experiment
     compare_parser = subparsers.add_parser('compare_models',
-                                          help='Test LLM with different policies')
+                                          help='Compare rule-based vs LLM models')
     compare_parser.add_argument('--days', type=int, default=14,
                                help='Simulation days (default: 14)')
     compare_parser.add_argument('--runs', type=int, default=3,
                                help='Runs per condition (default: 3)')
+    compare_parser.add_argument('--models', type=str, default='both',
+                               choices=['both', 'llm', 'rule_based'],
+                               help='Which models to test (default: both)')
+    compare_parser.add_argument('--policy', type=str, default=None,
+                               help='Single policy to test (default: advisory). Use "all" for all policies.')
     compare_parser.add_argument('--output', type=str, default='results',
                                help='Output directory (default: results)')
     compare_parser.add_argument('--workers', type=int, default=4,
@@ -749,11 +975,21 @@ Examples:
     
     # Run selected experiment
     if args.experiment == 'compare_models':
-        llm_policy_experiment(
+        # Handle policy argument
+        if args.policy == 'all':
+            policies = ['authoritative', 'advisory', 'fear_based']
+        elif args.policy:
+            policies = [args.policy]
+        else:
+            policies = None  # Use default
+
+        compare_models_experiment(
             days=args.days,
             runs_per_condition=args.runs,
             output_dir=args.output,
-            max_workers=args.workers
+            max_workers=args.workers,
+            models=args.models,
+            policies=policies
         )
     elif args.experiment == 'parameter_sweep':
         parameter_sweep_experiment(

@@ -103,21 +103,29 @@ class Agent:
     def make_daily_plan(self, plan: Dict[str, bool], day: int, hour: int, llm_decision_maker=None):
         """
         Set the daily plan for the agent using natural language descriptions.
+        LLM agents have full autonomy over their decisions, including when sick.
         """
         if not self.is_alive():
             self.daily_plan = {"go_out": False, "wear_mask": False}
             return
 
-        # If agent is isolating (decided by transmission engine), enforce staying home
-        # But let non-isolating infected agents make their own decisions
-        if self.should_isolate():
-            self.daily_plan = {"go_out": False, "wear_mask": False}
-            self._update_daily_memory("behavior", "Staying home due to illness", day, hour)
-            return
+        # Check if this agent is using LLM today
+        is_llm_agent = self._is_llm_agent(llm_decision_maker, day)
 
-        # For infected but non-isolating agents, let them decide (LLM or rules)
-        # This includes asymptomatic and non-compliant symptomatic agents
-        self.daily_plan = plan
+        # LLM agents make fully autonomous decisions
+        # They see "I feel sick" in their memories and decide whether to isolate
+        # (Economic pressure might make them go out despite being sick - this is realistic)
+        if is_llm_agent:
+            self.daily_plan = plan
+            # LLM agents decide freely based on their memories
+        else:
+            # Rule-based agents: enforce isolation if flagged by transmission engine
+            if self.should_isolate():
+                self.daily_plan = {"go_out": False, "wear_mask": False}
+                self._update_daily_memory("behavior", "Staying home due to illness", day, hour)
+                return
+            else:
+                self.daily_plan = plan
         
         # Store consolidated behavior memory
         go_out = self.daily_plan.get('go_out', False)
@@ -359,11 +367,17 @@ class Agent:
                 return memory.content
         return None
 
+    def _is_llm_agent(self, llm_decision_maker, day: int) -> bool:
+        """Check if this agent is using LLM for decisions today."""
+        if not llm_decision_maker or not hasattr(llm_decision_maker, 'daily_sampled_agents'):
+            return False
+        return self.agent_id in llm_decision_maker.daily_sampled_agents.get(day, set())
+
     def end_of_day_cleanup(self):
         """Reset daily counters and save transition data."""
         # Save current plan for behavior transition tracking
         self.previous_day_plan = self.daily_plan.copy() if self.daily_plan else {"go_out": False, "wear_mask": False}
-        
+
         # Reset daily counters
         self.score = 0
         self.daily_interactions.clear()

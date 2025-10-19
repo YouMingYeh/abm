@@ -178,10 +178,10 @@ class ABMSimulation:
         
         # Track daily behavior patterns
         self.track_daily_behaviors(self.current_day)
-        
-        # Collect LLM-based QoL assessments (only for LLM agents)
-        if self.llm_qol_service:
-            self.llm_qol_service.collect_daily_qol(living_agents, self.current_day)
+
+        # NOTE: QoL assessment moved to end of simulation (see save_quality_of_life_data)
+        # Agents will reflect on the ENTIRE 30-day experience in one final assessment
+        # instead of evaluating each day independently
 
     def _process_hourly_actions(self, hour_of_day: int) -> None:
         """Process hourly actions for all living agents."""
@@ -225,9 +225,11 @@ class ABMSimulation:
     def _handle_end_of_day(self) -> None:
         """Handle end of day reflections and data collection."""
         living_agents = self._get_living_agents()
-        
-        # Use decision service for end-of-day reflections
-        valid_reflections = self.decision_service.process_end_of_day_reflections(living_agents, self.current_day)
+
+        # Use decision service for end-of-day reflections (pass today's news)
+        valid_reflections = self.decision_service.process_end_of_day_reflections(
+            living_agents, self.current_day, self.daily_news
+        )
         
         # Record comprehensive daily data if we have reflections
         if valid_reflections:
@@ -334,11 +336,15 @@ class ABMSimulation:
         """Save LLM-based Quality of Life data (self-assessed)."""
         results_dir = self.output_dir
         os.makedirs(results_dir, exist_ok=True)
-        
-        # Save LLM QoL assessments if available
+
+        # Collect final QoL assessment from LLM agents (once at end of simulation)
         if self.llm_qol_service:
+            living_agents = self._get_living_agents()
+            self.llm_qol_service.collect_final_qol(living_agents, self.current_day)
+
+            # Save QoL data
             self.llm_qol_service.save_qol_data(results_dir)
-            
+
             # Print cost summary for QoL assessments
             cost_impact = self.llm_qol_service.get_cost_impact()
             if cost_impact['qol_calls'] > 0:
