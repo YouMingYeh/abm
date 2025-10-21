@@ -50,6 +50,8 @@ class ABMSimulation:
         # Core simulation components
         self.agents: List[Agent] = []
         self.home_positions: List[Position] = []
+        self.school_positions: List[Position] = []  # Fixed school locations
+        self.workplace_positions: List[Position] = []  # Fixed workplace locations
         self.metrics = SimulationMetrics()
         self.llm_qol_service = None  # Will be initialized with LLM decision maker
         self.enhanced_metrics = EnhancedMetricsTracker(self.output_dir)  # Professor's comprehensive tracking
@@ -89,6 +91,8 @@ class ABMSimulation:
         # Initialize simulation
         self._initialize_homes()
         self._initialize_agents()
+        self._initialize_locations()  # Create schools and workplaces
+        self._assign_agent_roles_and_schedules()  # Assign roles and generate fixed schedules
         
         
     
@@ -133,7 +137,125 @@ class ABMSimulation:
                 epidemic_config=self.epidemic_config
             )
             self.agents.append(agent)
-    
+
+    def _initialize_locations(self) -> None:
+        """Create fixed school and workplace positions."""
+        # Create schools (10% of homes, min 3)
+        num_schools = max(3, self.sim_config.num_homes // 10)
+        # Create workplaces (20% of homes, min 5)
+        num_workplaces = max(5, self.sim_config.num_homes // 5)
+
+        used_positions = set((pos.x, pos.y) for pos in self.home_positions)
+
+        # Create schools
+        for _ in range(num_schools):
+            while True:
+                x = random.randint(0, self.sim_config.grid_size - 1)
+                y = random.randint(0, self.sim_config.grid_size - 1)
+                pos_tuple = (x, y)
+
+                if pos_tuple not in used_positions:
+                    used_positions.add(pos_tuple)
+                    self.school_positions.append(Position(x, y))
+                    break
+
+        # Create workplaces
+        for _ in range(num_workplaces):
+            while True:
+                x = random.randint(0, self.sim_config.grid_size - 1)
+                y = random.randint(0, self.sim_config.grid_size - 1)
+                pos_tuple = (x, y)
+
+                if pos_tuple not in used_positions:
+                    used_positions.add(pos_tuple)
+                    self.workplace_positions.append(Position(x, y))
+                    break
+
+    def _assign_agent_roles_and_schedules(self) -> None:
+        """
+        Assign each agent a role (student/worker/stay_home) and generate fixed daily schedule.
+        Proportions: 25% students, 55% workers, 20% stay-at-home
+        """
+        num_agents = len(self.agents)
+        num_students = int(num_agents * 0.25)
+        num_workers = int(num_agents * 0.55)
+        # Rest are stay-at-home
+
+        # Shuffle agents for random role assignment
+        agent_indices = list(range(num_agents))
+        random.shuffle(agent_indices)
+
+        # Assign students
+        for i in range(num_students):
+            agent = self.agents[agent_indices[i]]
+            agent.role = "student"
+            # Assign to nearest school
+            nearest_school_idx = self._find_nearest_location(agent.home_position, self.school_positions)
+            agent.assigned_location_id = nearest_school_idx
+            agent.assigned_location_position = self.school_positions[nearest_school_idx]
+            # Generate student schedule: school from 8am to 3pm, home otherwise
+            agent.daily_schedule = self._generate_student_schedule()
+
+        # Assign workers
+        for i in range(num_students, num_students + num_workers):
+            agent = self.agents[agent_indices[i]]
+            agent.role = "worker"
+            # Assign to nearest workplace
+            nearest_workplace_idx = self._find_nearest_location(agent.home_position, self.workplace_positions)
+            agent.assigned_location_id = nearest_workplace_idx
+            agent.assigned_location_position = self.workplace_positions[nearest_workplace_idx]
+            # Generate worker schedule: work from 9am to 6pm, home otherwise
+            agent.daily_schedule = self._generate_worker_schedule()
+
+        # Assign stay-at-home
+        for i in range(num_students + num_workers, num_agents):
+            agent = self.agents[agent_indices[i]]
+            agent.role = "stay_home"
+            agent.assigned_location_id = None
+            agent.assigned_location_position = None
+            # Generate stay-home schedule: always at home
+            agent.daily_schedule = self._generate_stay_home_schedule()
+
+    def _find_nearest_location(self, home_pos: Position, locations: List[Position]) -> int:
+        """Find the nearest location to a given home position."""
+        min_distance = float('inf')
+        nearest_idx = 0
+
+        for idx, loc_pos in enumerate(locations):
+            distance = home_pos.distance_to(loc_pos)
+            if distance < min_distance:
+                min_distance = distance
+                nearest_idx = idx
+
+        return nearest_idx
+
+    def _generate_student_schedule(self) -> Dict[int, str]:
+        """Generate fixed daily schedule for students: school 8am-3pm."""
+        schedule = {}
+        for hour in range(24):
+            if 8 <= hour < 15:  # 8am to 2:59pm
+                schedule[hour] = "school"
+            else:
+                schedule[hour] = "home"
+        return schedule
+
+    def _generate_worker_schedule(self) -> Dict[int, str]:
+        """Generate fixed daily schedule for workers: work 9am-6pm."""
+        schedule = {}
+        for hour in range(24):
+            if 9 <= hour < 18:  # 9am to 5:59pm
+                schedule[hour] = "workplace"
+            else:
+                schedule[hour] = "home"
+        return schedule
+
+    def _generate_stay_home_schedule(self) -> Dict[int, str]:
+        """Generate fixed daily schedule for stay-at-home: always home."""
+        schedule = {}
+        for hour in range(24):
+            schedule[hour] = "home"
+        return schedule
+
     def simulate_hour(self) -> None:
         """Simulate one hour of agent behavior using the new memory-driven lifecycle."""
         hour_of_day = self.current_hour % 24
@@ -186,14 +308,11 @@ class ABMSimulation:
     def _process_hourly_actions(self, hour_of_day: int) -> None:
         """Process hourly actions for all living agents."""
         living_agents = self._get_living_agents()
-        
+
         for agent in living_agents:
             # Execute plans during active hours
             if 8 <= hour_of_day < 22:
-                agent.execute_plan(self.sim_config.grid_size)
-
-            # Update scores
-            self._update_agent_scores(agent)
+                agent.execute_plan(current_hour=hour_of_day)
             
             # Enforce night curfew
             if hour_of_day >= 22 or hour_of_day < 6:
@@ -277,12 +396,6 @@ class ABMSimulation:
         return epidemic_context
 
 
-    def _update_agent_scores(self, agent: Agent) -> None:
-        """Update agent scores based on current state."""
-        if agent.state == AgentState.OUTSIDE:
-            agent.score += self.epidemic_config.timescore_point
-        if agent.health_state == HealthState.INFECTED:
-            agent.score += self.epidemic_config.timepenalty_infected
 
 
     def _update_epidemic_metrics(self) -> None:

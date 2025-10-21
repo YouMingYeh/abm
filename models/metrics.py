@@ -156,4 +156,4 @@ class SimulationMetrics:
         self.current_day = day
         self.activity_percentage = (self.agents_outside / self.total_agents * 100) if self.total_agents > 0 else 0
         self.peak_activity = max(self.peak_activity, self.activity_percentage)
-        self.total_trips = sum(agent.trip_count for agent in agents)
+        # trip_count removed - not used
