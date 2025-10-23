@@ -74,12 +74,10 @@ Respond in JSON format with descriptive text:
                 config={'temperature': LLM_QOL_TEMPERATURE, 'max_output_tokens': LLM_QOL_MAX_TOKENS}
             )
 
-            # Parse Stage 1 JSON
-            feelings_match = re.search(r'\{.*\}', stage1_response.text, re.DOTALL)
-            if not feelings_match:
+            # Parse Stage 1 JSON (robust extraction)
+            feelings = self._extract_json(stage1_response.text)
+            if not feelings:
                 return self._empty_result("Could not parse feelings from Stage 1")
-
-            feelings = json.loads(feelings_match.group())
 
             # ========== STAGE 2: Rate Based on Feelings ==========
             stage2_prompt = f"""Based on your own reflections:
@@ -107,12 +105,10 @@ Respond in JSON:
                 config={'temperature': LLM_QOL_TEMPERATURE, 'max_output_tokens': 100}
             )
 
-            # Parse Stage 2 JSON
-            ratings_match = re.search(r'\{.*\}', stage2_response.text, re.DOTALL)
-            if not ratings_match:
-                return self._empty_result("Could not parse ratings from Stage 2")
-
-            result = json.loads(ratings_match.group())
+            # Parse Stage 2 JSON (robust extraction)
+            result = self._extract_json(stage2_response.text)
+            if not result:
+                return self._empty_result(f"Could not parse ratings from Stage 2: {stage2_response.text[:200]}")
 
             # Validate and normalize scores
             for dim in QOL_DIMENSIONS:
@@ -136,6 +132,73 @@ Respond in JSON:
 
         except Exception as e:
             return self._empty_result(f"Assessment failed: {str(e)}")
+
+    def _extract_json(self, text: str) -> Dict:
+        """
+        Robust JSON extraction from LLM response.
+        Handles markdown code blocks, extra text, and various formats.
+        """
+        if not text:
+            return None
+
+        # Try 1: Remove markdown code blocks if present
+        # Pattern: ```json ... ``` or ``` ... ```
+        code_block_match = re.search(r'```(?:json)?\s*(\{.*?\})\s*```', text, re.DOTALL)
+        if code_block_match:
+            try:
+                return json.loads(code_block_match.group(1))
+            except json.JSONDecodeError:
+                pass
+
+        # Try 2: Find any JSON object in the text
+        json_match = re.search(r'\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}', text, re.DOTALL)
+        if json_match:
+            try:
+                return json.loads(json_match.group())
+            except json.JSONDecodeError:
+                pass
+
+        # Try 3: More aggressive - find anything between { and }
+        brace_match = re.search(r'\{.*\}', text, re.DOTALL)
+        if brace_match:
+            try:
+                # Clean up common issues
+                json_text = brace_match.group()
+                # Remove comments
+                json_text = re.sub(r'//.*?\n', '', json_text)
+                json_text = re.sub(r'/\*.*?\*/', '', json_text, flags=re.DOTALL)
+                return json.loads(json_text)
+            except json.JSONDecodeError:
+                pass
+
+        # Try 4: Manual key-value extraction as last resort
+        try:
+            result = {}
+            # Look for "key": value patterns
+            for match in re.finditer(r'"([^"]+)":\s*([^,}\n]+)', text):
+                key = match.group(1)
+                value = match.group(2).strip()
+                # Try to parse value
+                try:
+                    # Remove quotes if present
+                    value = value.strip('"').strip("'")
+                    # Try as number
+                    if '.' in value:
+                        result[key] = float(value)
+                    else:
+                        try:
+                            result[key] = int(value)
+                        except ValueError:
+                            result[key] = value
+                except:
+                    result[key] = value
+
+            if result:
+                return result
+        except:
+            pass
+
+        return None
 
     def _clamp_score(self, score: float) -> float:
         """Ensure score is within valid range."""
