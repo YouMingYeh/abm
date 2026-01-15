@@ -13,8 +13,8 @@ from config.settings import SimulationConfig, EpidemicConfig, VisualizationConfi
 from models.agent import Agent
 from models.government import Government
 from models.position import Position
-from models.metrics import SimulationMetrics, Interaction
-from models.enums import AgentState, TimeOfDay, HealthState
+from models.metrics import SimulationMetrics
+from models.enums import AgentState, HealthState
 from services.llm_qol_service import LLMQoLService
 from models.enhanced_metrics import EnhancedMetricsTracker
 from epidemic.transmission import TransmissionEngine
@@ -564,7 +564,7 @@ class ABMSimulation:
             'total_deaths': epidemic.total_deaths,
             'total_transmission_events': len(epidemic.transmission_events),
             'successful_transmissions': len([e for e in epidemic.transmission_events if e.successful]),
-            'attack_rate': ((epidemic.infected + epidemic.recovered + epidemic.dead) / self.sim_config.num_agents) * 100,
+            'attack_rate': (epidemic.total_infections / self.sim_config.num_agents) * 100,
             'mortality_rate': (epidemic.dead / max(1, epidemic.total_infections)) * 100,
             'government_policy_style': self.government_config.policy_style,
             'semantic_outcomes_enabled': self.government_config.use_semantic_outcomes
@@ -783,7 +783,13 @@ class ABMSimulation:
             final_recovered = self.metrics.epidemic_metrics.recovered
             final_dead = self.metrics.epidemic_metrics.dead
             print(f"Final Epidemic State: {final_infected} infected, {final_recovered} recovered, {final_dead} dead")
-    
+
+        # Save all data (same as run_simulation)
+        self.save_agent_memories()
+        self.save_quality_of_life_data()
+        if self.epidemic_config.enabled:
+            self.save_epidemic_dynamics()
+
     def generate_epidemic_report(self) -> None:
         """Generate a comprehensive epidemic report with basic ASCII visualization."""
         if not self.epidemic_config.enabled or not self.hourly_epidemic_data:

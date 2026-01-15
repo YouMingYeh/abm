@@ -3,14 +3,16 @@ Interval-based LLM Decision Maker.
 Runs ALL 100 agents every N days (default: 5 days).
 """
 
-from typing import Dict, List, Optional
+from typing import Dict, List
 import random
 import json
-import google.genai as genai
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from models.memory import MemoryItem
 from llm.qol_self_assessment import QoLSelfAssessment
+from llm.llm_client import LLMClient
 from config.constants import (
+    LLM_PROVIDER,
     LLM_MODEL_NAME,
     LLM_DECISION_TEMPERATURE,
     LLM_DECISION_MAX_TOKENS,
@@ -55,10 +57,10 @@ class IntervalDecisionMaker:
         # Fix random seed for reproducibility
         if random_seed is not None:
             random.seed(random_seed)
-            print(f"🎲 Random seed set: {random_seed}")
+            print(f"   Random seed set: {random_seed}")
 
-        # Single LLM client (Google AI SDK is thread-safe)
-        self.client = genai.Client(api_key=api_key)
+        # Unified LLM client (supports Gemini and OpenAI)
+        self.client = LLMClient(provider=LLM_PROVIDER, api_key=api_key, model_name=LLM_MODEL_NAME)
 
         # Lazy init QoL assessor
         self.qol_assessor = None
@@ -98,17 +100,14 @@ class IntervalDecisionMaker:
         try:
             prompt = self._construct_prompt(recent_memories, current_hour, current_day)
 
-            response = self.client.models.generate_content(
-                model=LLM_MODEL_NAME,
-                contents=prompt,
-                config={
-                    "temperature": LLM_DECISION_TEMPERATURE,
-                    "max_output_tokens": LLM_DECISION_MAX_TOKENS,
-                }
+            response_text = self.client.generate(
+                prompt,
+                temperature=LLM_DECISION_TEMPERATURE,
+                max_tokens=LLM_DECISION_MAX_TOKENS,
             )
 
             # Parse JSON response
-            return self._parse_decision(response.text)
+            return self._parse_decision(response_text)
 
         except Exception as e:
             print(f"⚠️  LLM error (agent {agent_id}): {str(e)[:50]}")
@@ -152,23 +151,38 @@ class IntervalDecisionMaker:
         if not memory_str:
             memory_str = "- No recent memories\n"
 
-        return f"""You are a rational person during an epidemic. Day {current_day}, {current_hour:02d}:00
+        return f"""You are a realistic person during an epidemic. Day {current_day}, {current_hour:02d}:00
 
 Recent memories:
 {memory_str}
 
-Make a CONSISTENT decision based on:
-- Epidemic situation (infection trends)
-- Government policy messages
-- Your recent behavior patterns
+Consider ALL of these factors when making your decision:
 
-Only change your behavior when there is a clear, significant reason.
+HEALTH RISKS:
+- Current infection trends (is the epidemic getting worse or better?)
+- Your exposure risk from going out vs staying home
+
+ECONOMIC NEEDS:
+- You need to work to earn income and pay bills
+- Staying home indefinitely will cause financial hardship
+- Government policies about work requirements
+
+SOCIAL & MENTAL HEALTH:
+- Prolonged isolation causes loneliness and psychological stress
+- Social connections are important for wellbeing
+- Balance safety with maintaining relationships
+
+GOVERNMENT GUIDANCE:
+- What is the government recommending or requiring?
+- Are protective measures available (masks)?
+
+Make a realistic decision that balances health safety with economic and social needs. You can change your behavior based on changing circumstances, but avoid erratic daily flip-flopping.
 
 Respond in JSON format ONLY:
 {{"go_out": true/false, "wear_mask": true/false}}"""
 
     def make_daily_plans_batch(self, agents_data: List[Dict], num_memories: int = None) -> List[Dict[str, bool]]:
-        """Batch process daily plans."""
+        """Batch process daily plans with parallel LLM calls."""
         if not agents_data:
             return []
 
@@ -180,35 +194,53 @@ Respond in JSON format ONLY:
         self._sample_agents_for_day(self.current_day, len(agents_data))
         sampled_ids = self.daily_sampled_agents[self.current_day]
 
-        # Process all agents
-        plans = []
-        for data in agents_data:
-            agent_id = data["agent_id"]
+        # Initialize results dict for all agents
+        results = {}
 
-            if agent_id in sampled_ids:
-                # LLM decision
-                try:
-                    plan = self._make_llm_decision(agent_id, data["memories"], 7, self.current_day)
-                    self.call_count += 1
-                except:
-                    plan = {"go_out": False, "wear_mask": True}
-            else:
-                # Use persistence for non-sampled (or fallback if no history)
+        # Separate sampled vs non-sampled agents
+        sampled_agents = [(i, data) for i, data in enumerate(agents_data) if data["agent_id"] in sampled_ids]
+
+        # Process non-sampled agents first (fast, no LLM)
+        for i, data in enumerate(agents_data):
+            agent_id = data["agent_id"]
+            if agent_id not in sampled_ids:
                 plan = self.agent_last_decisions.get(
                     agent_id,
                     {"go_out": random.random() < self.go_out_prob,
                      "wear_mask": random.random() < self.mask_prob}
                 )
+                results[i] = plan
+                self.agent_last_decisions[agent_id] = plan.copy()
 
-            plans.append(plan)
-            self.agent_last_decisions[agent_id] = plan.copy()
+        # Process sampled agents in parallel (LLM calls)
+        if sampled_agents:
+            def process_agent(idx_data):
+                idx, data = idx_data
+                agent_id = data["agent_id"]
+                try:
+                    plan = self._make_llm_decision(agent_id, data["memories"], 7, self.current_day)
+                except:
+                    plan = {"go_out": False, "wear_mask": True}
+                return idx, agent_id, plan
+
+            # Use 10 parallel workers for LLM calls
+            with ThreadPoolExecutor(max_workers=10) as executor:
+                futures = [executor.submit(process_agent, item) for item in sampled_agents]
+                for future in as_completed(futures):
+                    idx, agent_id, plan = future.result()
+                    results[idx] = plan
+                    self.agent_last_decisions[agent_id] = plan.copy()
+                    self.call_count += 1
+
+        # Build ordered plans list
+        plans = [results[i] for i in range(len(agents_data))]
 
         if sampled_ids:
-            print(f"  → {len(sampled_ids)} LLM calls, {len(agents_data) - len(sampled_ids)} using persistence")
+            print(f"  → {len(sampled_ids)} LLM calls (parallel), {len(agents_data) - len(sampled_ids)} using persistence")
         return plans
 
     def reflect_on_day_batch(self, agents_data: List[Dict]) -> List[str]:
-        """Generate reflections (LLM for ALL agents on day BEFORE sampling day)."""
+        """Generate reflections (LLM for ALL agents on day BEFORE sampling day) with parallel calls."""
         if not agents_data or not self.enable_reflection:
             return [""] * len(agents_data)
 
@@ -220,21 +252,35 @@ Respond in JSON format ONLY:
             # Not a reflection day, return empty strings
             return [""] * len(agents_data)
 
-        # Reflection day: Generate reflections for ALL agents
+        # Reflection day: Generate reflections for ALL agents in parallel
         print(f"\n🤔 Day {self.current_day}: REFLECTION DAY - All {len(agents_data)} agents reflecting (preparing for Day {tomorrow} sampling)")
 
-        reflections = []
-        for data in agents_data:
+        results = {}
+
+        def process_reflection(idx_data):
+            idx, data = idx_data
             try:
                 reflection = self._generate_reflection(data)
-                self.call_count += 1
-                reflections.append(reflection)
+                return idx, reflection, None
             except Exception as e:
-                print(f"⚠️  Reflection error for agent {data.get('agent_id', '?')}: {str(e)[:50]}")
-                reflections.append("")
+                return idx, "", str(e)[:50]
+
+        # Use 10 parallel workers for reflections
+        with ThreadPoolExecutor(max_workers=10) as executor:
+            futures = [executor.submit(process_reflection, (i, data)) for i, data in enumerate(agents_data)]
+            for future in as_completed(futures):
+                idx, reflection, error = future.result()
+                results[idx] = reflection
+                if reflection:
+                    self.call_count += 1
+                elif error:
+                    print(f"⚠️  Reflection error for agent {agents_data[idx].get('agent_id', '?')}: {error}")
+
+        # Build ordered reflections list
+        reflections = [results[i] for i in range(len(agents_data))]
 
         reflection_count = sum(1 for r in reflections if r)
-        print(f"  → {reflection_count} reflections generated successfully")
+        print(f"  → {reflection_count} reflections generated (parallel)")
 
         return reflections
 
@@ -257,16 +303,13 @@ Write a rich, personal reflection (3-5 sentences) covering:
 
 Be authentic and specific to your experiences today. Express your personal thoughts and feelings naturally."""
 
-            response = self.client.models.generate_content(
-                model=LLM_MODEL_NAME,
-                contents=prompt,
-                config={
-                    "temperature": LLM_REFLECTION_TEMPERATURE,
-                    "max_output_tokens": 150,  # Increased for richer content
-                }
+            response_text = self.client.generate(
+                prompt,
+                temperature=LLM_REFLECTION_TEMPERATURE,
+                max_tokens=150,  # Increased for richer content
             )
 
-            return response.text.strip()
+            return response_text.strip()
 
         except Exception as e:
             print(f"⚠️  Reflection error: {str(e)[:50]}")
@@ -300,14 +343,14 @@ Be authentic and specific to your experiences today. Express your personal thoug
         Reduces duplication between news understanding and behavior reasons.
         """
         try:
-            response = self.client.models.generate_content(
-                model=LLM_MODEL_NAME,
-                contents=prompt,
-                config={"temperature": LLM_DECISION_TEMPERATURE, "max_output_tokens": 30}
+            response_text = self.client.generate(
+                prompt,
+                temperature=LLM_DECISION_TEMPERATURE,
+                max_tokens=30
             )
-            return response.text.strip()
+            return response_text.strip()
         except Exception as e:
-            print(f"⚠️ Short text generation error: {str(e)[:50]}")
+            print(f"   Short text generation error: {str(e)[:50]}")
             return default_response
 
     def generate_news_understanding(self, agent_id: int, news: str, policy_style: str) -> str:

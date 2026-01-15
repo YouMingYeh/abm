@@ -275,3 +275,16 @@ simulation_report.txt
 # Scripts moved to directories
 scripts/
 !scripts/run_4_concurrent.sh
+
+# Personal correspondence (do not commit)
+EMAIL_TEMPLATE.md
+email_reply_to_professor.txt
+
+# Generated document files
+*.docx
+final_report_for_professor.html
+professor_report.md
+
+# Legacy/archived analysis scripts
+analysis_scripts/
+archived_experiments/

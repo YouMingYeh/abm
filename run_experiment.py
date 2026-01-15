@@ -56,7 +56,7 @@ from config.constants import (
 # ============================================================================
 
 def compare_models_experiment(days=14, runs_per_condition=3, output_dir="results",
-                              max_workers=4, models="both", policies=None):
+                              max_workers=4, models="both", policies=None, resume_from=None):
     """
     Compare Rule-based vs LLM models with different policy types.
 
@@ -69,15 +69,35 @@ def compare_models_experiment(days=14, runs_per_condition=3, output_dir="results
         max_workers: How many parallel simulations
         models: "both", "llm", or "rule_based"
         policies: List of policies or None for default ["advisory"]
+        resume_from: Path to existing experiment directory to resume from (e.g., "results/model_comparison_20251106_153705")
 
     Returns:
         Path to results directory
     """
 
-    # Setup
-    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    results_dir = f"{output_dir}/model_comparison_{timestamp}"
-    os.makedirs(results_dir, exist_ok=True)
+    # Setup - either resume or create new
+    if resume_from:
+        results_dir = resume_from
+        if not os.path.exists(results_dir):
+            raise ValueError(f"Resume directory does not exist: {results_dir}")
+        print(f"\n🔄 RESUMING EXPERIMENT from: {results_dir}")
+
+        # Load existing config to maintain consistency
+        config_file = f"{results_dir}/experiment_config.json"
+        if os.path.exists(config_file):
+            with open(config_file, 'r') as f:
+                saved_config = json.load(f)
+                # Override parameters with saved config if not explicitly provided
+                if policies is None and 'policies' in saved_config:
+                    policies = saved_config['policies']
+                    print(f"   Using saved policies: {policies}")
+                if 'models' in saved_config:
+                    saved_models = saved_config['models']
+                    print(f"   Saved models: {saved_models}")
+    else:
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        results_dir = f"{output_dir}/model_comparison_{timestamp}"
+        os.makedirs(results_dir, exist_ok=True)
 
     # Default to single policy for fair comparison
     if policies is None:
@@ -156,49 +176,97 @@ def compare_models_experiment(days=14, runs_per_condition=3, output_dir="results
                     tasks.append(task)
                     task_id += 1
 
-    print(f"📊 Running {len(tasks)} simulations...\n")
+    # Check for existing results if resuming
+    existing_results = []
+    completed_tasks = set()
+    if resume_from:
+        print(f"\n🔍 Checking for completed runs...")
+        for task in tasks:
+            if _is_task_completed(task):
+                # Extract metrics from existing run
+                metrics = extract_metrics(task['output_dir'])
+                result = {
+                    'task_id': task['id'],
+                    'model': task['model'],
+                    'policy': task.get('policy', 'informational'),
+                    'run': task.get('run', 0),
+                    'success': True,
+                    'infection_rate': metrics.get('infection_rate', 0),
+                    'total_infected_rate': metrics.get('total_infected_rate', 0),
+                    'peak_infection_rate': metrics.get('peak_infection_rate', 0),
+                    'peak_day': metrics.get('peak_day', 0),
+                    'num_peaks': metrics.get('num_peaks', 0),
+                    'all_peaks': metrics.get('all_peaks', []),
+                    'go_out_rate': metrics.get('go_out_rate', 0),
+                    'mask_rate': metrics.get('mask_rate', 0),
+                    'behavioral_volatility': metrics.get('behavioral_volatility', 0),
+                    'go_out_volatility': metrics.get('go_out_volatility', 0),
+                    'mask_volatility': metrics.get('mask_volatility', 0),
+                    'qol_score': metrics.get('qol_score', None),
+                    'go_out_prob': task.get('go_out_prob', DEFAULT_GO_OUT_PROBABILITY),
+                    'mask_prob': task.get('mask_prob', DEFAULT_MASK_PROBABILITY)
+                }
+                existing_results.append(result)
+                completed_tasks.add(task['id'])
 
-    # Run simulations in parallel
-    results = []
-    with ProcessPoolExecutor(max_workers=max_workers) as executor:
-        future_to_task = {
-            executor.submit(run_single_simulation, task): task
-            for task in tasks
-        }
+        if existing_results:
+            print(f"✅ Found {len(existing_results)} completed runs")
+            print(f"📊 Remaining: {len(tasks) - len(existing_results)} runs to complete\n")
 
-        completed = 0
-        for future in as_completed(future_to_task):
-            task = future_to_task[future]
-            result = future.result()
-            results.append(result)
-            completed += 1
+    # Filter out completed tasks
+    pending_tasks = [task for task in tasks if task['id'] not in completed_tasks]
 
-            status = "✅" if result['success'] else "❌"
-            if result['success']:
-                model_label = f"{task['model']:12}"
-                policy_label = f"{task['policy']:12}"
+    if not pending_tasks:
+        print("✅ All simulations already completed! Loading existing results...\n")
+        results = existing_results
+    else:
+        print(f"📊 Running {len(pending_tasks)} simulations ({len(existing_results)} already completed)...\n")
 
-                # Build comprehensive metrics display
-                metrics_parts = []
-                metrics_parts.append(f"Attack:{result['infection_rate']:5.1f}%")
+        # Run simulations in parallel
+        results = existing_results.copy()
+        with ProcessPoolExecutor(max_workers=max_workers) as executor:
+            future_to_task = {
+                executor.submit(run_single_simulation, task): task
+                for task in pending_tasks
+            }
 
-                # Peak metrics (infection rate and timing)
-                if result.get('peak_infection_rate', 0) > 0:
-                    metrics_parts.append(f"Peak:{result['peak_infection_rate']:5.1f}% (d{result['peak_day']:.0f})")
+            completed = len(existing_results)  # Start from number of already completed
+            for future in as_completed(future_to_task):
+                task = future_to_task[future]
+                result = future.result()
+                results.append(result)
+                completed += 1
 
-                # Behavioral volatility
-                if result.get('behavioral_volatility', 0) > 0:
-                    metrics_parts.append(f"Volatility:{result['behavioral_volatility']:4.2f}")
+                status = "✅" if result['success'] else "❌"
+                if result['success']:
+                    model_label = f"{task['model']:12}"
+                    policy_label = f"{task['policy']:12}"
 
-                # QoL
-                if result['qol_score'] is not None:
-                    metrics_parts.append(f"QoL:{result['qol_score']:5.1f}")
+                    # Build comprehensive metrics display
+                    metrics_parts = []
+                    metrics_parts.append(f"Attack:{result['infection_rate']:5.1f}%")
 
-                metrics_str = " | ".join(metrics_parts)
-                print(f"{status} [{completed}/{len(tasks)}] {model_label} {policy_label} (run{task['run']}) → {metrics_str}")
-            else:
-                error_msg = result.get('error', 'Unknown error')
-                print(f"{status} [{completed}/{len(tasks)}] {task['model']} {task['policy']} (run {task['run']}) → FAILED: {error_msg}")
+                    # Peak metrics (infection rate and timing)
+                    if result.get('peak_infection_rate', 0) > 0:
+                        metrics_parts.append(f"Peak:{result['peak_infection_rate']:5.1f}% (d{result['peak_day']:.0f})")
+
+                    # Behavioral metrics
+                    if result.get('go_out_rate_mean', 0) > 0:
+                        metrics_parts.append(f"GoOut:{result['go_out_rate_mean']:4.1f}%")
+
+                    # Behavioral volatility
+                    if result.get('behavioral_volatility', 0) > 0:
+                        metrics_parts.append(f"Vol:{result['behavioral_volatility']:4.2f}")
+
+                    # QoL
+                    if result['qol_score'] is not None:
+                        metrics_parts.append(f"QoL:{result['qol_score']:5.1f}")
+
+                    metrics_str = " | ".join(metrics_parts)
+                    print(f"{status} [{completed}/{len(tasks)}] {model_label} {policy_label} (run{task['run']}) → {metrics_str}")
+                else:
+                    error_msg = result.get('error', 'Unknown error')
+                    print(f"{status} [{completed}/{len(tasks)}] {task['model']} {task['policy']} (run {task['run']}) → FAILED: {error_msg}")
 
     # Analyze results
     print("\n" + "="*60)
@@ -208,16 +276,41 @@ def compare_models_experiment(days=14, runs_per_condition=3, output_dir="results
     df = create_comparison_dataframe(results)
     df.to_csv(f"{results_dir}/comparison_results.csv", index=False)
 
-    # Show summary by model and policy
-    summary = df.groupby(['model', 'policy']).agg({
+    # Build aggregation dict based on available columns
+    agg_dict = {
         'infection_rate': ['mean', 'std'],
         'peak_infection_rate': ['mean', 'std'],
         'peak_day': ['mean', 'std'],
         'behavioral_volatility': ['mean', 'std'],
-        'go_out_rate': ['mean', 'std'],
-        'mask_rate': ['mean', 'std'],
-        'qol_score': ['mean', 'std', 'count']
-    }).round(2)
+    }
+
+    # Add new columns if they exist
+    if 'go_out_rate_mean' in df.columns:
+        agg_dict['go_out_rate_mean'] = ['mean', 'std']
+        agg_dict['go_out_rate_peak'] = ['mean', 'std']
+        agg_dict['go_out_rate_final'] = ['mean', 'std']
+    else:
+        # Fallback to old column names
+        if 'go_out_rate' in df.columns:
+            agg_dict['go_out_rate'] = ['mean', 'std']
+
+    if 'mask_rate_mean' in df.columns:
+        agg_dict['mask_rate_mean'] = ['mean', 'std']
+        agg_dict['mask_rate_peak'] = ['mean', 'std']
+        agg_dict['mask_rate_final'] = ['mean', 'std']
+    else:
+        if 'mask_rate' in df.columns:
+            agg_dict['mask_rate'] = ['mean', 'std']
+
+    if 'isolation_rate_mean' in df.columns:
+        agg_dict['isolation_rate_mean'] = ['mean', 'std']
+        agg_dict['isolation_rate_peak'] = ['mean', 'std']
+
+    if 'qol_score' in df.columns:
+        agg_dict['qol_score'] = ['mean', 'std', 'count']
+
+    # Show summary by model and policy
+    summary = df.groupby(['model', 'policy']).agg(agg_dict).round(2)
 
     print("\n📈 Attack Rate (Total Infected %):")
     print(summary['infection_rate'])
@@ -231,11 +324,41 @@ def compare_models_experiment(days=14, runs_per_condition=3, output_dir="results
     print("\n📊 Behavioral Volatility (Change Magnitude):")
     print(summary['behavioral_volatility'])
 
-    print("\n😷 Mask Wearing Rates (%):")
-    print(summary['mask_rate'])
+    # Show new detailed metrics if available
+    if 'go_out_rate_mean' in df.columns:
+        print("\n🚶 Go-Out Rates (%):")
+        print("  Mean:")
+        print(summary['go_out_rate_mean'])
+        print("  Peak:")
+        print(summary['go_out_rate_peak'])
+        print("  Final:")
+        print(summary['go_out_rate_final'])
+    elif 'go_out_rate' in df.columns:
+        print("\n🚶 Go-Out Rates (%):")
+        print(summary['go_out_rate'])
 
-    print("\n💚 Quality of Life Scores:")
-    print(summary['qol_score'])
+    if 'mask_rate_mean' in df.columns:
+        print("\n😷 Mask Wearing Rates (%):")
+        print("  Mean:")
+        print(summary['mask_rate_mean'])
+        print("  Peak:")
+        print(summary['mask_rate_peak'])
+        print("  Final:")
+        print(summary['mask_rate_final'])
+    elif 'mask_rate' in df.columns:
+        print("\n😷 Mask Wearing Rates (%):")
+        print(summary['mask_rate'])
+
+    if 'isolation_rate_mean' in df.columns:
+        print("\n🏠 Self-Isolation Rates (%):")
+        print("  Mean:")
+        print(summary['isolation_rate_mean'])
+        print("  Peak:")
+        print(summary['isolation_rate_peak'])
+
+    if 'qol_score' in df.columns:
+        print("\n💚 Quality of Life Scores:")
+        print(summary['qol_score'])
 
     # Statistical comparison if both models tested
     if len(test_models) == 2:
@@ -592,8 +715,9 @@ def single_run_experiment(model="llm", policy="advisory", days=7, output_dir="re
         print(f"  Peak Infection Rate: {result['peak_infection_rate']:.1f}% at day {result['peak_day']:.0f}")
 
         print("\n👥 BEHAVIORAL METRICS:")
-        print(f"  Go-out rate: {result['go_out_rate']:.1f}%")
-        print(f"  Mask rate: {result['mask_rate']:.1f}%")
+        print(f"  Go-out rate (mean/peak/final): {result.get('go_out_rate_mean', 0):.1f}% / {result.get('go_out_rate_peak', 0):.1f}% / {result.get('go_out_rate_final', 0):.1f}%")
+        print(f"  Mask rate (mean/peak/final): {result.get('mask_rate_mean', 0):.1f}% / {result.get('mask_rate_peak', 0):.1f}% / {result.get('mask_rate_final', 0):.1f}%")
+        print(f"  Isolation rate (mean/peak): {result.get('isolation_rate_mean', 0):.1f}% / {result.get('isolation_rate_peak', 0):.1f}%")
         print(f"  Behavioral Volatility: {result['behavioral_volatility']:.3f}")
 
         if result['qol_score'] is not None:
@@ -608,6 +732,44 @@ def single_run_experiment(model="llm", policy="advisory", days=7, output_dir="re
 # ============================================================================
 # HELPER FUNCTIONS
 # ============================================================================
+
+def _is_task_completed(task: Dict) -> bool:
+    """
+    Check if a task has already been completed by looking for output files.
+
+    Args:
+        task: Task configuration dict
+
+    Returns:
+        True if task is completed (has valid output files)
+    """
+    output_dir = task['output_dir']
+
+    # Check if output directory exists
+    if not os.path.exists(output_dir):
+        return False
+
+    # Check for required output files
+    required_files = ['epidemic_summary.csv']
+
+    # LLM models should have QoL files (directly in output_dir, not in qol/ subdirectory)
+    if task['model'] == 'llm':
+        # Check for at least one QoL file
+        qol_files = list(Path(output_dir).glob('quality_of_life*.csv'))
+        if not qol_files:
+            return False
+
+    # Check all required files exist and are non-empty
+    for filename in required_files:
+        filepath = os.path.join(output_dir, filename)
+        if not os.path.exists(filepath):
+            return False
+        # Check file is not empty
+        if os.path.getsize(filepath) == 0:
+            return False
+
+    return True
+
 
 def _build_simulation_command(task: Dict) -> List[str]:
     """
@@ -839,7 +1001,7 @@ def extract_metrics(output_dir):
                 else:
                     # Fallback to attack_rate field (may be wrong with short immunity)
                     metrics['infection_rate'] = float(df.iloc[0]['attack_rate'])
-        except:
+        except (pd.errors.EmptyDataError, KeyError, IndexError, ValueError):
             pass
 
     # Try to read behavior metrics
@@ -848,12 +1010,25 @@ def extract_metrics(output_dir):
         try:
             df = pd.read_csv(behavior_file)
             if len(df) > 0:
-                metrics['go_out_rate'] = df['go_out_rate'].mean()
-                metrics['mask_rate'] = df['mask_wearing_rate'].mean()
-                metrics['min_go_out_rate'] = df['go_out_rate'].min()
-                metrics['max_mask_rate'] = df['mask_wearing_rate'].max()
-                metrics['go_out_variance'] = df['go_out_rate'].var()
-                metrics['mask_variance'] = df['mask_wearing_rate'].var()
+                # Go-out rate statistics (peak, mean, final)
+                metrics['go_out_rate_mean'] = df['go_out_rate'].mean()
+                metrics['go_out_rate_peak'] = df['go_out_rate'].max()
+                metrics['go_out_rate_min'] = df['go_out_rate'].min()
+                metrics['go_out_rate_final'] = df['go_out_rate'].iloc[-1]
+                metrics['go_out_rate'] = df['go_out_rate'].mean()  # Keep for backwards compatibility
+
+                # Mask wearing statistics (peak, mean, final)
+                metrics['mask_rate_mean'] = df['mask_wearing_rate'].mean()
+                metrics['mask_rate_peak'] = df['mask_wearing_rate'].max()
+                metrics['mask_rate_min'] = df['mask_wearing_rate'].min()
+                metrics['mask_rate_final'] = df['mask_wearing_rate'].iloc[-1]
+                metrics['mask_rate'] = df['mask_wearing_rate'].mean()  # Keep for backwards compatibility
+
+                # Self-isolation statistics (peak, mean, final)
+                metrics['isolation_rate_mean'] = df['self_isolation_rate'].mean()
+                metrics['isolation_rate_peak'] = df['self_isolation_rate'].max()
+                metrics['isolation_rate_min'] = df['self_isolation_rate'].min()
+                metrics['isolation_rate_final'] = df['self_isolation_rate'].iloc[-1]
 
                 # Behavioral Volatility: std of day-to-day changes (measures behavior change magnitude)
                 # Higher volatility = more erratic behavior changes
@@ -868,7 +1043,7 @@ def extract_metrics(output_dir):
                     metrics['go_out_volatility'] = 0
                     metrics['mask_volatility'] = 0
                     metrics['behavioral_volatility'] = 0
-        except:
+        except (pd.errors.EmptyDataError, KeyError, IndexError, ValueError):
             pass
 
     # Try to read QoL summary
@@ -878,7 +1053,7 @@ def extract_metrics(output_dir):
             df = pd.read_csv(qol_file)
             if len(df) > 0 and df.iloc[0]['agent_type'] == 'llm':
                 metrics['qol_score'] = float(df.iloc[0]['recent_total_avg'])
-        except:
+        except (pd.errors.EmptyDataError, KeyError, IndexError, ValueError):
             pass
 
     return metrics
@@ -940,6 +1115,8 @@ Examples:
                                help='Output directory (default: results)')
     compare_parser.add_argument('--workers', type=int, default=4,
                                help='Parallel workers (default: 4)')
+    compare_parser.add_argument('--resume', type=str, default=None,
+                               help='Resume from existing experiment directory (e.g., results/model_comparison_20251106_153705)')
     
     # Parameter sweep experiment
     sweep_parser = subparsers.add_parser('parameter_sweep',
@@ -989,7 +1166,8 @@ Examples:
             output_dir=args.output,
             max_workers=args.workers,
             models=args.models,
-            policies=policies
+            policies=policies,
+            resume_from=args.resume
         )
     elif args.experiment == 'parameter_sweep':
         parameter_sweep_experiment(

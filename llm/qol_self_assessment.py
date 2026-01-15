@@ -9,7 +9,6 @@ from typing import List, Dict
 
 from models.memory import MemoryItem
 from config.constants import (
-    LLM_MODEL_NAME,
     LLM_QOL_TEMPERATURE,
     LLM_QOL_MAX_TOKENS,
     QOL_SCORE_MIN,
@@ -23,7 +22,7 @@ class QoLSelfAssessment:
     """LLM-based Quality of Life self-assessment."""
 
     def __init__(self, llm_client):
-        """Initialize with LLM client."""
+        """Initialize with unified LLM client."""
         self.llm = llm_client
 
     def assess_quality_of_life(self, agent_id: int, memories: List[MemoryItem],
@@ -68,14 +67,14 @@ Respond in JSON format with descriptive text:
 
         try:
             # Stage 1: Get feelings
-            stage1_response = self.llm.models.generate_content(
-                model=LLM_MODEL_NAME,
-                contents=stage1_prompt,
-                config={'temperature': LLM_QOL_TEMPERATURE, 'max_output_tokens': LLM_QOL_MAX_TOKENS}
+            stage1_text = self.llm.generate(
+                stage1_prompt,
+                temperature=LLM_QOL_TEMPERATURE,
+                max_tokens=LLM_QOL_MAX_TOKENS
             )
 
             # Parse Stage 1 JSON (robust extraction)
-            feelings = self._extract_json(stage1_response.text)
+            feelings = self._extract_json(stage1_text)
             if not feelings:
                 return self._empty_result("Could not parse feelings from Stage 1")
 
@@ -99,16 +98,16 @@ Respond in JSON:
 }}"""
 
             # Stage 2: Get ratings
-            stage2_response = self.llm.models.generate_content(
-                model=LLM_MODEL_NAME,
-                contents=stage2_prompt,
-                config={'temperature': LLM_QOL_TEMPERATURE, 'max_output_tokens': 100}
+            stage2_text = self.llm.generate(
+                stage2_prompt,
+                temperature=LLM_QOL_TEMPERATURE,
+                max_tokens=100
             )
 
             # Parse Stage 2 JSON (robust extraction)
-            result = self._extract_json(stage2_response.text)
+            result = self._extract_json(stage2_text)
             if not result:
-                return self._empty_result(f"Could not parse ratings from Stage 2: {stage2_response.text[:200]}")
+                return self._empty_result(f"Could not parse ratings from Stage 2: {stage2_text[:200]}")
 
             # Validate and normalize scores
             for dim in QOL_DIMENSIONS:
@@ -137,62 +136,92 @@ Respond in JSON:
         """
         Robust JSON extraction from LLM response.
         Handles markdown code blocks, extra text, and various formats.
+        Enhanced for GPT-5 reasoning models.
         """
         if not text:
             return None
 
+        # Pre-process: Clean up common issues
+        cleaned = text.strip()
+
         # Try 1: Remove markdown code blocks if present
         # Pattern: ```json ... ``` or ``` ... ```
-        code_block_match = re.search(r'```(?:json)?\s*(\{.*?\})\s*```', text, re.DOTALL)
+        code_block_match = re.search(r'```(?:json)?\s*(\{.*?\})\s*```', cleaned, re.DOTALL)
         if code_block_match:
             try:
                 return json.loads(code_block_match.group(1))
             except json.JSONDecodeError:
                 pass
 
-        # Try 2: Find any JSON object in the text
-        json_match = re.search(r'\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}', text, re.DOTALL)
+        # Try 2: Find JSON object - greedy match for nested structures
+        json_match = re.search(r'\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}', cleaned, re.DOTALL)
         if json_match:
             try:
                 return json.loads(json_match.group())
             except json.JSONDecodeError:
                 pass
 
-        # Try 3: More aggressive - find anything between { and }
-        brace_match = re.search(r'\{.*\}', text, re.DOTALL)
+        # Try 3: Find outermost braces and clean up
+        brace_match = re.search(r'\{.*\}', cleaned, re.DOTALL)
         if brace_match:
+            json_text = brace_match.group()
+            # Clean up common issues
+            json_text = re.sub(r'//.*?\n', '\n', json_text)  # Remove single-line comments
+            json_text = re.sub(r'/\*.*?\*/', '', json_text, flags=re.DOTALL)  # Remove multi-line comments
+            json_text = re.sub(r',\s*}', '}', json_text)  # Remove trailing commas before }
+            json_text = re.sub(r',\s*]', ']', json_text)  # Remove trailing commas before ]
             try:
-                # Clean up common issues
-                json_text = brace_match.group()
-                # Remove comments
-                json_text = re.sub(r'//.*?\n', '', json_text)
-                json_text = re.sub(r'/\*.*?\*/', '', json_text, flags=re.DOTALL)
                 return json.loads(json_text)
             except json.JSONDecodeError:
                 pass
 
-        # Try 4: Manual key-value extraction as last resort
+        # Try 4: Extract key-value pairs for string values (QoL feelings)
+        # Pattern: "key": "multi-line or single-line value"
         try:
             result = {}
-            # Look for "key": value patterns
-            for match in re.finditer(r'"([^"]+)":\s*([^,}\n]+)', text):
+            # Match "key": "value" where value can contain escaped quotes
+            pattern = r'"([^"]+)":\s*"((?:[^"\\]|\\.)*)\"'
+            for match in re.finditer(pattern, cleaned, re.DOTALL):
+                key = match.group(1)
+                value = match.group(2)
+                # Unescape the value
+                value = value.replace('\\"', '"').replace('\\n', '\n')
+                result[key] = value
+            if result:
+                return result
+        except:
+            pass
+
+        # Try 5: Extract numeric key-value pairs (QoL scores)
+        try:
+            result = {}
+            # Match "key": number
+            pattern = r'"([^"]+)":\s*(-?\d+(?:\.\d+)?)'
+            for match in re.finditer(pattern, cleaned):
+                key = match.group(1)
+                value = match.group(2)
+                result[key] = float(value) if '.' in value else int(value)
+            if result:
+                return result
+        except:
+            pass
+
+        # Try 6: Very lenient extraction - any key: value pattern
+        try:
+            result = {}
+            # Look for key: value or "key": value patterns
+            for match in re.finditer(r'["\']?(\w+)["\']?\s*:\s*["\']?([^,}\n"\']+)["\']?', cleaned):
                 key = match.group(1)
                 value = match.group(2).strip()
-                # Try to parse value
-                try:
-                    # Remove quotes if present
-                    value = value.strip('"').strip("'")
-                    # Try as number
-                    if '.' in value:
-                        result[key] = float(value)
-                    else:
-                        try:
+                if key and value:
+                    # Try numeric conversion
+                    try:
+                        if '.' in value:
+                            result[key] = float(value)
+                        else:
                             result[key] = int(value)
-                        except ValueError:
-                            result[key] = value
-                except:
-                    result[key] = value
-
+                    except ValueError:
+                        result[key] = value
             if result:
                 return result
         except:

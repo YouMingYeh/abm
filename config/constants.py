@@ -50,8 +50,15 @@ MASK_PROB_RANGE = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
 # LLM CONFIGURATION
 # =============================================================================
 
-# Model selection (use same model throughout for consistency)
-LLM_MODEL_NAME = "gemini-flash-lite-latest"  # Fast and efficient model
+# Provider selection: "gemini" or "openai"
+LLM_PROVIDER = "openai"  # Switch between providers here
+
+# Model selection per provider
+LLM_MODEL_GEMINI = "gemini-flash-lite-latest"  # Google Gemini (cheap, fast)
+LLM_MODEL_OPENAI = "gpt-5-nano"  # OpenAI cheapest: $0.05/1M input, $0.40/1M output
+
+# Active model name (auto-selected based on provider)
+LLM_MODEL_NAME = LLM_MODEL_OPENAI if LLM_PROVIDER == "openai" else LLM_MODEL_GEMINI
 
 # LLM parameters (Temperature = 0 for fully deterministic/consistent output)
 LLM_DECISION_TEMPERATURE = 0.0  # Fully deterministic decisions

@@ -20,9 +20,21 @@ except ImportError:
 # Add the current directory to Python path for imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from config.settings import SimulationConfig, EpidemicConfig, VisualizationConfig, GovernmentConfig, ExperimentalConfig
+from config.settings import SimulationConfig, EpidemicConfig, VisualizationConfig, GovernmentConfig
+from config.constants import LLM_PROVIDER
 from simulation.simulation import ABMSimulation
 from llm.interval_decision_maker import IntervalDecisionMaker
+
+
+def get_llm_api_key():
+    """Get the appropriate API key based on LLM_PROVIDER setting."""
+    if LLM_PROVIDER == "openai":
+        key = os.getenv('OPENAI_API_KEY')
+        env_var = 'OPENAI_API_KEY'
+    else:
+        key = os.getenv('GOOGLE_API_KEY')
+        env_var = 'GOOGLE_API_KEY'
+    return key, env_var
 
 
 def create_configs_from_args(args) -> tuple[SimulationConfig, EpidemicConfig, VisualizationConfig, GovernmentConfig]:
@@ -284,8 +296,8 @@ Research Features:
                 print(f"🤖 Decision Making: Rule-based (fixed probabilities)")
                     
             elif args.ablation_mode == 'llm_with_reflection':
-                api_key = os.getenv('GOOGLE_API_KEY', 'YOUR_API_KEY_HERE')
-                if api_key and api_key != 'YOUR_API_KEY_HERE':
+                api_key, env_var = get_llm_api_key()
+                if api_key:
                     sample_size = int(args.agents * args.sample_rate)
                     llm_decision_maker = IntervalDecisionMaker(
                         api_key=api_key,
@@ -298,20 +310,17 @@ Research Features:
                     )
                     print(f"🤖 Decision Making: LLM with reflection (ALL {args.agents} agents every {args.sampling_interval} days)")
                 else:
-                    print("❌ LLM conditions require GOOGLE_API_KEY")
+                    print(f"❌ LLM conditions require {env_var}")
                     return 1
         else:
             # Default mode - original behavior
-            api_key = os.getenv('GOOGLE_API_KEY', 'YOUR_API_KEY_HERE')  # Replace with your actual API key
-            
+            api_key, env_var = get_llm_api_key()
+
             # DEBUG: Check API key status
-            print(f"🔍 API Key Debug: Found key = {bool(api_key and api_key != 'YOUR_API_KEY_HERE')}")
-            if api_key and api_key != 'YOUR_API_KEY_HERE':
-                print(f"🔍 API Key: {api_key[:10]}...{api_key[-4:]}")
-            else:
-                print(f"🔍 API Key: {api_key}")
-            
-            if api_key and api_key != 'YOUR_API_KEY_HERE':
+            print(f"🔍 LLM Provider: {LLM_PROVIDER.upper()}")
+            print(f"🔍 API Key ({env_var}): {'Found' if api_key else 'Not set'}")
+
+            if api_key:
                 try:
                     # Use IntervalDecisionMaker with sampling interval strategy
                     sample_size = int(args.agents * args.sample_rate)  # Legacy parameter
@@ -329,7 +338,7 @@ Research Features:
                     print("   Falling back to simple rule-based decisions")
             else:
                 print("🤖 LLM Decision Making: ❌ Disabled (no API key)")
-                print("   Set GOOGLE_API_KEY environment variable to enable LLM decisions")
+                print(f"   Set {env_var} environment variable to enable LLM decisions")
         
         simulation = ABMSimulation(sim_config, epidemic_config, viz_config, llm_decision_maker, government_config, args.output_dir)
         
