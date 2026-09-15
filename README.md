@@ -1,5 +1,11 @@
 # ABM Epidemic Simulation - Policy Context Comparison
 
+## Research context
+
+Research project exploring policy communication in agent-based epidemic simulation. The implementation compares rule-based and LLM decision makers across authoritative, advisory, and fear-based policy contexts. Draft manuscripts in this repository do not establish peer-reviewed publication. Simulated outcomes and agent self-assessments are not evidence of real-world clinical or policy effects.
+
+[Author portfolio](https://yym.vercel.app) · [CV](https://github.com/YouMingYeh/CV)
+
 ## Overview
 Enhanced Agent-Based Model demonstrating how **policy language context** affects decision-making:
 
